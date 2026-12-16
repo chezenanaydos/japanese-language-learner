@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日本語 — Learn Japanese</title>
+    <meta name="description" content="A comprehensive Japanese language learning platform covering Hiragana, Katakana, Kanji, and more.">
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Basic Icons -->
+    <link href="https://cdn.boxicons.com/3.0.8/fonts/basic/boxicons.min.css" rel="stylesheet">
+    <!-- Filled Icons -->
+    <link href="https://cdn.boxicons.com/3.0.8/fonts/filled/boxicons-filled.min.css" rel="stylesheet">
+    <!-- Brand Icons -->
+    <link href="https://cdn.boxicons.com/3.0.8/fonts/brands/boxicons-brands.min.css" rel="stylesheet">
+</head>
+
+<body>
+    <div class="app-layout">
+
+        <!-- ===== LEFT SIDEBAR NAV ===== -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-logo">
+                <span class="logo-jp">日本語</span>
+                <span class="logo-en">Learn Japanese</span>
+            </div>
+
+            <nav class="sidebar-nav">
+                <ul>
+                    <li>
+                        <a href="#" class="nav-link active" id="nav-home" onclick="showPage('home', this)">
+                            <i class='bx bx-home-alt-2'></i>
+                            <span>Home</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-link" id="nav-letters" onclick="showPage('letters', this)">
+                            <i class='bx bx-text'></i>
+                            <span>Letters</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-link disabled" id="nav-vocabulary">
+                            <i class='bx bx-book-open'></i>
+                            <span>Vocabulary</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-link disabled" id="nav-games">
+                            <i class='bx bx-joystick'></i>
+                            <span>Games</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-link disabled" id="nav-kanji">
+                            <i class='bx bx-font'></i>
+                            <span>Kanji</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-link disabled" id="nav-typing">
+                            <i class='bx bx-keyboard'></i>
+                            <span>Typing Test</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <ruby class="sidebar-ruby">
+                    頑張って
+                    <rp>(</rp>
+                    <rt>ganbatte</rt>
+                    <rp>)</rp>
+                </ruby>
+                <p>Keep going!</p>
+            </div>
+        </aside>
+
+        <!-- ===== MAIN CONTENT ===== -->
+        <main class="main-content">
+
+            <!-- ===== HOME PAGE ===== -->
+            <section class="page active" id="page-home">
+                <header class="page-header">
+                    <div class="page-header-text">
+                        <h1>Welcome Back <span class="accent">✦</span></h1>
+                        <p>Continue your Japanese learning journey.</p>
+                    </div>
+                    <div class="page-header-jp">
+                        <ruby>
+                            ようこそ
+                            <rp>(</rp>
+                            <rt>Yokoso</rt>
+                            <rp>)</rp>
+                        </ruby>
+                    </div>
+                </header>
+
+                <!-- News / Highlights Grid -->
+                <div class="home-grid">
+                    <article class="news-card featured">
+                        <div class="card-badge">New</div>
+                        <div class="card-jp-char">あ</div>
+                        <h2>Start with Hiragana</h2>
+                        <p>Master the 46 foundational characters of Hiragana — the starting point for every Japanese learner.</p>
+                        <a href="#" class="card-btn" onclick="showPage('letters', document.getElementById('nav-letters'))">Begin Lesson →</a>
+                    </article>
+
+                    <article class="news-card">
+                        <div class="card-jp-char small">ア</div>
+                        <h3>Katakana Guide</h3>
+                        <p>Used for foreign words and loanwords. Learn all 46 Katakana characters.</p>
+                        <span class="card-tag">Letters</span>
+                    </article>
+
+                    <article class="news-card">
+                        <div class="card-jp-char small">漢</div>
+                        <h3>Kanji Basics</h3>
+                        <p>Begin with the most common JLPT N5 Kanji characters used in everyday Japanese.</p>
+                        <span class="card-tag">Kanji</span>
+                    </article>
+
+                    <article class="news-card">
+                        <div class="card-jp-char small">話</div>
+                        <h3>Daily Phrases</h3>
+                        <p>Essential greetings and phrases to start speaking Japanese right away.</p>
+                        <span class="card-tag">Phrases</span>
+                    </article>
+
+                    <article class="news-card wide">
+                        <div class="tip-icon">💡</div>
+                        <h3>Tip of the Day</h3>
+                        <p>In Japanese, the verb always comes at the <strong>end</strong> of the sentence. For example:</p>
+                        <div class="ruby-row">
+                            <ruby class="inline-ruby">私<rp>(</rp><rt>watashi</rt><rp>)</rp></ruby>
+                            <ruby class="inline-ruby">は<rp>(</rp><rt>wa</rt><rp>)</rp></ruby>
+                            <ruby class="inline-ruby">日本語<rp>(</rp><rt>nihongo</rt><rp>)</rp></ruby>
+                            <ruby class="inline-ruby">を<rp>(</rp><rt>wo</rt><rp>)</rp></ruby>
+                            <ruby class="inline-ruby">勉強<rp>(</rp><rt>benkyo</rt><rp>)</rp></ruby>
+                            <ruby class="inline-ruby">します<rp>(</rp><rt>shimasu</rt><rp>)</rp></ruby>
+                        </div>
+                        <p class="tip-translation">"I study Japanese."</p>
+                    </article>
+                </div>
+            </section>
+
+            <!-- ===== LETTERS PAGE ===== -->
+            <section class="page" id="page-letters">
+                <header class="page-header">
+                    <div class="page-header-text">
+                        <h1>Letters <span class="accent">文字</span></h1>
+                        <p>Choose a writing system to explore.</p>
+                    </div>
+                    <div class="page-header-jp">
+                        <ruby>
+                            文字
+                            <rp>(</rp>
+                            <rt>Moji</rt>
+                            <rp>)</rp>
+                        </ruby>
+                    </div>
+                </header>
+
+                <!-- Compact category tab header (shown after selection) -->
+                <div class="letters-tab-header" id="letters-tab-header">
+                    <button class="letters-tab" id="tab-hiragana" onclick="selectCategoryTab('hiragana', this)">
+                        <span class="tab-glyph">あ</span>
+                        <span class="tab-label">Hiragana</span>
+                    </button>
+                    <button class="letters-tab" id="tab-katakana" onclick="selectCategoryTab('katakana', this)">
+                        <span class="tab-glyph">ア</span>
+                        <span class="tab-label">Katakana</span>
+                    </button>
+                    <button class="letters-tab" id="tab-kanji" onclick="selectCategoryTab('kanji', this)">
+                        <span class="tab-glyph">漢</span>
+                        <span class="tab-label">Kanji</span>
+                    </button>
+                    <button class="letters-tab" id="tab-phrases" onclick="selectCategoryTab('phrases', this)">
+                        <span class="tab-glyph">話</span>
+                        <span class="tab-label">Phrases</span>
+                    </button>
+                </div>
+
+                <div class="letters-grid" id="letters-grid">
+                    <!-- Hiragana Card -->
+                    <div class="letter-card" id="card-hiragana" onclick="selectCategory('hiragana', this)" role="button" tabindex="0">
+                        <div class="letter-card-glyph">あ</div>
+                        <div class="letter-card-body">
+                            <h2>Hiragana</h2>
+                            <p class="letter-card-jp">ひらがな</p>
+                            <p class="letter-card-desc">The foundational Japanese syllabary. 46 characters that represent every sound in the Japanese language.</p>
+                            <div class="letter-card-stats">
+                                <span><i class='bx bx-font-size'></i> 46 characters</span>
+                                <span><i class='bx bx-bar-chart-alt-2'></i> Beginner</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Katakana Card -->
+                    <div class="letter-card" id="card-katakana" onclick="selectCategory('katakana', this)" role="button" tabindex="0">
+                        <div class="letter-card-glyph">ア</div>
+                        <div class="letter-card-body">
+                            <h2>Katakana</h2>
+                            <p class="letter-card-jp">カタカナ</p>
+                            <p class="letter-card-desc">Used for foreign loanwords, names, and emphasis. 46 characters mirroring the Hiragana sounds.</p>
+                            <div class="letter-card-stats">
+                                <span><i class='bx bx-font-size'></i> 46 characters</span>
+                                <span><i class='bx bx-bar-chart-alt-2'></i> Beginner</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kanji Card -->
+                    <div class="letter-card" id="card-kanji" onclick="selectCategory('kanji', this)" role="button" tabindex="0">
+                        <div class="letter-card-glyph">漢</div>
+                        <div class="letter-card-body">
+                            <h2>Kanji</h2>
+                            <p class="letter-card-jp">漢字</p>
+                            <p class="letter-card-desc">Chinese-origin characters used in Japanese writing. 40 essential JLPT N5 Kanji to get you started.</p>
+                            <div class="letter-card-stats">
+                                <span><i class='bx bx-font-size'></i> N5 Essentials</span>
+                                <span><i class='bx bx-bar-chart-alt-2'></i> Intermediate</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Phrases Card -->
+                    <div class="letter-card" id="card-phrases" onclick="selectCategory('phrases', this)" role="button" tabindex="0">
+                        <div class="letter-card-glyph">話</div>
+                        <div class="letter-card-body">
+                            <h2>Phrases</h2>
+                            <p class="letter-card-jp">フレーズ</p>
+                            <p class="letter-card-desc">Common everyday phrases and greetings to start speaking Japanese in real conversations immediately.</p>
+                            <div class="letter-card-stats">
+                                <span><i class='bx bx-font-size'></i> 20 phrases</span>
+                                <span><i class='bx bx-bar-chart-alt-2'></i> All levels</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== INLINE LETTER PANEL ===== -->
+                <div class="letter-panel" id="letter-panel">
+                    <div class="letter-panel-header">
+                        <div class="panel-title">
+                            <span class="panel-glyph" id="panel-glyph"></span>
+                            <div>
+                                <h3 id="panel-name"></h3>
+                                <p id="panel-subtitle"></p>
+                            </div>
+                        </div>
+                        <button class="panel-close" onclick="closePanel()" aria-label="Close panel">✕</button>
+                    </div>
+                    <div class="letter-panel-body" id="panel-body"></div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
