@@ -46,6 +46,12 @@
                         </a>
                     </li>
                     <li>
+                        <a href="#" class="nav-link" id="nav-try" onclick="showPage('try', this)">
+                            <i class='bx bx-edit-alt'></i>
+                            <span>Try Japanese!</span>
+                        </a>
+                    </li>
+                    <li>
                         <a href="#" class="nav-link disabled" id="nav-vocabulary">
                             <i class='bx bx-book-open'></i>
                             <span>Vocabulary</span>
@@ -132,6 +138,13 @@
                         <h3>Daily Phrases</h3>
                         <p>Essential greetings and phrases to start speaking Japanese right away.</p>
                         <span class="card-tag">Phrases</span>
+                    </article>
+
+                    <article class="news-card">
+                        <div class="card-jp-char small">あ</div>
+                        <h3>Try Japanese!</h3>
+                        <p>Type with a kana keyboard and watch the meaning appear as you go.</p>
+                        <a href="#" class="card-btn" onclick="showPage('try', document.getElementById('nav-try'))">Try it →</a>
                     </article>
 
                     <article class="news-card wide">
@@ -259,6 +272,67 @@
                         <button class="panel-close" onclick="closePanel()" aria-label="Close panel">✕</button>
                     </div>
                     <div class="letter-panel-body" id="panel-body"></div>
+                </div>
+            </section>
+
+            <!-- ===== TRY JAPANESE PAGE ===== -->
+            <section class="page" id="page-try">
+                <header class="page-header">
+                    <div class="page-header-text">
+                        <h1>Try Japanese! <span class="accent">書いてみよう</span></h1>
+                        <p>Type in romaji or tap the kana keys. We turn it into Japanese and show the meaning.</p>
+                    </div>
+                    <div class="page-header-jp">
+                        <ruby>
+                            試してみよう
+                            <rp>(</rp>
+                            <rt>tameshite miyou</rt>
+                            <rp>)</rp>
+                        </ruby>
+                    </div>
+                </header>
+
+                <div class="try-card">
+                    <label class="try-label" for="jp-input">Type here</label>
+                    <textarea id="jp-input" class="jp-input" rows="2" placeholder="neko, arigatou, ohayou..." spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+                    <div class="try-meta">
+                        <span class="try-romaji" id="jp-romaji">romaji appears here</span>
+                        <span class="try-count" id="jp-count">0 characters</span>
+                    </div>
+                </div>
+
+                <div class="try-translation" id="try-translation">
+                    <span class="try-translation-label">In English</span>
+                    <p class="try-translation-text" id="jp-english">Start typing and the English meaning appears here.</p>
+                </div>
+
+                <div class="try-words" id="try-words"></div>
+
+                <div class="try-examples">
+                    <span class="try-examples-label">Try:</span>
+                    <button class="example-chip" data-sample="neko">neko</button>
+                    <button class="example-chip" data-sample="arigatou">arigatou</button>
+                    <button class="example-chip" data-sample="ohayou gozaimasu">ohayou gozaimasu</button>
+                    <button class="example-chip" data-sample="suki desu">suki desu</button>
+                </div>
+
+                <!-- ===== KANA KEYBOARD ===== -->
+                <div class="kana-keyboard" id="kana-keyboard">
+                    <div class="kb-head">
+                        <div class="kb-tabs">
+                            <button class="kb-tab active" data-script="hiragana">あ Hiragana</button>
+                            <button class="kb-tab" data-script="katakana">ア Katakana</button>
+                        </div>
+                        <span class="kb-hint">Tap a key, or hold and flick like a Japanese phone</span>
+                        <button type="button" class="kb-toggle" id="kb-toggle" aria-expanded="true">Hide ⌄</button>
+                    </div>
+                    <div class="flick-pad" id="flick-pad"></div>
+                    <div class="kb-actions">
+                        <button type="button" class="kb-action" data-action="backspace" title="Delete one character">⌫</button>
+                        <button type="button" class="kb-action" data-action="space">空白</button>
+                        <button type="button" class="kb-action" data-action="clear" title="Clear everything">消去</button>
+                    </div>
+                    <div class="flick-guide" id="flick-guide" aria-hidden="true"></div>
                 </div>
             </section>
 

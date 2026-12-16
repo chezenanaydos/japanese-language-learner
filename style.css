@@ -203,6 +203,15 @@ ul   { list-style: none; }
 .page { display: none; animation: fadeSlideIn 0.3s ease; }
 .page.active { display: block; }
 
+/* The Try page holds a fixed keyboard, so it must not animate with transform. */
+#page-try { animation: none; }
+#page-try.active { animation: fadeOnly 0.25s ease; }
+
+@keyframes fadeOnly {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
 @keyframes fadeSlideIn {
     from { opacity: 0; transform: translateY(10px); }
     to   { opacity: 1; transform: translateY(0); }
@@ -807,6 +816,407 @@ ul   { list-style: none; }
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--text-muted);
+}
+
+/* ===========================
+   TRY JAPANESE PAGE
+=========================== */
+.try-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px 14px;
+    box-shadow: 0 2px 10px rgba(60, 45, 25, 0.04);
+}
+
+.try-label {
+    display: block;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+}
+
+.jp-input {
+    width: 100%;
+    border: none;
+    outline: none;
+    resize: none;
+    background: transparent;
+    font-family: 'Inter', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', sans-serif;
+    font-size: 1.9rem;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--text-primary);
+    caret-color: var(--torii);
+    min-height: 74px;
+}
+
+.jp-input::placeholder { color: var(--text-muted); font-size: 1.2rem; font-weight: 400; }
+
+.try-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+}
+
+.try-romaji {
+    font-size: 0.8rem;
+    color: var(--sakura);
+    letter-spacing: 0.02em;
+    word-break: break-word;
+}
+
+.try-count {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+/* English result */
+.try-translation {
+    margin-top: 14px;
+    background: linear-gradient(145deg, #fffcf8, #fdf5ec);
+    border: 1px solid rgba(196, 60, 34, 0.18);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+}
+
+.try-translation-label {
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--torii);
+}
+
+.try-translation-text {
+    margin-top: 5px;
+    font-size: 1.05rem;
+    line-height: 1.5;
+    color: var(--text-primary);
+    transition: color var(--transition);
+}
+
+.try-translation-text.empty {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+/* Matched words */
+.try-words {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+    min-height: 4px;
+}
+
+.word-chip {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 2px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--bamboo);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    animation: fadeSlideIn 0.2s ease;
+}
+
+.word-chip .wc-jp {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.3;
+}
+
+.word-chip .wc-jp .wc-kanji {
+    color: var(--maple);
+    font-weight: 500;
+    margin-left: 6px;
+    font-size: 0.9rem;
+}
+
+.word-chip .wc-meta {
+    font-size: 0.68rem;
+    color: var(--sakura);
+}
+
+.word-chip .wc-en {
+    font-size: 0.76rem;
+    color: var(--text-secondary);
+}
+
+/* Example chips */
+.try-examples {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    margin-top: 14px;
+}
+
+.try-examples-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.example-chip {
+    font-family: inherit;
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    background: transparent;
+    border: 1px dashed var(--border-hover);
+    border-radius: 20px;
+    padding: 5px 12px;
+    cursor: pointer;
+    transition: background var(--transition), color var(--transition), border-color var(--transition);
+}
+
+.example-chip:hover {
+    background: var(--bamboo-soft);
+    border-color: var(--bamboo);
+    color: var(--bamboo);
+}
+
+/* Keyboard */
+.kana-keyboard {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    padding: 10px 24px 14px;
+    background: rgba(251, 249, 245, 0.97);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border-hover);
+    box-shadow: 0 -8px 26px rgba(60, 45, 25, 0.07);
+}
+
+#page-try { padding-bottom: 380px; }
+#page-try.kb-collapsed { padding-bottom: 90px; }
+
+.kb-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+}
+
+.kb-tabs {
+    display: flex;
+    gap: 6px;
+    background: rgba(60, 45, 25, 0.05);
+    padding: 3px;
+    border-radius: 20px;
+}
+
+.kb-tab {
+    font-family: inherit;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: transparent;
+    border: none;
+    border-radius: 16px;
+    padding: 5px 13px;
+    cursor: pointer;
+    transition: background var(--transition), color var(--transition), box-shadow var(--transition);
+}
+
+.kb-tab.active {
+    background: var(--bg-card);
+    color: var(--torii);
+    box-shadow: 0 1px 4px rgba(60, 45, 25, 0.12);
+}
+
+.kb-hint {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    margin-left: auto;
+}
+
+.kb-toggle {
+    font-family: inherit;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 5px 12px;
+    cursor: pointer;
+    transition: background var(--transition), border-color var(--transition);
+}
+
+.kb-toggle:hover { border-color: var(--border-hover); background: var(--bg-card-hover); }
+
+/* Japanese 12-key flick pad */
+.flick-pad {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    width: min(100%, 336px);
+    margin: 0 auto;
+}
+
+.flick-key {
+    font-family: inherit;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    min-height: 56px;
+    padding: 4px 2px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    color: var(--text-primary);
+    transition: background var(--transition), border-color var(--transition), transform 0.08s ease;
+    user-select: none;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.flick-key:hover { background: var(--torii-soft); border-color: var(--torii-glow); }
+
+.flick-key.pressing {
+    background: var(--torii-soft);
+    border-color: var(--torii);
+    transform: scale(0.97);
+}
+
+.flick-key.active-mark {
+    background: var(--maple-soft);
+    border-color: var(--maple);
+    color: var(--maple);
+}
+
+.flick-key .fk-main {
+    font-size: 1.45rem;
+    font-weight: 600;
+    line-height: 1.1;
+}
+
+.flick-key .fk-hint {
+    font-size: 0.58rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    line-height: 1;
+    letter-spacing: 0.02em;
+}
+
+.flick-key.modifier-key .fk-main {
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.flick-key.modifier-key .fk-hint { font-size: 0.5rem; }
+
+/* Hold guide, like the pop-up on a Japanese phone key */
+.flick-guide {
+    position: fixed;
+    width: 172px;
+    height: 172px;
+    z-index: 90;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.1s ease;
+}
+
+.flick-guide.show { opacity: 1; }
+
+.flick-guide .fg-cell {
+    position: absolute;
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    border: 1px solid var(--border-hover);
+    border-radius: 12px;
+    box-shadow: 0 6px 18px rgba(60, 45, 25, 0.16);
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.flick-guide .fg-cell.center { left: 60px; top: 60px; }
+.flick-guide .fg-cell.left   { left: 0;    top: 60px; }
+.flick-guide .fg-cell.up     { left: 60px; top: 0; }
+.flick-guide .fg-cell.right  { left: 120px; top: 60px; }
+.flick-guide .fg-cell.down   { left: 60px; top: 120px; }
+
+.flick-guide .fg-cell.active {
+    background: var(--torii);
+    border-color: var(--torii);
+    color: #ffffff;
+    transform: scale(1.06);
+}
+
+.flick-guide .fg-cell.empty { visibility: hidden; }
+
+.kb-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    width: min(100%, 336px);
+    margin: 8px auto 0;
+}
+
+.kb-action {
+    font-family: inherit;
+    min-height: 36px;
+    padding: 4px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: var(--bg-sidebar);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    cursor: pointer;
+    transition: background var(--transition), border-color var(--transition);
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.kb-action:hover { background: var(--bg-card-hover); border-color: var(--border-hover); }
+
+.kana-keyboard.collapsed .flick-pad,
+.kana-keyboard.collapsed .kb-actions { display: none; }
+
+@media (max-width: 960px) {
+    #page-try { padding-bottom: 380px; }
+}
+
+@media (max-width: 760px) {
+    .kana-keyboard { left: 62px; padding: 8px 12px 10px; }
+    .flick-pad, .kb-actions { width: min(100%, 320px); }
+    .flick-pad { gap: 5px; }
+    .flick-key { min-height: 50px; }
+    .flick-key .fk-main { font-size: 1.25rem; }
+    .flick-key.modifier-key .fk-main { font-size: 0.72rem; }
+    #page-try { padding-bottom: 340px; }
+    #page-try.kb-collapsed { padding-bottom: 90px; }
+    .kb-hint { display: none; }
+    .jp-input { font-size: 1.5rem; }
 }
 
 /* ===========================
