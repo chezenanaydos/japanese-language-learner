@@ -991,7 +991,7 @@ ul   { list-style: none; }
 /* Keyboard */
 .kana-keyboard {
     position: fixed;
-    left: 0;
+    left: var(--sidebar-width);
     right: 0;
     bottom: 0;
     z-index: 60;
@@ -1023,7 +1023,9 @@ ul   { list-style: none; }
     border-radius: 20px;
 }
 
-.kb-tab {
+.kb-tab,
+.kb-layout-tab,
+.kb-typing-tab {
     font-family: inherit;
     font-size: 0.74rem;
     font-weight: 600;
@@ -1036,11 +1038,15 @@ ul   { list-style: none; }
     transition: background var(--transition), color var(--transition), box-shadow var(--transition);
 }
 
-.kb-tab.active {
+.kb-tab.active,
+.kb-layout-tab.active,
+.kb-typing-tab.active {
     background: var(--bg-card);
     color: var(--torii);
     box-shadow: 0 1px 4px rgba(60, 45, 25, 0.12);
 }
+
+.kb-tabs[hidden] { display: none; }
 
 .kb-hint {
     font-size: 0.7rem;
@@ -1129,12 +1135,77 @@ ul   { list-style: none; }
 
 .flick-key.modifier-key .fk-hint { font-size: 0.5rem; }
 
+/* QWERTY layout: kana as the main label, English key in the lower-right corner */
+.qwerty-pad {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: min(100%, 620px);
+    margin: 0 auto;
+}
+
+.qk-row {
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+}
+
+.qk-row:nth-child(2) { padding: 0 14px; }
+.qk-row:nth-child(3) { padding: 0 28px; }
+
+.qk-key {
+    font-family: inherit;
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 52px;
+    padding: 4px 2px 9px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    cursor: pointer;
+    color: var(--text-primary);
+    transition: background var(--transition), border-color var(--transition), transform 0.08s ease;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.qk-key:hover { background: var(--torii-soft); border-color: var(--torii-glow); }
+
+.qk-key:active {
+    background: var(--torii-soft);
+    border-color: var(--torii);
+    transform: scale(0.96);
+}
+
+.qk-main {
+    display: block;
+    font-size: 1.15rem;
+    font-weight: 600;
+    line-height: 1.1;
+}
+
+.qk-latin {
+    position: absolute;
+    right: 6px;
+    bottom: 3px;
+    font-size: 0.58rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+.flick-pad[hidden],
+.qwerty-pad[hidden] { display: none; }
+
 /* Hold guide, like the pop-up on a Japanese phone key */
 .flick-guide {
     position: fixed;
     width: 172px;
     height: 172px;
-    z-index: 90;
+    z-index: 110;
     pointer-events: none;
     opacity: 0;
     transition: opacity 0.1s ease;
@@ -1200,19 +1271,29 @@ ul   { list-style: none; }
 .kb-action:hover { background: var(--bg-card-hover); border-color: var(--border-hover); }
 
 .kana-keyboard.collapsed .flick-pad,
-.kana-keyboard.collapsed .kb-actions { display: none; }
+.kana-keyboard.collapsed .qwerty-pad,
+.kana-keyboard.collapsed .kb-actions,
+.kana-keyboard.collapsed .flick-guide { display: none; }
 
 @media (max-width: 960px) {
     #page-try { padding-bottom: 380px; }
 }
 
 @media (max-width: 760px) {
-    .kana-keyboard { left: 62px; padding: 8px 12px 10px; }
+    .kana-keyboard { padding: 8px 12px 10px; }
     .flick-pad, .kb-actions { width: min(100%, 320px); }
     .flick-pad { gap: 5px; }
     .flick-key { min-height: 50px; }
     .flick-key .fk-main { font-size: 1.25rem; }
     .flick-key.modifier-key .fk-main { font-size: 0.72rem; }
+    .qwerty-pad { gap: 4px; }
+    .qk-row { gap: 3px; }
+    .qk-row:nth-child(2) { padding: 0 7px; }
+    .qk-row:nth-child(3) { padding: 0 14px; }
+    .qk-key { min-height: 46px; padding: 3px 1px 8px; border-radius: 7px; }
+    .qk-main { font-size: 0.9rem; }
+    .qk-latin { right: 3px; bottom: 2px; font-size: 0.46rem; }
+    .kb-tab, .kb-layout-tab, .kb-typing-tab { font-size: 0.68rem; padding: 5px 9px; }
     #page-try { padding-bottom: 340px; }
     #page-try.kb-collapsed { padding-bottom: 90px; }
     .kb-hint { display: none; }

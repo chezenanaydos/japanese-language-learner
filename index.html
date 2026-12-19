@@ -323,10 +323,19 @@
                             <button class="kb-tab active" data-script="hiragana">あ Hiragana</button>
                             <button class="kb-tab" data-script="katakana">ア Katakana</button>
                         </div>
-                        <span class="kb-hint">Tap a key, or hold and flick like a Japanese phone</span>
+                        <div class="kb-tabs kb-layout-tabs">
+                            <button type="button" class="kb-layout-tab active" data-layout="flick">12-Key Flick</button>
+                            <button type="button" class="kb-layout-tab" data-layout="qwerty">QWERTY</button>
+                        </div>
+                        <div class="kb-tabs kb-typing-tabs" id="kb-typing-tabs" hidden>
+                            <button type="button" class="kb-typing-tab active" data-typing="kana">Kana Keys</button>
+                            <button type="button" class="kb-typing-tab" data-typing="romaji">Romaji Typing</button>
+                        </div>
+                        <span class="kb-hint" id="kb-hint">Tap a key, or hold and flick like a Japanese phone</span>
                         <button type="button" class="kb-toggle" id="kb-toggle" aria-expanded="true">Hide ⌄</button>
                     </div>
                     <div class="flick-pad" id="flick-pad"></div>
+                    <div class="qwerty-pad" id="qwerty-pad" hidden></div>
                     <div class="kb-actions">
                         <button type="button" class="kb-action" data-action="backspace" title="Delete one character">⌫</button>
                         <button type="button" class="kb-action" data-action="space">空白</button>

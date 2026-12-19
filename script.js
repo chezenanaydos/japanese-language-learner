@@ -674,6 +674,8 @@ const DICTIONARY = [
 // =============================================
 
 let keyboardScript = 'hiragana';
+let keyboardLayout = 'flick'; // 'flick' = 12-key phone pad, 'qwerty' = PC style with kana on the keys
+let qwertyTyping = 'kana'; // 'kana' = key inserts its kana, 'romaji' = key types English, converted to kana
 let smallNext = false;
 let composing = false;
 
@@ -768,10 +770,55 @@ function flickKeyHtml(key) {
     </button>`;
 }
 
+// QWERTY layout with the kana a Japanese PC keyboard prints on each key
+// (JIS kana input): e.g. Q = た, A = ち, Z = つ.
+const QWERTY_ROWS = [
+    [['q', 'た'], ['w', 'て'], ['e', 'い'], ['r', 'す'], ['t', 'か'], ['y', 'ん'], ['u', 'な'], ['i', 'に'], ['o', 'ら'], ['p', 'せ']],
+    [['a', 'ち'], ['s', 'と'], ['d', 'し'], ['f', 'は'], ['g', 'き'], ['h', 'く'], ['j', 'ま'], ['k', 'の'], ['l', 'り'], [';', 'れ']],
+    [['z', 'つ'], ['x', 'さ'], ['c', 'そ'], ['v', 'ひ'], ['b', 'こ'], ['n', 'み'], ['m', 'も'], [',', 'ね'], ['.', 'る'], ['/', 'め']],
+];
+
+function renderQwertyPad() {
+    const qpad = document.getElementById('qwerty-pad');
+    if (!qpad) return;
+
+    qpad.innerHTML = QWERTY_ROWS.map(row =>
+        `<div class="qk-row">${row.map(([latin, kana]) => {
+            const k = scriptKana(kana);
+            const upper = latin.toUpperCase();
+            return `<button type="button" class="qk-key" data-kana="${k}" data-latin="${latin.toLowerCase()}" title="${upper} = ${k}">
+                <span class="qk-main">${k}</span>
+                <span class="qk-latin">${upper}</span>
+            </button>`;
+        }).join('')}</div>`
+    ).join('');
+}
+
 function renderKeyboard() {
     const pad = document.getElementById('flick-pad');
-    if (!pad) return;
-    pad.innerHTML = FLICK_KEYS.map(flickKeyHtml).join('');
+    const qpad = document.getElementById('qwerty-pad');
+    const typingTabs = document.getElementById('kb-typing-tabs');
+    const hint = document.getElementById('kb-hint');
+    const isQwerty = keyboardLayout === 'qwerty';
+
+    if (pad) {
+        pad.innerHTML = FLICK_KEYS.map(flickKeyHtml).join('');
+        pad.hidden = isQwerty;
+    }
+    if (qpad) {
+        renderQwertyPad();
+        qpad.hidden = !isQwerty;
+    }
+    if (typingTabs) typingTabs.hidden = !isQwerty;
+    if (hint) {
+        if (!isQwerty) {
+            hint.textContent = 'Tap a key, or hold and flick like a Japanese phone';
+        } else if (qwertyTyping === 'romaji') {
+            hint.textContent = 'Romaji typing: tap or press K then A to get か';
+        } else {
+            hint.textContent = 'Kana keys: tap or press Q to type た';
+        }
+    }
 }
 
 function getInput() {
@@ -790,6 +837,20 @@ function insertAtCursor(text) {
     input.selectionStart = input.selectionEnd = pos;
     input.focus();
     updateTryPage();
+}
+
+/** Type one English letter at the cursor and let the romaji converter turn it into kana. */
+function insertRomajiKey(letter) {
+    const input = getInput();
+    if (!input) return;
+
+    const start = input.selectionStart ?? input.value.length;
+    const end = input.selectionEnd ?? input.value.length;
+
+    input.value = input.value.slice(0, start) + letter + input.value.slice(end);
+    input.selectionStart = input.selectionEnd = start + letter.length;
+    input.focus();
+    input.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
 function applyMark(map) {
@@ -1084,6 +1145,69 @@ function initTryPage() {
             document.querySelectorAll('.kb-tab').forEach(t => t.classList.toggle('active', t === tab));
             renderKeyboard();
         });
+    });
+
+    // 12-key flick pad / QWERTY layout switch
+    document.querySelectorAll('.kb-layout-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            keyboardLayout = tab.dataset.layout;
+            document.querySelectorAll('.kb-layout-tab').forEach(t => t.classList.toggle('active', t === tab));
+            hideGuide();
+            renderKeyboard();
+        });
+    });
+
+    // QWERTY typing mode: keys insert kana directly, or act as English letters
+    document.querySelectorAll('.kb-typing-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            qwertyTyping = tab.dataset.typing;
+            document.querySelectorAll('.kb-typing-tab').forEach(t => t.classList.toggle('active', t === tab));
+            renderKeyboard();
+        });
+    });
+
+    // QWERTY keys: either type the kana printed on them, or type their English
+    // letter and let the romaji converter turn it into kana (K + A = か).
+    document.getElementById('qwerty-pad').addEventListener('click', ev => {
+        const key = ev.target.closest('.qk-key');
+        if (!key) return;
+        if (qwertyTyping === 'romaji') {
+            insertRomajiKey(key.dataset.latin);
+        } else {
+            insertKana(key.dataset.kana);
+        }
+    });
+
+    // Physical keyboard typing: follows the same layout and typing mode.
+    const physicalKana = {};
+    QWERTY_ROWS.forEach(row => row.forEach(([latin, kana]) => { physicalKana[latin] = kana; }));
+
+    document.addEventListener('keydown', ev => {
+        if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+
+        const tryPage = document.getElementById('page-try');
+        if (!tryPage || !tryPage.classList.contains('active')) return;
+
+        const target = ev.target;
+        const inField = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
+
+        // QWERTY with "Kana Keys": each physical key types its printed kana
+        if (keyboardLayout === 'qwerty' && qwertyTyping === 'kana') {
+            if (ev.key.length !== 1) return;
+            const kana = physicalKana[ev.key.toLowerCase()];
+            if (!kana) return;
+            ev.preventDefault();
+            const input = getInput();
+            if (document.activeElement !== input) input.focus();
+            insertKana(scriptKana(kana));
+            return;
+        }
+
+        // Romaji modes: letters still type even when focus is on a keyboard button
+        if (!inField && /^[a-zA-Z]$/.test(ev.key)) {
+            ev.preventDefault();
+            insertRomajiKey(ev.key.toLowerCase());
+        }
     });
 
     // Example words
