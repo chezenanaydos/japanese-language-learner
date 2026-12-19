@@ -64,7 +64,7 @@
                         </a>
                     </li>
                     <li>
-                        <a href="#" class="nav-link disabled" id="nav-kanji">
+                        <a href="#" class="nav-link" id="nav-kanji" onclick="showPage('kanji', this); return false;">
                             <i class='bx bx-font'></i>
                             <span>Kanji</span>
                         </a>
@@ -273,6 +273,39 @@
                     </div>
                     <div class="letter-panel-body" id="panel-body"></div>
                 </div>
+            </section>
+
+            <!-- ===== KANJI PAGE DRAFT ===== -->
+            <section class="page" id="page-kanji">
+                <header class="page-header">
+                    <div class="page-header-text">
+                        <h1>Kanji <span class="accent">漢字</span></h1>
+                        <p>Build your character knowledge, one meaning and reading at a time.</p>
+                    </div>
+                    <div class="page-header-jp"><ruby>漢字<rp>(</rp><rt>かんじ · kanji</rt><rp>)</rp></ruby></div>
+                </header>
+
+                <div class="kanji-draft-intro">
+                    <span class="kanji-draft-label">PAGE DRAFT · BEGINNER</span>
+                    <h2>Start with the essentials</h2>
+                    <p>Kanji are characters used to write meaning-bearing parts of Japanese words. A character can have different readings depending on the word around it.</p>
+                </div>
+
+                <div class="letters-grid kanji-draft-grid">
+                    <article class="letter-card">
+                        <div class="letter-card-glyph">日</div>
+                        <div class="letter-card-body"><h2>日 · sun, day</h2><p class="letter-card-jp">にち · ひ</p><p class="letter-card-desc">日本 (にほん) — Japan<br>日 (ひ) — sun / day</p><div class="letter-card-stats"><span>4 strokes</span><span>Beginner</span></div></div>
+                    </article>
+                    <article class="letter-card">
+                        <div class="letter-card-glyph">人</div>
+                        <div class="letter-card-body"><h2>人 · person</h2><p class="letter-card-jp">じん · ひと</p><p class="letter-card-desc">日本人 (にほんじん) — Japanese person<br>人 (ひと) — person</p><div class="letter-card-stats"><span>2 strokes</span><span>Beginner</span></div></div>
+                    </article>
+                    <article class="letter-card">
+                        <div class="letter-card-glyph">学</div>
+                        <div class="letter-card-body"><h2>学 · study, learning</h2><p class="letter-card-jp">がく · まな</p><p class="letter-card-desc">学生 (がくせい) — student<br>学ぶ (まなぶ) — to learn</p><div class="letter-card-stats"><span>8 strokes</span><span>Beginner</span></div></div>
+                    </article>
+                </div>
+                <p class="kanji-draft-note">Draft preview · More characters, stroke order, and practice activities will be added here.</p>
             </section>
 
             <!-- ===== TRY JAPANESE PAGE ===== -->
