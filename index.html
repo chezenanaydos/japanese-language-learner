@@ -70,7 +70,7 @@
                         </a>
                     </li>
                     <li>
-                        <a href="#" class="nav-link disabled" id="nav-typing">
+                        <a href="#" class="nav-link" id="nav-typing" onclick="showPage('typing', this); return false;">
                             <i class='bx bx-keyboard'></i>
                             <span>Typing Test</span>
                         </a>
@@ -375,6 +375,131 @@
                         <button type="button" class="kb-action" data-action="clear" title="Clear everything">消去</button>
                     </div>
                     <div class="flick-guide" id="flick-guide" aria-hidden="true"></div>
+                </div>
+            </section>
+
+            <!-- ===== TYPING TEST PAGE ===== -->
+            <section class="page" id="page-typing">
+                <header class="page-header">
+                    <div class="page-header-text">
+                        <h1>Typing Test <span class="accent">タイピング</span></h1>
+                        <p>Practice typing Japanese in romaji or kana with live speed and accuracy tracking.</p>
+                    </div>
+                    <div class="page-header-jp">
+                        <ruby>
+                            タイピング
+                            <rp>(</rp>
+                            <rt>taipingu</rt>
+                            <rp>)</rp>
+                        </ruby>
+                    </div>
+                </header>
+
+                <!-- Mode & Settings Toolbar -->
+                <div class="tt-toolbar">
+                    <div class="tt-pill-group" id="tt-cat-group" role="group" aria-label="Practice category">
+                        <button type="button" class="tt-pill active" data-tt-cat="hiragana">あ Hiragana</button>
+                        <button type="button" class="tt-pill" data-tt-cat="katakana">ア Katakana</button>
+                        <button type="button" class="tt-pill" data-tt-cat="words">語 Words</button>
+                        <button type="button" class="tt-pill" data-tt-cat="phrases">話 Phrases</button>
+                    </div>
+
+                    <div class="tt-toolbar-right">
+                        <div class="tt-pill-group" id="tt-mode-group" role="group" aria-label="Test duration or count">
+                            <button type="button" class="tt-pill" data-tt-limit="15s">15s</button>
+                            <button type="button" class="tt-pill active" data-tt-limit="30s">30s</button>
+                            <button type="button" class="tt-pill" data-tt-limit="60s">60s</button>
+                            <button type="button" class="tt-pill" data-tt-limit="15w">15 items</button>
+                        </div>
+
+                        <button type="button" class="tt-hint-toggle active" id="tt-hint-toggle" aria-pressed="true" title="Toggle romaji hint">
+                            <i class='bx bx-show'></i> <span>Romaji Hint</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Live Metrics Strip -->
+                <div class="tt-stats-row">
+                    <div class="tt-stat-box">
+                        <span class="tt-stat-label" id="tt-timer-label">Time Left</span>
+                        <span class="tt-stat-val tt-accent" id="tt-timer-val">30s</span>
+                    </div>
+                    <div class="tt-stat-box">
+                        <span class="tt-stat-label">Speed</span>
+                        <span class="tt-stat-val" id="tt-wpm-val">0 <small>WPM</small></span>
+                    </div>
+                    <div class="tt-stat-box">
+                        <span class="tt-stat-label">Accuracy</span>
+                        <span class="tt-stat-val" id="tt-acc-val">100%</span>
+                    </div>
+                    <div class="tt-stat-box">
+                        <span class="tt-stat-label">Streak</span>
+                        <span class="tt-stat-val" id="tt-streak-val">0</span>
+                    </div>
+                </div>
+
+                <!-- Main Typing Arena -->
+                <div class="tt-arena-card" id="tt-arena">
+                    <div class="tt-queue" id="tt-queue" aria-label="Upcoming items"></div>
+
+                    <div class="tt-spotlight">
+                        <div class="tt-target-jp" id="tt-target-jp">あ</div>
+                        <div class="tt-target-meta">
+                            <span class="tt-target-roma" id="tt-target-roma">a</span>
+                            <span class="tt-target-en" id="tt-target-en"></span>
+                        </div>
+                    </div>
+
+                    <div class="tt-input-wrap">
+                        <input type="text" id="typing-input" class="tt-input" placeholder="Start typing in romaji or kana..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Japanese typing test input">
+                        <button type="button" class="tt-skip-btn" id="tt-skip-btn" title="Skip item (Tab)">
+                            <i class='bx bx-skip-next'></i> Skip
+                        </button>
+                    </div>
+
+                    <div class="tt-arena-footer">
+                        <span class="tt-live-kana" id="tt-live-kana">Romaji auto-converts as you type</span>
+                        <button type="button" class="tt-restart-btn" id="tt-restart-btn">
+                            <i class='bx bx-revision'></i> Restart
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Results Summary Card -->
+                <div class="tt-results-card" id="tt-results" hidden>
+                    <div class="tt-results-head">
+                        <span class="tt-results-badge">おつかれさま · Complete!</span>
+                        <h2>Session Summary</h2>
+                    </div>
+
+                    <div class="tt-results-grid">
+                        <div class="tt-res-item">
+                            <span class="tt-res-label">Speed</span>
+                            <strong class="tt-res-num" id="tt-res-wpm">0 WPM</strong>
+                            <span class="tt-res-sub" id="tt-res-cpm">0 kana/min</span>
+                        </div>
+                        <div class="tt-res-item">
+                            <span class="tt-res-label">Accuracy</span>
+                            <strong class="tt-res-num" id="tt-res-acc">100%</strong>
+                            <span class="tt-res-sub" id="tt-res-chars">0 correct · 0 errors</span>
+                        </div>
+                        <div class="tt-res-item">
+                            <span class="tt-res-label">Completed</span>
+                            <strong class="tt-res-num" id="tt-res-count">0</strong>
+                            <span class="tt-res-sub" id="tt-res-cat">Hiragana · 30s</span>
+                        </div>
+                        <div class="tt-res-item">
+                            <span class="tt-res-label">Best Streak</span>
+                            <strong class="tt-res-num" id="tt-res-streak">0</strong>
+                            <span class="tt-res-sub">in a row</span>
+                        </div>
+                    </div>
+
+                    <div class="tt-results-actions">
+                        <button type="button" class="card-btn tt-btn-primary" id="tt-again-btn">
+                            <i class='bx bx-revision'></i> Practice Again
+                        </button>
+                    </div>
                 </div>
             </section>
 
