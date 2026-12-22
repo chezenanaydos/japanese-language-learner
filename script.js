@@ -12,6 +12,222 @@ function showPage(pageId, linkEl) {
 
     // Reset letter panel when navigating away
     if (pageId !== 'letters') closePanel(true);
+
+    // The Learn trails live off-screen until shown, so centre the active
+    // lesson once the page is actually visible.
+    if (pageId === 'learn') requestAnimationFrame(fitLearnTrails);
+}
+
+// =============================================
+//  LEARN PAGE — WINDING LESSON TRAIL
+// =============================================
+
+// Logical grid for a unit trail (one row of stops, read left to right).
+// The SVG scales non-uniformly to fill the card; stops are positioned by %.
+const LEARN_TRAIL = {
+    width: 700,
+    height: 260,
+    xs: [50, 150, 250, 350, 450, 550, 650],
+    ys: [132, 76, 92, 168, 188, 118, 132]   // crest, dip, deep trough, rise, settle
+};
+
+// Design mock-up: statuses are static. Move `done` / `current` to change the look.
+const LEARN_UNITS = [
+    {
+        id: 1, number: 1, title: 'First Steps', jp: 'はじめの一歩', romaji: 'Hajime no ippo',
+        theme: 'torii', done: 3, current: 3,
+        lessons: [
+            { glyph: 'あ', name: 'Vowels' },
+            { glyph: 'か', name: 'K-row' },
+            { glyph: 'さ', name: 'S-row' },
+            { glyph: 'た', name: 'T-row' },
+            { glyph: 'な', name: 'N-row' },
+            { glyph: 'の', name: 'First words' }
+        ],
+        trophy: 'Checkpoint 1'
+    },
+    {
+        id: 2, number: 2, title: 'Building Words', jp: 'ことばづくり', romaji: 'Kotoba zukuri',
+        theme: 'bamboo', done: 0, current: -1,
+        lessons: [
+            { glyph: 'は', name: 'H-row' },
+            { glyph: 'ま', name: 'M-row' },
+            { glyph: 'や', name: 'Y-row' },
+            { glyph: 'ら', name: 'R-row' },
+            { glyph: 'わ', name: 'W-row' },
+            { glyph: 'ゃ', name: 'Small kana' }
+        ],
+        trophy: 'Checkpoint 2'
+    },
+    {
+        id: 3, number: 3, title: 'Everyday Japanese', jp: 'まいにち日本語', romaji: 'Mainichi nihongo',
+        theme: 'maple', done: 0, current: -1,
+        lessons: [
+            { glyph: '話', name: 'Greetings' },
+            { glyph: '数', name: 'Numbers' },
+            { glyph: '家', name: 'Family' },
+            { glyph: '食', name: 'Food' },
+            { glyph: '動', name: 'Verbs' },
+            { glyph: '文', name: 'Phrases' }
+        ],
+        trophy: 'Checkpoint 3'
+    },
+    {
+        id: 4, number: 4, title: 'Kanji Trail', jp: '漢字の道', romaji: 'Kanji no michi',
+        theme: 'sakura', done: 0, current: -1,
+        lessons: [
+            { glyph: '日', name: 'Sun' },
+            { glyph: '月', name: 'Moon' },
+            { glyph: '火', name: 'Fire' },
+            { glyph: '水', name: 'Water' },
+            { glyph: '木', name: 'Tree' },
+            { glyph: '人', name: 'Person' }
+        ],
+        trophy: 'Grand Goal'
+    }
+];
+
+// Catmull-Rom → cubic Bézier so the trail flows smoothly through every stop.
+function learnTrailPath(points) {
+    if (!points.length) return '';
+    let d = `M ${points[0].x} ${points[0].y}`;
+    for (let i = 0; i < points.length - 1; i++) {
+        const p0 = points[i - 1] || points[i];
+        const p1 = points[i];
+        const p2 = points[i + 1];
+        const p3 = points[i + 2] || p2;
+        const c1x = p1.x + (p2.x - p0.x) / 6;
+        const c1y = p1.y + (p2.y - p0.y) / 6;
+        const c2x = p2.x - (p3.x - p1.x) / 6;
+        const c2y = p2.y - (p3.y - p1.y) / 6;
+        d += ` C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${p2.x} ${p2.y}`;
+    }
+    return d;
+}
+
+function initLearnPage() {
+    const root = document.getElementById('learn-units');
+    if (!root) return;
+
+    const { width, height, xs, ys } = LEARN_TRAIL;
+    const points = xs.map((x, i) => ({ x, y: ys[i] }));
+    const fullPath = learnTrailPath(points);
+
+    // ── Journey overview ──────────────────────────
+    const totalLessons = LEARN_UNITS.reduce((n, u) => n + u.lessons.length, 0);
+    const doneLessons = LEARN_UNITS.reduce((n, u) => n + Math.min(u.done, u.lessons.length), 0);
+    const percent = totalLessons ? Math.round((doneLessons / totalLessons) * 100) : 0;
+
+    const progressText = document.getElementById('learn-progress-text');
+    const progressPct = document.getElementById('learn-progress-pct');
+    const progressFill = document.getElementById('learn-progress-fill');
+    const progressBar = document.getElementById('learn-progress');
+    if (progressText) progressText.textContent = `${doneLessons} of ${totalLessons} lessons complete`;
+    if (progressPct) progressPct.textContent = `${percent}%`;
+    if (progressFill) progressFill.style.width = `${(doneLessons / totalLessons) * 100}%`;
+    if (progressBar) progressBar.setAttribute('aria-valuenow', String(percent));
+
+    // ── Unit cards ────────────────────────────────
+    root.innerHTML = LEARN_UNITS.map(unit => {
+        const stops = unit.lessons.map((lesson, i) => ({ ...lesson, type: 'lesson', index: i }));
+        stops.push({ type: 'trophy', name: unit.trophy, index: unit.lessons.length });
+
+        const stopsHtml = stops.map((stop, i) => {
+            const isTrophy = stop.type === 'trophy';
+            let status = 'locked';
+            if (isTrophy) {
+                if (unit.done >= unit.lessons.length) status = 'done';
+                else if (unit.current >= 0 && unit.current >= unit.lessons.length) status = 'current';
+            } else if (i < unit.done) {
+                status = 'done';
+            } else if (i === unit.current) {
+                status = 'current';
+            }
+
+            const statusText = status === 'done' ? 'completed'
+                : status === 'current' ? 'up next — start here'
+                : 'locked';
+            const name = isTrophy ? stop.name : `Lesson ${i + 1}: ${stop.name}`;
+            const safeName = name.replace(/"/g, '&quot;');
+            const glyph = isTrophy ? `<i class='bx bx-trophy'></i>` : stop.glyph;
+
+            let badge = '';
+            if (status === 'done') {
+                badge = `<span class="node-badge"><i class='bx bx-check'></i></span>`;
+            } else if (status === 'locked') {
+                badge = `<span class="node-badge"><i class='bx bx-lock-keyhole'></i></span>`;
+            }
+
+            const callout = status === 'current'
+                ? `<span class="node-callout" aria-hidden="true">Start here</span>` : '';
+            const disabled = status === 'locked' ? ' disabled' : '';
+            const xPct = ((points[i].x / width) * 100).toFixed(3);
+            const yPct = ((points[i].y / height) * 100).toFixed(3);
+
+            return `
+                    <div class="lesson-stop is-${status}${isTrophy ? ' trophy' : ''}" style="left:${xPct}%;top:${yPct}%;--i:${i};">
+                        ${callout}
+                        <button type="button" class="lesson-node"${disabled} title="${safeName} · ${statusText}" aria-label="${safeName} — ${statusText}">
+                            <span class="node-glyph">${glyph}</span>
+                            ${badge}
+                        </button>
+                        <span class="stop-label">${stop.name}</span>
+                    </div>`;
+        }).join('');
+
+        // Completed portion of the trail (start → current lesson).
+        let donePath = '';
+        if (unit.current > 0) donePath = learnTrailPath(points.slice(0, Math.min(unit.current, points.length - 1) + 1));
+        else if (unit.current === -1 && unit.done >= 2) donePath = learnTrailPath(points.slice(0, Math.min(unit.done, points.length)));
+
+        const completed = Math.min(unit.done, unit.lessons.length);
+        const pillIcon = unit.current >= 0 ? 'bx-play-circle' : 'bx-lock-keyhole';
+        const gradId = `trail-grad-${unit.id}`;
+
+        return `
+                <article class="trail-card" data-theme="${unit.theme}" aria-labelledby="unit-title-${unit.id}">
+                    <header class="unit-head">
+                        <span class="unit-badge" aria-hidden="true"><small>Unit</small>${unit.number}</span>
+                        <div class="unit-title">
+                            <h2 id="unit-title-${unit.id}">${unit.title}<span class="unit-jp" lang="ja">${unit.jp}</span></h2>
+                            <p>${unit.romaji} · ${unit.lessons.length} lessons + checkpoint</p>
+                        </div>
+                        <span class="unit-pill"><i class='bx ${pillIcon}'></i>${completed} / ${unit.lessons.length}</span>
+                    </header>
+                    <p class="trail-hint"><i class='bx bx-move-horizontal'></i> Swipe along the trail, left to right</p>
+                    <div class="trail-viewport" tabindex="0" role="group" aria-label="Unit ${unit.number}, ${unit.title}: a left-to-right lesson trail. Scroll sideways to follow it.">
+                        <div class="trail-canvas">
+                            <svg class="trail-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                                <defs>
+                                    <linearGradient id="${gradId}" x1="0" y1="0" x2="1" y2="0">
+                                        <stop offset="0" stop-color="#3d9a68"></stop>
+                                        <stop offset="1" stop-color="#2d754b"></stop>
+                                    </linearGradient>
+                                </defs>
+                                <path class="trail-line trail-base" d="${fullPath}"></path>
+                                <path class="trail-line trail-dots" d="${fullPath}"></path>
+                                ${donePath ? `<path class="trail-line trail-done" d="${donePath}" stroke="url(#${gradId})"></path>` : ''}
+                            </svg>${stopsHtml}
+                        </div>
+                    </div>
+                </article>`;
+    }).join('');
+}
+
+// On narrow screens each trail scrolls sideways. Once the page is visible,
+// centre the "start here" lesson so it is never cut off at the edge.
+function fitLearnTrails() {
+    document.querySelectorAll('#page-learn .trail-viewport').forEach(viewport => {
+        const current = viewport.querySelector('.lesson-stop.is-current');
+        if (!current || viewport.dataset.centered) return;
+
+        const overflow = viewport.scrollWidth - viewport.clientWidth;
+        if (overflow <= 4) return;
+
+        const center = (parseFloat(current.style.left) / 100) * viewport.scrollWidth;
+        viewport.scrollLeft = Math.max(0, Math.min(overflow, center - viewport.clientWidth / 2));
+        viewport.dataset.centered = '1';
+    });
 }
 
 // =============================================
@@ -670,6 +886,1034 @@ const DICTIONARY = [
 ];
 
 // =============================================
+//  VOCABULARY — DICTIONARY & PHRASEBOOK
+// =============================================
+
+// Curated everyday sentences. `kana` holds the reading (omit when it is the
+// same as `jp`). Add new phrases here and the Vocabulary page picks them up.
+const PHRASEBOOK = [
+    {
+        id: 'greetings', name: 'Greetings & Basics', jp: 'あいさつ', icon: 'bx-happy',
+        phrases: [
+            { id: 'g-ohayou', jp: 'おはようございます。', kana: '', roma: 'Ohayou gozaimasu.', en: 'Good morning.', note: 'Add ございます for politeness; おはよう is the casual version.' },
+            { id: 'g-konnichiwa', jp: 'こんにちは。', kana: '', roma: 'Konnichiwa.', en: 'Hello. / Good afternoon.', note: 'Used from late morning until early evening.' },
+            { id: 'g-konbanwa', jp: 'こんばんは。', kana: '', roma: 'Konbanwa.', en: 'Good evening.' },
+            { id: 'g-hajimemashite', jp: 'はじめまして。よろしくお願いします。', kana: 'はじめまして。よろしくおねがいします。', roma: 'Hajimemashite. Yoroshiku onegaishimasu.', en: 'Nice to meet you.', note: 'Say this the first time you meet someone.' },
+            { id: 'g-ogenki', jp: 'お元気ですか。', kana: 'おげんきですか。', roma: 'O-genki desu ka?', en: 'How are you?' },
+            { id: 'g-genki', jp: '元気です。ありがとうございます。', kana: 'げんきです。ありがとうございます。', roma: 'Genki desu. Arigatou gozaimasu.', en: "I'm well, thank you." },
+            { id: 'g-arigatou', jp: 'ありがとうございます。', kana: '', roma: 'Arigatou gozaimasu.', en: 'Thank you very much.', note: 'ありがとう (arigatou) is the casual version.' },
+            { id: 'g-sumimasen', jp: 'すみません。', kana: '', roma: 'Sumimasen.', en: 'Excuse me. / I\'m sorry.', note: 'Also used to call a server or get someone\'s attention.' },
+            { id: 'g-gomen', jp: 'ごめんなさい。', kana: '', roma: 'Gomen nasai.', en: "I'm sorry.", note: 'A plain apology. すみません is a little more formal.' },
+            { id: 'g-sayounara', jp: 'さようなら。', kana: '', roma: 'Sayounara.', en: 'Goodbye.', note: 'またね (mata ne) is a friendly "see you later".' },
+            { id: 'g-mataashita', jp: 'また明日。', kana: 'またあした。', roma: 'Mata ashita.', en: 'See you tomorrow.' }
+        ]
+    },
+    {
+        id: 'travel', name: 'Getting Around', jp: '道案内', icon: 'bx-trip',
+        phrases: [
+            { id: 't-eki', jp: '駅はどこですか。', kana: 'えきはどこですか。', roma: 'Eki wa doko desu ka?', en: 'Where is the station?' },
+            { id: 't-toire', jp: 'トイレはどこですか。', kana: '', roma: 'Toire wa doko desu ka?', en: 'Where is the restroom?' },
+            { id: 't-densha', jp: 'この電車は東京に行きますか。', kana: 'このでんしゃはとうきょうにいきますか。', roma: 'Kono densha wa Toukyou ni ikimasu ka?', en: 'Does this train go to Tokyo?' },
+            { id: 't-ikura', jp: '東京駅までいくらですか。', kana: 'とうきょうえきまでいくらですか。', roma: 'Toukyou eki made ikura desu ka?', en: 'How much is it to Tokyo Station?' },
+            { id: 't-kippu', jp: '切符はどこで買えますか。', kana: 'きっぷはどこでかえますか。', roma: 'Kippu wa doko de kaemasu ka?', en: 'Where can I buy a ticket?' },
+            { id: 't-orimasu', jp: 'ここで降ります。', kana: 'ここでおります。', roma: 'Koko de orimasu.', en: "I'm getting off here." },
+            { id: 't-massugu', jp: 'まっすぐ行ってください。', kana: 'まっすぐいってください。', roma: 'Massugu itte kudasai.', en: 'Please go straight.' },
+            { id: 't-hidarite', jp: '左手にあります。', kana: 'ひだりてにあります。', roma: 'Hidarite ni arimasu.', en: "It's on the left." },
+            { id: 't-chizu', jp: '地図を見せてもらえますか。', kana: 'ちずをみせてもらえますか。', roma: 'Chizu o misete moraemasu ka?', en: 'Could you show me on the map?' },
+            { id: 't-takushii', jp: 'タクシーを呼んでください。', kana: 'タクシーをよんでください。', roma: 'Takushii o yonde kudasai.', en: 'Please call a taxi.' },
+            { id: 't-kuukou', jp: '空港まで行きたいです。', kana: 'くうこうまでいきたいです。', roma: 'Kuukou made ikitai desu.', en: 'I want to go to the airport.' }
+        ]
+    },
+    {
+        id: 'eating', name: 'Eating Out', jp: '食事', icon: 'bx-bowl-hot',
+        phrases: [
+            { id: 'e-osusume', jp: 'おすすめは何ですか。', kana: 'おすすめはなんですか。', roma: 'Osusume wa nan desu ka?', en: 'What do you recommend?' },
+            { id: 'e-kore', jp: 'これをください。', kana: '', roma: 'Kore o kudasai.', en: 'This one, please.', note: 'Point to what you want on the menu when you say it.' },
+            { id: 'e-menyuu', jp: 'メニューを見せてください。', kana: 'メニューをみせてください。', roma: 'Menyuu o misete kudasai.', en: 'Please show me the menu.' },
+            { id: 'e-mizu', jp: 'お水をください。', kana: 'おみずをください。', roma: 'O-mizu o kudasai.', en: 'Water, please.' },
+            { id: 'e-kaikei', jp: 'お会計をお願いします。', kana: 'おかいけいをおねがいします。', roma: 'O-kaikei o onegaishimasu.', en: 'The check, please.' },
+            { id: 'e-oishii', jp: 'とてもおいしいです。', kana: '', roma: 'Totemo oishii desu.', en: "It's very delicious." },
+            { id: 'e-karaku', jp: '辛くしないでください。', kana: 'からくしないでください。', roma: 'Karaku shinaide kudasai.', en: "Please don't make it spicy." },
+            { id: 'e-mochikaeri', jp: '持ち帰りできますか。', kana: 'もちかえりできますか。', roma: 'Mochikaeri dekimasu ka?', en: 'Can I get this to go?' },
+            { id: 'e-gochisousama', jp: 'ごちそうさまでした。', kana: '', roma: 'Gochisousama deshita.', en: 'Thank you for the meal.', note: 'Say it after eating; いただきます is said before a meal.' },
+            { id: 'e-yoyaku', jp: '予約をしたいです。', kana: 'よやくをしたいです。', roma: 'Yoyaku o shitai desu.', en: "I'd like to make a reservation." }
+        ]
+    },
+    {
+        id: 'shopping', name: 'Shopping', jp: '買い物', icon: 'bx-shopping-bag',
+        phrases: [
+            { id: 's-ikura', jp: 'いくらですか。', kana: '', roma: 'Ikura desu ka?', en: 'How much is it?' },
+            { id: 's-yasuku', jp: 'もう少し安くなりますか。', kana: 'もうすこしやすくなりますか。', roma: 'Mou sukoshi yasuku narimasu ka?', en: 'Can you make it a little cheaper?' },
+            { id: 's-shichaku', jp: '試着してもいいですか。', kana: 'しちゃくしてもいいですか。', roma: 'Shichaku shite mo ii desu ka?', en: 'May I try this on?' },
+            { id: 's-iro', jp: '他の色はありますか。', kana: 'ほかのいろはありますか。', roma: 'Hoka no iro wa arimasu ka?', en: 'Do you have another color?' },
+            { id: 's-saizu', jp: '大きいサイズはありますか。', kana: 'おおきいサイズはありますか。', roma: 'Ooki saizu wa arimasu ka?', en: 'Do you have a larger size?' },
+            { id: 's-kaado', jp: 'カードで払えますか。', kana: 'カードではらえますか。', roma: 'Kaado de haraemasu ka?', en: 'Can I pay by card?' },
+            { id: 's-fukuro', jp: '袋をください。', kana: 'ふくろをください。', roma: 'Fukuro o kudasai.', en: 'A bag, please.' },
+            { id: 's-miteiru', jp: '見ているだけです。', kana: 'みているだけです。', roma: 'Mite iru dake desu.', en: "I'm just looking.", note: 'A handy reply when a shopkeeper asks if you need help.' },
+            { id: 's-menzei', jp: '免税できますか。', kana: 'めんぜいできますか。', roma: 'Menzei dekimasu ka?', en: 'Is this tax-free?' },
+            { id: 's-ryoushuusho', jp: '領収書をください。', kana: 'りょうしゅうしょをください。', roma: 'Ryoushuusho o kudasai.', en: 'A receipt, please.' }
+        ]
+    },
+    {
+        id: 'daily', name: 'Daily Life', jp: '毎日', icon: 'bx-home',
+        phrases: [
+            { id: 'd-onaka', jp: 'お腹がすきました。', kana: 'おなかがすきました。', roma: 'Onaka ga sukimashita.', en: "I'm hungry." },
+            { id: 'd-tsukare', jp: '疲れました。', kana: 'つかれました。', roma: 'Tsukaremashita.', en: "I'm tired." },
+            { id: 'd-tenki', jp: '今日はいい天気ですね。', kana: 'きょうはいいてんきですね。', roma: 'Kyou wa ii tenki desu ne.', en: "The weather is nice today, isn't it?" },
+            { id: 'd-ame', jp: '明日は雨が降るそうです。', kana: 'あしたはあめがふるそうです。', roma: 'Ashita wa ame ga furu sou desu.', en: 'I hear it will rain tomorrow.' },
+            { id: 'd-nihongo', jp: '少し日本語が話せます。', kana: 'すこしにほんごがはなせます。', roma: 'Sukoshi nihongo ga hanasemasu.', en: 'I can speak a little Japanese.' },
+            { id: 'd-shashin', jp: '写真を撮ってもらえますか。', kana: 'しゃしんをとってもらえますか。', roma: 'Shashin o totte moraemasu ka?', en: 'Could you take a photo of me?' },
+            { id: 'd-kiwotsukete', jp: '気をつけてね。', kana: 'きをつけてね。', roma: 'Ki o tsukete ne.', en: 'Take care.', note: 'Casual and friendly. Add ください to make it a polite request.' },
+            { id: 'd-odaiji', jp: 'お大事に。', kana: 'おだいじに。', roma: 'O-daiji ni.', en: 'Get well soon.', note: 'Say this to someone who is sick or injured.' },
+            { id: 'd-renraku', jp: 'また連絡します。', kana: 'またれんらくします。', roma: 'Mata renraku shimasu.', en: "I'll get in touch again." },
+            { id: 'd-tetsudai', jp: '手伝いましょうか。', kana: 'てつだいましょうか。', roma: 'Tetsudaimashou ka?', en: 'Shall I help you?' },
+            { id: 'd-yasunde', jp: 'ゆっくり休んでください。', kana: 'ゆっくりやすんでください。', roma: 'Yukkuri yasunde kudasai.', en: 'Please get some rest.' }
+        ]
+    },
+    {
+        id: 'learning', name: 'Learning Japanese', jp: '勉強', icon: 'bx-book-open',
+        phrases: [
+            { id: 'l-mouichido', jp: 'すみません、もう一度お願いします。', kana: 'すみません、もういちどおねがいします。', roma: 'Sumimasen, mou ichido onegaishimasu.', en: 'Sorry, could you say that again?' },
+            { id: 'l-yukkuri', jp: 'ゆっくり話してください。', kana: 'ゆっくりはなしてください。', roma: 'Yukkuri hanashite kudasai.', en: 'Please speak slowly.' },
+            { id: 'l-nanto', jp: 'これは日本語で何と言いますか。', kana: 'これはにほんごでなんといいますか。', roma: 'Kore wa nihongo de nan to iimasu ka?', en: 'How do you say this in Japanese?', note: 'Swap これ for それ (that) or あれ (that over there).' },
+            { id: 'l-korewa', jp: 'これは何ですか。', kana: 'これはなんですか。', roma: 'Kore wa nan desu ka?', en: 'What is this?' },
+            { id: 'l-neko', jp: '「猫」はどう読みますか。', kana: '「ねこ」はどうよみますか。', roma: '"Neko" wa dou yomimasu ka?', en: 'How do you read this kanji?', note: '猫 is the kanji for ねこ (neko), meaning "cat".' },
+            { id: 'l-kanji', jp: '漢字を書くのは難しいです。', kana: 'かんじをかくのはむずかしいです。', roma: 'Kanji o kaku no wa muzukashii desu.', en: 'Writing kanji is difficult.' },
+            { id: 'l-benkyou', jp: '日本語を勉強しています。', kana: 'にほんごをべんきょうしています。', roma: 'Nihongo o benkyou shite imasu.', en: "I'm studying Japanese." },
+            { id: 'l-imi', jp: '意味がわかりません。', kana: 'いみがわかりません。', roma: 'Imi ga wakarimasen.', en: "I don't understand the meaning." },
+            { id: 'l-renshuu', jp: 'もう少し練習したいです。', kana: 'もうすこしれんしゅうしたいです。', roma: 'Mou sukoshi renshuu shitai desu.', en: 'I want to practice a little more.' },
+            { id: 'l-ii', jp: 'いい練習になりました。', kana: 'いいれんしゅうになりました。', roma: 'Ii renshuu ni narimashita.', en: 'That was good practice.' },
+            { id: 'l-itadakimasu', jp: '「いただきます」はどういう意味ですか。', kana: '「いただきます」はどういういみですか。', roma: '"Itadakimasu" wa dou iu imi desu ka?', en: 'What does "itadakimasu" mean?' }
+        ]
+    },
+    {
+        id: 'emergency', name: 'Emergencies', jp: '緊急時', icon: 'bx-shield',
+        phrases: [
+            { id: 'm-tasukete', jp: '助けてください。', kana: 'たすけてください。', roma: 'Tasukete kudasai!', en: 'Please help me!' },
+            { id: 'm-byouin', jp: '病院はどこですか。', kana: 'びょういんはどこですか。', roma: 'Byouin wa doko desu ka?', en: 'Where is the hospital?' },
+            { id: 'm-kibun', jp: '気分が悪いです。', kana: 'きぶんがわるいです。', roma: 'Kibun ga warui desu.', en: 'I feel sick.' },
+            { id: 'm-kyuukyuusha', jp: '救急車を呼んでください。', kana: 'きゅうきゅうしゃをよんでください。', roma: 'Kyuukyuusha o yonde kudasai.', en: 'Please call an ambulance.' },
+            { id: 'm-keisatsu', jp: '警察を呼んでください。', kana: 'けいさつをよんでください。', roma: 'Keisatsu o yonde kudasai.', en: 'Please call the police.' },
+            { id: 'm-saifu', jp: '財布をなくしました。', kana: 'さいふをなくしました。', roma: 'Saifu o nakushimashita.', en: 'I lost my wallet.' }
+        ]
+    }
+];
+
+const VOCAB_PHRASE_CATS = [
+    { id: 'all', name: 'All phrases', jp: 'すべて', icon: 'bx-grid' },
+    ...PHRASEBOOK.map(({ id, name, jp, icon }) => ({ id, name, jp, icon }))
+];
+
+const VOCAB_WORDS = DICTIONARY.map((entry, index) => {
+    const main = entry.kanji || entry.kana;
+    return {
+        ...entry,
+        index,
+        id: `w:${entry.kana}|${entry.kanji || ''}|${entry.en}`,
+        main,
+        reading: entry.kanji ? entry.kana : '',
+        romaji: entry.roma || kanaToRomaji(entry.kana)
+    };
+});
+
+const VOCAB_PHRASES = PHRASEBOOK.flatMap(cat => cat.phrases.map(phrase => ({
+    ...phrase,
+    id: `p:${phrase.id}`,
+    catId: cat.id,
+    catName: cat.name,
+    catIcon: cat.icon,
+    reading: phrase.kana && vocabNormJp(phrase.kana) !== vocabNormJp(phrase.jp) ? phrase.kana : ''
+})));
+
+const VOCAB_STORAGE_KEY = 'jll-vocab-learned-v1';
+const VOCAB_IS_NARROW = typeof window !== 'undefined' && window.matchMedia
+    ? window.matchMedia('(max-width: 700px)').matches
+    : false;
+const VOCAB_INITIAL_WORDS = VOCAB_IS_NARROW ? 8 : 24;
+const VOCAB_INITIAL_PHRASES = VOCAB_IS_NARROW ? 6 : 12;
+const VOCAB_WORD_STEP = 24;
+const VOCAB_PHRASE_STEP = 12;
+
+const vocabLearned = { words: new Set(), phrases: new Set() };
+const vocabState = {
+    query: '',
+    dir: 'auto',          // 'auto' | 'en' | 'jp'
+    learnedOnly: false,
+    phraseCat: 'all',
+    wordLimit: VOCAB_INITIAL_WORDS,
+    phraseLimit: VOCAB_INITIAL_PHRASES
+};
+
+function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[ch]));
+}
+
+/** Normalise Japanese for searching (katakana → hiragana, no spaces/punctuation). */
+function vocabNormJp(text) {
+    return kataToHira(String(text || ''))
+        .toLowerCase()
+        .replace(/[\s、。,.!?！？・「」『』()（）"“”'’]/g, '');
+}
+
+/** Normalise Latin text for romaji searching (letters and digits only). */
+function vocabNormRoma(text) {
+    return String(text || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+function vocabScorePlain(needle, haystack) {
+    if (!needle || !haystack) return Infinity;
+    if (haystack === needle) return 0;
+    if (haystack.startsWith(needle)) return 1;
+    if (haystack.includes(needle)) return 2;
+    return Infinity;
+}
+
+function vocabScoreEnglish(needle, rawHaystack) {
+    const hay = String(rawHaystack || '').toLowerCase();
+    if (!hay) return Infinity;
+    if (hay === needle) return 0;
+    if (hay.startsWith(needle)) return 1;
+    const words = hay.split(/[^a-z0-9']+/);
+    if (words.includes(needle)) return 1.2;
+    if (words.some(word => word.startsWith(needle))) return 1.5;
+    if (hay.includes(needle)) return 2;
+    return Infinity;
+}
+
+/** Work out which language fields a query should be matched against. */
+function vocabDirFlags(rawQuery, dir) {
+    const isJapaneseScript = /[\u3000-\u30ff\u3400-\u9fff\uff00-\uffef]/.test(rawQuery);
+    return {
+        useJp: isJapaneseScript && dir !== 'en',
+        useEn: !isJapaneseScript && dir !== 'jp',
+        useRoma: !isJapaneseScript && dir !== 'en'
+    };
+}
+
+/** English ⇄ Japanese dictionary search across English, romaji, kana and kanji. */
+function searchVocabWords(rawQuery, dir) {
+    const raw = String(rawQuery || '').trim();
+    if (!raw) return VOCAB_WORDS.slice();
+
+    const qLower = raw.toLowerCase();
+    const qJp = vocabNormJp(raw);
+    const qRoma = vocabNormRoma(raw);
+    const { useJp, useEn, useRoma } = vocabDirFlags(raw, dir);
+    const scored = [];
+
+    VOCAB_WORDS.forEach(word => {
+        let best = Infinity;
+
+        if (useJp && qJp) {
+            [word.kanji, word.kana, ...(word.alt || [])].forEach(field => {
+                if (field) best = Math.min(best, vocabScorePlain(qJp, vocabNormJp(field)));
+            });
+        }
+        if (useRoma && qRoma) {
+            best = Math.min(best, vocabScorePlain(qRoma, vocabNormRoma(word.romaji)));
+        }
+        if (useEn) {
+            best = Math.min(best, vocabScoreEnglish(qLower, word.en));
+        }
+        if (best !== Infinity) scored.push({ word, best });
+    });
+
+    scored.sort((a, b) => a.best - b.best || a.word.index - b.word.index);
+    return scored.map(item => item.word);
+}
+
+/** Search the phrasebook, optionally inside a single category. */
+function searchVocabPhrases(rawQuery, dir, categoryId) {
+    const raw = String(rawQuery || '').trim();
+    const category = categoryId || 'all';
+    const pool = category === 'all' ? VOCAB_PHRASES : VOCAB_PHRASES.filter(p => p.catId === category);
+    if (!raw) return pool.slice();
+
+    const qLower = raw.toLowerCase();
+    const qJp = vocabNormJp(raw);
+    const qRoma = vocabNormRoma(raw);
+    const { useJp, useEn, useRoma } = vocabDirFlags(raw, dir);
+    const scored = [];
+
+    pool.forEach((phrase, index) => {
+        let best = Infinity;
+        if (useJp && qJp) {
+            best = Math.min(
+                best,
+                vocabScorePlain(qJp, vocabNormJp(phrase.jp)),
+                vocabScorePlain(qJp, vocabNormJp(phrase.kana || ''))
+            );
+        }
+        if (useRoma && qRoma) {
+            best = Math.min(best, vocabScorePlain(qRoma, vocabNormRoma(phrase.roma)));
+        }
+        if (useEn) {
+            best = Math.min(best, vocabScoreEnglish(qLower, phrase.en));
+        }
+        if (best !== Infinity) scored.push({ phrase, best, index });
+    });
+
+    scored.sort((a, b) => a.best - b.best || a.index - b.index);
+    return scored.map(item => item.phrase);
+}
+
+function loadVocabLearned() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(VOCAB_STORAGE_KEY) || '{}');
+        vocabLearned.words = new Set(Array.isArray(saved.words) ? saved.words : []);
+        vocabLearned.phrases = new Set(Array.isArray(saved.phrases) ? saved.phrases : []);
+    } catch (err) {
+        // Storage unavailable (private mode / blocked): progress just won't persist.
+    }
+}
+
+function saveVocabLearned() {
+    try {
+        localStorage.setItem(VOCAB_STORAGE_KEY, JSON.stringify({
+            words: [...vocabLearned.words],
+            phrases: [...vocabLearned.phrases]
+        }));
+    } catch (err) {
+        // Ignore storage failures — marking still works for this visit.
+    }
+}
+
+function resetVocabLimits() {
+    vocabState.wordLimit = VOCAB_INITIAL_WORDS;
+    vocabState.phraseLimit = VOCAB_INITIAL_PHRASES;
+}
+
+function vocabEmptyHtml(hasQuery, kind) {
+    const isWord = kind === 'word';
+    const query = vocabState.query.trim();
+    let title, body;
+
+    if (vocabState.learnedOnly) {
+        title = isWord ? 'No learned words here yet' : 'No learned phrases here yet';
+        body = isWord
+            ? 'Tap Learn on a word card and it will be saved here for quick review.'
+            : 'Tap Learn on a phrase you want to remember and it will be saved here.';
+    } else if (hasQuery) {
+        title = isWord ? 'No words found' : 'No phrases found';
+        body = isWord
+            ? `Nothing matches “${escapeHtml(query)}”. Check the spelling, or try the other language.`
+            : `No useful phrases match “${escapeHtml(query)}”. Try a simpler word like “where” or “please”.`;
+    } else {
+        title = isWord ? 'No words to show' : 'No phrases to show';
+        body = 'Try another category or clear the search.';
+    }
+
+    return `
+        <div class="vocab-empty${isWord ? '' : ' is-compact'}">
+            <span class="vocab-empty-icon"><i class='bx ${isWord ? 'bx-search-alt' : 'bx-note'}'></i></span>
+            <h3>${title}</h3>
+            <p>${body}</p>
+            <button type="button" class="vocab-empty-reset">Show all ${isWord ? 'words' : 'phrases'}</button>
+        </div>`;
+}
+
+function vocabWordCardHtml(word) {
+    const learned = vocabLearned.words.has(word.id);
+    const sizeClass = word.main.length > 7 ? ' is-xlong' : word.main.length > 5 ? ' is-long' : '';
+    const id = escapeHtml(word.id);
+    return `
+        <article class="vocab-card${learned ? ' is-learned' : ''}">
+            <div class="vocab-card-top">
+                <div class="vocab-jp">
+                    <span class="vocab-main${sizeClass}" lang="ja">${escapeHtml(word.main)}</span>
+                    ${word.reading ? `<span class="vocab-reading" lang="ja">${escapeHtml(word.reading)}</span>` : ''}
+                </div>
+                <button type="button" class="learn-toggle" data-kind="word" data-id="${id}" aria-pressed="${learned}" title="${learned ? 'Mark as not learned' : 'Mark as learned'}">
+                    <i class='bx bx-check'></i><span>${learned ? 'Learned' : 'Learn'}</span>
+                </button>
+            </div>
+            <p class="vocab-roma">${escapeHtml(word.romaji)}</p>
+            <p class="vocab-en">${escapeHtml(word.en)}</p>
+        </article>`;
+}
+
+function vocabPhraseCardHtml(phrase) {
+    const learned = vocabLearned.phrases.has(phrase.id);
+    const id = escapeHtml(phrase.id);
+    return `
+        <article class="phrase-card${learned ? ' is-learned' : ''}">
+            <div class="phrase-card-top">
+                <span class="phrase-cat-tag" data-cat-theme="${phrase.catId}"><i class='bx ${phrase.catIcon}'></i>${escapeHtml(phrase.catName)}</span>
+                <button type="button" class="learn-toggle" data-kind="phrase" data-id="${id}" aria-pressed="${learned}" title="${learned ? 'Mark as not learned' : 'Mark as learned'}">
+                    <i class='bx bx-check'></i><span>${learned ? 'Learned' : 'Learn'}</span>
+                </button>
+            </div>
+            <p class="phrase-jp" lang="ja">${escapeHtml(phrase.jp)}</p>
+            ${phrase.reading ? `<p class="phrase-kana" lang="ja">${escapeHtml(phrase.reading)}</p>` : ''}
+            <p class="phrase-roma">${escapeHtml(phrase.roma)}</p>
+            <p class="phrase-en">${escapeHtml(phrase.en)}</p>
+            ${phrase.note ? `<p class="phrase-note"><i class='bx bx-sparkles'></i><span>${escapeHtml(phrase.note)}</span></p>` : ''}
+        </article>`;
+}
+
+function renderPhraseCats() {
+    const wrap = document.getElementById('phrase-cats');
+    if (!wrap) return;
+
+    wrap.innerHTML = VOCAB_PHRASE_CATS.map(cat => {
+        let matches = searchVocabPhrases(vocabState.query, vocabState.dir, cat.id);
+        if (vocabState.learnedOnly) matches = matches.filter(p => vocabLearned.phrases.has(p.id));
+        const active = vocabState.phraseCat === cat.id;
+        return `
+            <button type="button" class="phrase-cat${active ? ' active' : ''}" data-cat="${cat.id}" data-cat-theme="${cat.id}" aria-pressed="${active}">
+                <i class='bx ${cat.icon}'></i>
+                <span>${escapeHtml(cat.name)}</span>
+                <span class="phrase-cat-count">${matches.length}</span>
+            </button>`;
+    }).join('');
+}
+
+function renderVocab() {
+    const wordGrid = document.getElementById('vocab-words-grid');
+    if (!wordGrid) return;
+
+    const rawQuery = vocabState.query;
+    const query = rawQuery.trim();
+    const hasQuery = query.length > 0;
+    const dir = vocabState.dir;
+
+    // ── Search controls ──
+    const search = document.getElementById('vocab-search');
+    const clearBtn = document.getElementById('vocab-clear');
+    if (clearBtn) clearBtn.hidden = rawQuery.length === 0;
+    if (search) {
+        search.placeholder = dir === 'en'
+            ? 'Type an English word or phrase…'
+            : dir === 'jp'
+                ? 'Type 日本語, kanji, or romaji…'
+                : 'Search English or 日本語…';
+    }
+    document.querySelectorAll('.vocab-dir-btn').forEach(btn => {
+        const active = btn.dataset.dir === dir;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', String(active));
+    });
+
+    const learnedFilter = document.getElementById('vocab-learned-filter');
+    if (learnedFilter) learnedFilter.setAttribute('aria-pressed', String(vocabState.learnedOnly));
+    const learnedCount = document.getElementById('vocab-learned-count');
+    if (learnedCount) learnedCount.textContent = String(vocabLearned.words.size + vocabLearned.phrases.size);
+
+    // ── Dictionary words ──
+    let words = searchVocabWords(query, dir);
+    if (vocabState.learnedOnly) words = words.filter(word => vocabLearned.words.has(word.id));
+    const shownWords = words.slice(0, vocabState.wordLimit);
+
+    wordGrid.innerHTML = shownWords.length
+        ? shownWords.map(vocabWordCardHtml).join('')
+        : vocabEmptyHtml(hasQuery, 'word');
+
+    const wordCount = document.getElementById('vocab-word-count');
+    if (wordCount) {
+        wordCount.textContent = hasQuery
+            ? `${words.length} ${words.length === 1 ? 'match' : 'matches'}`
+            : vocabState.learnedOnly
+                ? `${words.length} learned ${words.length === 1 ? 'word' : 'words'}`
+                : `${words.length} ${words.length === 1 ? 'word' : 'words'}`;
+    }
+
+    const wordsMore = document.getElementById('vocab-words-more');
+    if (wordsMore) {
+        const remaining = words.length - shownWords.length;
+        wordsMore.hidden = remaining <= 0;
+        if (wordsMore.parentElement) wordsMore.parentElement.hidden = remaining <= 0;
+        if (remaining > 0) {
+            wordsMore.innerHTML = `<i class='bx bx-chevron-down'></i> Show ${remaining} more ${remaining === 1 ? 'word' : 'words'}`;
+        }
+    }
+
+    // ── Phrasebook ──
+    renderPhraseCats();
+
+    let phrases = searchVocabPhrases(query, dir, vocabState.phraseCat);
+    if (vocabState.learnedOnly) phrases = phrases.filter(phrase => vocabLearned.phrases.has(phrase.id));
+    const shownPhrases = phrases.slice(0, vocabState.phraseLimit);
+
+    const phraseGrid = document.getElementById('vocab-phrases-grid');
+    phraseGrid.innerHTML = shownPhrases.length
+        ? shownPhrases.map(vocabPhraseCardHtml).join('')
+        : vocabEmptyHtml(hasQuery, 'phrase');
+
+    const phraseCount = document.getElementById('vocab-phrase-count');
+    if (phraseCount) {
+        phraseCount.textContent = hasQuery
+            ? `${phrases.length} ${phrases.length === 1 ? 'match' : 'matches'}`
+            : vocabState.learnedOnly
+                ? `${phrases.length} learned ${phrases.length === 1 ? 'phrase' : 'phrases'}`
+                : `${phrases.length} ${phrases.length === 1 ? 'phrase' : 'phrases'}`;
+    }
+
+    const phrasesMore = document.getElementById('vocab-phrases-more');
+    if (phrasesMore) {
+        const remaining = phrases.length - shownPhrases.length;
+        phrasesMore.hidden = remaining <= 0;
+        if (phrasesMore.parentElement) phrasesMore.parentElement.hidden = remaining <= 0;
+        if (remaining > 0) {
+            phrasesMore.innerHTML = `<i class='bx bx-chevron-down'></i> Show ${remaining} more ${remaining === 1 ? 'phrase' : 'phrases'}`;
+        }
+    }
+}
+
+function initVocabPage() {
+    const page = document.getElementById('page-vocab');
+    const search = document.getElementById('vocab-search');
+    if (!page || !search) return;
+
+    loadVocabLearned();
+
+    const applySearchValue = value => {
+        vocabState.query = value;
+        if (value.trim()) vocabState.phraseCat = 'all';
+        resetVocabLimits();
+        renderVocab();
+    };
+
+    search.addEventListener('input', () => applySearchValue(search.value));
+
+    const clearSearch = (resetFilters = false) => {
+        search.value = '';
+        vocabState.query = '';
+        if (resetFilters) {
+            vocabState.dir = 'auto';
+            vocabState.learnedOnly = false;
+            vocabState.phraseCat = 'all';
+        }
+        resetVocabLimits();
+        renderVocab();
+    };
+
+    const clearBtn = document.getElementById('vocab-clear');
+    if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+            clearSearch();
+            search.focus();
+        });
+    }
+
+    page.querySelectorAll('.vocab-dir-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            vocabState.dir = btn.dataset.dir;
+            resetVocabLimits();
+            renderVocab();
+        });
+    });
+
+    page.querySelectorAll('.vocab-suggest').forEach(btn => {
+        btn.addEventListener('click', () => {
+            search.value = btn.dataset.q;
+            applySearchValue(btn.dataset.q);
+            search.focus();
+        });
+    });
+
+    const learnedFilter = document.getElementById('vocab-learned-filter');
+    if (learnedFilter) {
+        learnedFilter.addEventListener('click', () => {
+            vocabState.learnedOnly = !vocabState.learnedOnly;
+            resetVocabLimits();
+            renderVocab();
+        });
+    }
+
+    // One delegated listener for everything inside the rendered results.
+    page.addEventListener('click', ev => {
+        const target = ev.target instanceof Element ? ev.target : null;
+        if (!target) return;
+
+        const toggle = target.closest('.learn-toggle');
+        if (toggle) {
+            const kind = toggle.dataset.kind;
+            const id = toggle.dataset.id;
+            const set = kind === 'phrase' ? vocabLearned.phrases : vocabLearned.words;
+            if (set.has(id)) set.delete(id); else set.add(id);
+            saveVocabLearned();
+            renderVocab();
+
+            // Keep keyboard focus on the same toggle after re-rendering.
+            const again = [...page.querySelectorAll('.learn-toggle')]
+                .find(btn => btn.dataset.kind === kind && btn.dataset.id === id);
+            if (again) again.focus();
+            else if (learnedFilter) learnedFilter.focus();
+            return;
+        }
+
+        const catBtn = target.closest('.phrase-cat');
+        if (catBtn) {
+            vocabState.phraseCat = catBtn.dataset.cat;
+            vocabState.phraseLimit = VOCAB_INITIAL_PHRASES;
+            renderVocab();
+            const again = [...page.querySelectorAll('.phrase-cat')].find(btn => btn.dataset.cat === catBtn.dataset.cat);
+            if (again) again.focus();
+            return;
+        }
+
+        const moreWords = target.closest('#vocab-words-more');
+        if (moreWords) {
+            vocabState.wordLimit += VOCAB_WORD_STEP;
+            renderVocab();
+            return;
+        }
+
+        const morePhrases = target.closest('#vocab-phrases-more');
+        if (morePhrases) {
+            vocabState.phraseLimit += VOCAB_PHRASE_STEP;
+            renderVocab();
+            return;
+        }
+
+        const reset = target.closest('.vocab-empty-reset');
+        if (reset) {
+            clearSearch(true);
+            search.focus();
+        }
+    });
+
+    // Press "/" anywhere on the Vocabulary page to jump into the search box.
+    document.addEventListener('keydown', ev => {
+        if (ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+        if (!page.classList.contains('active')) return;
+        const active = document.activeElement;
+        if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable)) return;
+        ev.preventDefault();
+        search.focus();
+    });
+
+    renderVocab();
+}
+
+// =============================================
+//  GAMES — GAME SHELF (DISPLAY ONLY)
+// =============================================
+
+// Placeholder cover art for each game (inline SVG, themed by the card colour).
+// Swap any entry for a real <img> later without touching the card layout.
+const GAME_ART = {
+    'kana-match': `
+        <svg viewBox="0 0 320 126" preserveAspectRatio="xMidYMid slice" focusable="false">
+            <circle cx="290" cy="16" r="34" fill="currentColor" opacity="0.07"/>
+            <circle cx="24" cy="114" r="26" fill="currentColor" opacity="0.06"/>
+            <rect x="28" y="34" width="50" height="62" rx="11" fill="#fff" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.5"/>
+            <text x="53" y="77" text-anchor="middle" font-size="30" font-weight="700" fill="currentColor">あ</text>
+            <rect x="102" y="34" width="50" height="62" rx="11" fill="#fff" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.5"/>
+            <text x="127" y="76" text-anchor="middle" font-size="26" font-weight="700" fill="#201d18">A</text>
+            <rect x="176" y="34" width="50" height="62" rx="11" fill="currentColor" opacity="0.15"/>
+            <circle cx="201" cy="65" r="7" fill="currentColor" opacity="0.55"/>
+            <rect x="250" y="34" width="50" height="62" rx="11" fill="currentColor" opacity="0.15"/>
+            <circle cx="275" cy="65" r="7" fill="currentColor" opacity="0.55"/>
+            <circle cx="90" cy="32" r="11" fill="currentColor"/>
+            <path d="M85 32.5 l3.4 3.6 l6.6 -7.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`,
+    'katakana-flash': `
+        <svg viewBox="0 0 320 126" preserveAspectRatio="xMidYMid slice" focusable="false">
+            <circle cx="44" cy="20" r="30" fill="currentColor" opacity="0.07"/>
+            <g transform="rotate(-9 128 64)">
+                <rect x="76" y="30" width="108" height="72" rx="12" fill="currentColor" opacity="0.16"/>
+            </g>
+            <g transform="rotate(5 130 66)">
+                <rect x="86" y="34" width="108" height="72" rx="12" fill="#fff" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.5"/>
+            </g>
+            <rect x="102" y="26" width="114" height="76" rx="13" fill="#fff" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.5"/>
+            <text x="159" y="76" text-anchor="middle" font-size="40" font-weight="700" fill="currentColor">カ</text>
+            <text x="159" y="94" text-anchor="middle" font-size="10" font-weight="700" fill="#988f80" letter-spacing="1.6">KA</text>
+            <g stroke="currentColor" stroke-width="3.5" stroke-linecap="round" opacity="0.55">
+                <line x1="16" y1="46" x2="50" y2="46"/>
+                <line x1="24" y1="64" x2="56" y2="64"/>
+                <line x1="34" y1="82" x2="60" y2="82"/>
+            </g>
+            <g fill="currentColor">
+                <path d="M284 52 l3.2 9.8 l9.8 3.2 l-9.8 3.2 l-3.2 9.8 l-3.2 -9.8 l-9.8 -3.2 l9.8 -3.2 z" opacity="0.8"/>
+                <path d="M276 84 l2.4 7.2 l7.2 2.4 l-7.2 2.4 l-2.4 7.2 l-2.4 -7.2 l-7.2 -2.4 l7.2 -2.4 z" opacity="0.55"/>
+                <path d="M246 88 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2 l6 -2 z" opacity="0.65"/>
+            </g>
+        </svg>`,
+    'speed-tap': `
+        <svg viewBox="0 0 320 126" preserveAspectRatio="xMidYMid slice" focusable="false">
+            <circle cx="284" cy="106" r="34" fill="currentColor" opacity="0.07"/>
+            <circle cx="84" cy="64" r="40" fill="#fff" stroke="currentColor" stroke-opacity="0.3" stroke-width="1.5"/>
+            <circle cx="84" cy="64" r="29" fill="currentColor" opacity="0.12"/>
+            <text x="84" y="77" text-anchor="middle" font-size="34" font-weight="700" fill="currentColor">ぬ</text>
+            <path d="M118 32 A 36 36 0 0 1 133 57" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+            <path d="M124 20 A 50 50 0 0 1 144 51" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity="0.3"/>
+            <rect x="162" y="38" width="132" height="14" rx="7" fill="currentColor" opacity="0.14"/>
+            <rect x="162" y="38" width="78" height="14" rx="7" fill="currentColor"/>
+            <circle cx="170" cy="80" r="8" fill="none" stroke="currentColor" stroke-width="2.2"/>
+            <path d="M170 75.5 v4.5 l3 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="187" y="86" font-size="18" font-weight="700" fill="#201d18">0:07</text>
+            <g fill="currentColor">
+                <circle cx="258" cy="80" r="2.8" opacity="0.3"/>
+                <circle cx="271" cy="80" r="2.8" opacity="0.5"/>
+                <circle cx="284" cy="80" r="2.8" opacity="0.75"/>
+            </g>
+        </svg>`,
+    'kanji-meaning-match': `
+        <svg viewBox="0 0 320 126" preserveAspectRatio="xMidYMid slice" focusable="false">
+            <circle cx="36" cy="104" r="30" fill="currentColor" opacity="0.07"/>
+            <rect x="42" y="24" width="92" height="82" rx="14" fill="#fff" stroke="currentColor" stroke-opacity="0.42" stroke-width="1.5"/>
+            <text x="88" y="84" text-anchor="middle" font-size="46" font-weight="700" fill="currentColor">漢</text>
+            <line x1="142" y1="62" x2="162" y2="62" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="0.1 8" opacity="0.7"/>
+            <rect x="166" y="44" width="118" height="36" rx="18" fill="currentColor"/>
+            <text x="225" y="67" text-anchor="middle" font-size="14" font-weight="600" fill="#fff">meaning</text>
+            <rect x="180" y="92" width="92" height="7" rx="3.5" fill="currentColor" opacity="0.22"/>
+            <rect x="196" y="105" width="60" height="7" rx="3.5" fill="currentColor" opacity="0.14"/>
+            <path d="M288 86 l2.8 8.2 l8.2 2.8 l-8.2 2.8 l-2.8 8.2 l-2.8 -8.2 l-8.2 -2.8 l8.2 -2.8 z" fill="currentColor" opacity="0.75"/>
+        </svg>`,
+    'radical-hunt': `
+        <svg viewBox="0 0 320 126" preserveAspectRatio="xMidYMid slice" focusable="false">
+            <circle cx="290" cy="18" r="30" fill="currentColor" opacity="0.07"/>
+            <text x="74" y="78" text-anchor="middle" font-size="36" font-weight="600" fill="#655d50">語</text>
+            <text x="154" y="78" text-anchor="middle" font-size="38" font-weight="700" fill="#201d18">読</text>
+            <text x="234" y="78" text-anchor="middle" font-size="36" font-weight="600" fill="#655d50">話</text>
+            <rect x="130" y="46" width="19" height="40" rx="7" fill="currentColor" opacity="0.22"/>
+            <circle cx="141" cy="64" r="25" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="3.5"/>
+            <line x1="159" y1="82" x2="176" y2="99" stroke="currentColor" stroke-width="6.5" stroke-linecap="round"/>
+            <path d="M284 50 v14 M277 57 h14" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
+        </svg>`,
+    'word-builder': `
+        <svg viewBox="0 0 320 126" preserveAspectRatio="xMidYMid slice" focusable="false">
+            <circle cx="262" cy="63" r="36" fill="#fff" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.5"/>
+            <path d="M240 48 l-2 -16 l14 9 z" fill="currentColor"/>
+            <path d="M284 48 l2 -16 l-14 9 z" fill="currentColor"/>
+            <circle cx="250" cy="60" r="2.6" fill="#201d18"/>
+            <circle cx="274" cy="60" r="2.6" fill="#201d18"/>
+            <path d="M258 69 l4 3 l4 -3" fill="none" stroke="#201d18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <g stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.75">
+                <line x1="232" y1="68" x2="244" y2="69"/>
+                <line x1="230" y1="76" x2="244" y2="74"/>
+                <line x1="292" y1="68" x2="280" y2="69"/>
+                <line x1="294" y1="76" x2="280" y2="74"/>
+            </g>
+            <rect x="26" y="38" width="48" height="56" rx="10" fill="#fff" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.5"/>
+            <text x="50" y="75" text-anchor="middle" font-size="27" font-weight="700" fill="currentColor">ね</text>
+            <rect x="82" y="38" width="48" height="56" rx="10" fill="#fff" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.5"/>
+            <text x="106" y="75" text-anchor="middle" font-size="27" font-weight="700" fill="currentColor">こ</text>
+            <rect x="138" y="38" width="48" height="56" rx="10" fill="currentColor" opacity="0.1"/>
+            <rect x="138" y="38" width="48" height="56" rx="10" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.8" stroke-dasharray="5 5"/>
+            <text x="162" y="74" text-anchor="middle" font-size="24" font-weight="700" fill="currentColor" opacity="0.5">?</text>
+            <path d="M194 66 h18 m-5 -5 l5 5 l-5 5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
+        </svg>`,
+    'memory-flip': `
+        <svg viewBox="0 0 320 126" preserveAspectRatio="xMidYMid slice" focusable="false">
+            <circle cx="26" cy="22" r="26" fill="currentColor" opacity="0.07"/>
+            <rect x="30" y="30" width="52" height="68" rx="10" fill="currentColor"/>
+            <circle cx="56" cy="64" r="10" fill="#fff" opacity="0.26"/>
+            <rect x="94" y="30" width="52" height="68" rx="10" fill="currentColor"/>
+            <circle cx="120" cy="64" r="10" fill="#fff" opacity="0.26"/>
+            <rect x="160" y="26" width="52" height="68" rx="10" fill="#fff" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.5"/>
+            <text x="186" y="73" text-anchor="middle" font-size="27" font-weight="700" fill="currentColor">絵</text>
+            <rect x="226" y="30" width="52" height="68" rx="10" fill="currentColor"/>
+            <circle cx="252" cy="64" r="10" fill="#fff" opacity="0.26"/>
+            <path d="M284 104 l2.6 7.6 l7.6 2.6 l-7.6 2.6 l-2.6 7.6 l-2.6 -7.6 l-7.6 -2.6 l7.6 -2.6 z" fill="currentColor" opacity="0.7"/>
+        </svg>`,
+    'number-ninja': `
+        <svg viewBox="0 0 320 126" preserveAspectRatio="xMidYMid slice" focusable="false">
+            <circle cx="296" cy="106" r="30" fill="currentColor" opacity="0.07"/>
+            <text x="68" y="84" text-anchor="middle" font-size="56" font-weight="700" fill="currentColor">三</text>
+            <text x="68" y="105" text-anchor="middle" font-size="10" font-weight="700" letter-spacing="1.4" fill="#988f80">THREE</text>
+            <rect x="136" y="42" width="148" height="44" rx="13" fill="#fff" stroke="currentColor" stroke-opacity="0.42" stroke-width="1.5"/>
+            <text x="210" y="70" text-anchor="middle" font-size="21" font-weight="700" fill="#201d18">¥1,280</text>
+            <circle cx="262" cy="101" r="11" fill="#fff" stroke="currentColor" stroke-width="2.4"/>
+            <path d="M262 95 v6 l4 2.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M124 16 l3 9 l9 3 l-9 3 l-3 9 l-3 -9 l-9 -3 l9 -3 z" fill="currentColor" opacity="0.75"/>
+            <g fill="currentColor">
+                <circle cx="158" cy="101" r="2.6" opacity="0.3"/>
+                <circle cx="172" cy="101" r="2.6" opacity="0.45"/>
+                <circle cx="186" cy="101" r="2.6" opacity="0.6"/>
+            </g>
+        </svg>`,
+    'sentence-scramble': `
+        <svg viewBox="0 0 320 126" preserveAspectRatio="xMidYMid slice" focusable="false">
+            <circle cx="300" cy="24" r="30" fill="currentColor" opacity="0.07"/>
+            <g fill="currentColor" opacity="0.13">
+                <rect x="28" y="22" width="46" height="28" rx="8"/>
+                <rect x="80" y="22" width="46" height="28" rx="8"/>
+                <rect x="132" y="22" width="30" height="28" rx="8"/>
+                <rect x="168" y="22" width="36" height="28" rx="8"/>
+            </g>
+            <g font-size="14" font-weight="600" fill="#655d50" text-anchor="middle">
+                <text x="51" y="41">です</text>
+                <text x="103" y="41">学生</text>
+                <text x="147" y="41">は</text>
+                <text x="186" y="41">私</text>
+            </g>
+            <path d="M40 58 v8 m-3.5 -3.5 l3.5 3.5 l3.5 -3.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
+            <g fill="currentColor">
+                <rect x="32" y="74" width="42" height="30" rx="8"/>
+                <rect x="80" y="74" width="34" height="30" rx="8"/>
+                <rect x="120" y="74" width="52" height="30" rx="8"/>
+                <rect x="178" y="74" width="50" height="30" rx="8"/>
+            </g>
+            <g font-size="14" font-weight="700" fill="#fff" text-anchor="middle">
+                <text x="53" y="94">私</text>
+                <text x="97" y="94">は</text>
+                <text x="146" y="94">学生</text>
+                <text x="203" y="94">です</text>
+            </g>
+            <circle cx="264" cy="89" r="14" fill="currentColor"/>
+            <path d="M257.5 89.5 l4.4 4.6 l8 -8.8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`,
+    'phrase-puzzle': `
+        <svg viewBox="0 0 320 126" preserveAspectRatio="xMidYMid slice" focusable="false">
+            <circle cx="18" cy="20" r="26" fill="currentColor" opacity="0.07"/>
+            <g fill="currentColor" stroke="#fdf9f3" stroke-width="2.5" stroke-linejoin="round">
+                <rect x="24" y="46" width="58" height="48" rx="11"/>
+                <circle cx="82" cy="70" r="8.5"/>
+                <rect x="90" y="40" width="58" height="48" rx="11"/>
+                <circle cx="148" cy="64" r="8.5"/>
+                <rect x="156" y="34" width="58" height="48" rx="11"/>
+                <circle cx="214" cy="58" r="8.5"/>
+                <rect x="222" y="28" width="58" height="48" rx="11"/>
+            </g>
+            <g font-size="22" font-weight="700" fill="#fff" text-anchor="middle">
+                <text x="53" y="77">お</text>
+                <text x="119" y="71">は</text>
+                <text x="185" y="65">よ</text>
+                <text x="251" y="59">う</text>
+            </g>
+            <path d="M20 16 l2.8 8.2 l8.2 2.8 l-8.2 2.8 l-2.8 8.2 l-2.8 -8.2 l-8.2 -2.8 l8.2 -2.8 z" fill="currentColor" opacity="0.7"/>
+            <circle cx="288" cy="94" r="11" fill="currentColor"/>
+            <path d="M283 94.5 l3.4 3.6 l6.6 -7.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`,
+    'listening-bee': `
+        <svg viewBox="0 0 320 126" preserveAspectRatio="xMidYMid slice" focusable="false">
+            <circle cx="42" cy="106" r="28" fill="currentColor" opacity="0.07"/>
+            <rect x="24" y="38" width="56" height="36" rx="11" fill="#fff" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.5"/>
+            <path d="M38 73 l-4 12 l13 -11 z" fill="#fff" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.5" stroke-linejoin="round"/>
+            <g fill="currentColor">
+                <rect x="37" y="55" width="4.5" height="9" rx="2.2"/>
+                <rect x="46" y="48" width="4.5" height="16" rx="2.2"/>
+                <rect x="55" y="52" width="4.5" height="12" rx="2.2"/>
+                <rect x="64" y="44" width="4.5" height="20" rx="2.2"/>
+            </g>
+            <path d="M102 72 A 42 42 0 0 1 186 72" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
+            <rect x="90" y="64" width="24" height="42" rx="11" fill="currentColor"/>
+            <rect x="174" y="64" width="24" height="42" rx="11" fill="currentColor"/>
+            <rect x="97" y="72" width="8" height="26" rx="4" fill="#fff" opacity="0.35"/>
+            <rect x="183" y="72" width="8" height="26" rx="4" fill="#fff" opacity="0.35"/>
+            <path d="M213 68 A 24 24 0 0 1 213 102" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity="0.8"/>
+            <path d="M223 58 A 38 38 0 0 1 223 112" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity="0.52"/>
+            <path d="M233 48 A 52 52 0 0 1 233 122" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity="0.3"/>
+            <path d="M56 24 l3.2 9.8 l9.8 3.2 l-9.8 3.2 l-3.2 9.8 l-3.2 -9.8 l-9.8 -3.2 l9.8 -3.2 z" fill="currentColor" opacity="0.7"/>
+        </svg>`,
+    'kana-dictation': `
+        <svg viewBox="0 0 320 126" preserveAspectRatio="xMidYMid slice" focusable="false">
+            <circle cx="300" cy="108" r="28" fill="currentColor" opacity="0.07"/>
+            <path d="M22 52 h11 l14 -12 v46 l-14 -12 h-11 z" fill="currentColor"/>
+            <path d="M56 54 A 13 13 0 0 1 56 78" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" opacity="0.75"/>
+            <path d="M64 46 A 24 24 0 0 1 64 86" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" opacity="0.45"/>
+            <rect x="86" y="20" width="146" height="92" rx="11" fill="#fff" stroke="currentColor" stroke-opacity="0.32" stroke-width="1.5"/>
+            <g stroke="#201d18" stroke-opacity="0.12" stroke-width="1.5" stroke-dasharray="2 6" stroke-linecap="round">
+                <line x1="102" y1="54" x2="216" y2="54"/>
+                <line x1="102" y1="76" x2="216" y2="76"/>
+                <line x1="102" y1="98" x2="216" y2="98"/>
+            </g>
+            <text x="126" y="80" text-anchor="middle" font-size="32" font-weight="700" fill="currentColor">き</text>
+            <rect x="150" y="50" width="3" height="30" rx="1.5" fill="currentColor" opacity="0.8"/>
+            <g transform="rotate(36 204 68)">
+                <rect x="197" y="24" width="14" height="11" rx="3.5" fill="#201d18" opacity="0.5"/>
+                <rect x="197" y="33" width="14" height="52" fill="currentColor"/>
+                <rect x="197" y="33" width="4.5" height="52" fill="#fff" opacity="0.28"/>
+                <polygon points="197,85 211,85 204,103" fill="#efd2a0"/>
+                <polygon points="200.5,96 207.5,96 204,103" fill="#201d18"/>
+            </g>
+        </svg>`
+};
+
+// Decorative catalogue: the Play buttons are disabled on purpose for now.
+// Add or edit a game here and the Games page picks it up automatically.
+const GAMES = [
+    {
+        id: 'kana-match', title: 'Kana Match', jp: 'かな合わせ', roma: 'Kana awase', glyph: 'あ',
+        theme: 'kana', skill: 'Kana', icon: 'bx-grid', level: 'Beginner',
+        desc: 'Flip two cards and pair each hiragana with its romaji before the timer runs out.',
+        keywords: 'memory flip pairs hiragana romaji recognition matching'
+    },
+    {
+        id: 'katakana-flash', title: 'Katakana Flash', jp: 'カタカナ', roma: 'Katakana', glyph: 'カ',
+        theme: 'kana', skill: 'Kana', icon: 'bx-sparkles', level: 'Beginner',
+        desc: 'Read katakana loanwords at a glance — coffee, taxi, smartphone and more.',
+        keywords: 'loanwords reading speed recognition flash cards'
+    },
+    {
+        id: 'speed-tap', title: 'Speed Tap', jp: '速押し', roma: 'Hayaoshi', glyph: 'ぬ',
+        theme: 'kana', skill: 'Kana', icon: 'bx-cursor-click', level: 'Intermediate',
+        desc: 'Tap the kana that matches the sound before the bar runs out.',
+        keywords: 'reaction speed sound timer reflex arcade'
+    },
+    {
+        id: 'kanji-meaning-match', title: 'Kanji Meaning Match', jp: '漢字マッチ', roma: 'Kanji matchi', glyph: '漢',
+        theme: 'kanji', skill: 'Kanji', icon: 'bx-brush', level: 'Beginner',
+        desc: 'Match each kanji to its English meaning in a quick round of pairs.',
+        keywords: 'pairs memory meaning N5 characters matching'
+    },
+    {
+        id: 'radical-hunt', title: 'Radical Hunt', jp: '部首さがし', roma: 'Bushu sagashi', glyph: '部',
+        theme: 'kanji', skill: 'Kanji', icon: 'bx-search-alt', level: 'Intermediate',
+        desc: 'Spot the shared radical hiding among look-alike characters.',
+        keywords: 'radicals components visual spotting puzzle differences'
+    },
+    {
+        id: 'word-builder', title: 'Word Builder', jp: '単語づくり', roma: 'Tango-zukuri', glyph: '語',
+        theme: 'vocab', skill: 'Vocabulary', icon: 'bx-list-plus', level: 'Intermediate',
+        desc: 'Pick kana tiles in the right order to spell each word from its English clue.',
+        keywords: 'spelling tiles anagram vocabulary words puzzle'
+    },
+    {
+        id: 'memory-flip', title: 'Memory Flip', jp: '絵合わせ', roma: 'E-awase', glyph: '絵',
+        theme: 'vocab', skill: 'Vocabulary', icon: 'bx-images', level: 'Beginner',
+        desc: 'Turn over cards to pair Japanese words with their pictures.',
+        keywords: 'memory pairs pictures matching concentration flip'
+    },
+    {
+        id: 'number-ninja', title: 'Number Ninja', jp: '数字', roma: 'Suuji', glyph: '数',
+        theme: 'vocab', skill: 'Vocabulary', icon: 'bx-hashtag', level: 'Beginner',
+        desc: 'Read kanji numbers and prices before the clock strikes.',
+        keywords: 'numbers counting prices kanji digits quick'
+    },
+    {
+        id: 'sentence-scramble', title: 'Sentence Scramble', jp: '文ならべ', roma: 'Bun narabe', glyph: '文',
+        theme: 'phrases', skill: 'Phrases', icon: 'bx-align-left', level: 'Intermediate',
+        desc: 'Put shuffled words back in order to build a natural sentence.',
+        keywords: 'word order grammar building sentences rearrange puzzle'
+    },
+    {
+        id: 'phrase-puzzle', title: 'Phrase Puzzle', jp: 'フレーズパズル', roma: 'Fureezu pazuru', glyph: '話',
+        theme: 'phrases', skill: 'Phrases', icon: 'bx-edit-alt', level: 'Beginner',
+        desc: 'Rebuild everyday greetings and useful phrases piece by piece.',
+        keywords: 'greetings chunks useful phrases puzzle everyday'
+    },
+    {
+        id: 'listening-bee', title: 'Listening Bee', jp: '聞き取り', roma: 'Kikitori', glyph: '耳',
+        theme: 'listening', skill: 'Listening', icon: 'bx-headphone', level: 'All levels',
+        desc: 'Listen to a word or phrase and pick the meaning you heard.',
+        keywords: 'audio listening comprehension dictation ear sound'
+    },
+    {
+        id: 'kana-dictation', title: 'Kana Dictation', jp: '書き取り', roma: 'Kakitori', glyph: '書',
+        theme: 'listening', skill: 'Listening', icon: 'bx-pencil', level: 'Intermediate',
+        desc: 'Hear a sound and write the kana you heard — no multiple choice.',
+        keywords: 'writing dictation spelling listening kana production'
+    }
+];
+
+let gamesQuery = '';
+
+/** Every word in the query must appear somewhere on the card. */
+function searchGames(rawQuery) {
+    const tokens = String(rawQuery || '').toLowerCase().split(/\s+/).filter(Boolean);
+    if (!tokens.length) return GAMES.slice();
+    return GAMES.filter(game => {
+        const haystack = [
+            game.title, game.jp, game.roma, game.glyph, game.skill,
+            game.level, game.desc, game.keywords
+        ].join(' ').toLowerCase();
+        return tokens.every(token => haystack.includes(token));
+    });
+}
+
+function gameCardHtml(game) {
+    return `
+        <article class="game-card" data-theme="${escapeHtml(game.theme)}">
+            <div class="game-art">
+                ${GAME_ART[game.id] || ''}
+                <span class="game-level">${escapeHtml(game.level)}</span>
+            </div>
+            <div class="game-body">
+                <h3 class="game-title">${escapeHtml(game.title)}</h3>
+                <p class="game-jp"><span lang="ja">${escapeHtml(game.jp)}</span><span class="game-roma">${escapeHtml(game.roma)}</span></p>
+                <p class="game-desc">${escapeHtml(game.desc)}</p>
+                <div class="game-card-foot">
+                    <span class="game-skill"><i class='bx ${escapeHtml(game.icon)}'></i>${escapeHtml(game.skill)}</span>
+                    <button type="button" class="game-play" disabled aria-disabled="true" title="Coming soon"><i class='bx bx-play'></i><span>Play</span></button>
+                </div>
+            </div>
+        </article>`;
+}
+
+function renderGames() {
+    const grid = document.getElementById('games-grid');
+    if (!grid) return;
+
+    const raw = gamesQuery;
+    const trimmed = raw.trim();
+    const matches = searchGames(raw);
+
+    const clearBtn = document.getElementById('games-clear');
+    if (clearBtn) clearBtn.hidden = raw.length === 0;
+
+    const count = document.getElementById('games-count');
+    if (count) {
+        count.textContent = trimmed
+            ? `${matches.length} ${matches.length === 1 ? 'match' : 'matches'}`
+            : `${matches.length} ${matches.length === 1 ? 'game' : 'games'}`;
+    }
+
+    if (matches.length) {
+        grid.innerHTML = matches.map(gameCardHtml).join('');
+        return;
+    }
+
+    grid.innerHTML = `
+        <div class="games-empty">
+            <span class="games-empty-icon"><i class='bx bx-joystick'></i></span>
+            <h3>No games found</h3>
+            <p>Nothing matches “${escapeHtml(trimmed)}”. Try a skill like “kana”, “kanji” or “listening”.</p>
+            <button type="button" class="games-empty-reset">Show all games</button>
+        </div>`;
+}
+
+function initGamesPage() {
+    const page = document.getElementById('page-games');
+    const search = document.getElementById('games-search');
+    if (!page || !search) return;
+
+    const showAll = () => {
+        search.value = '';
+        gamesQuery = '';
+        renderGames();
+    };
+
+    search.addEventListener('input', () => {
+        gamesQuery = search.value;
+        renderGames();
+    });
+
+    const clearBtn = document.getElementById('games-clear');
+    if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+            showAll();
+            search.focus();
+        });
+    }
+
+    page.addEventListener('click', ev => {
+        const target = ev.target instanceof Element ? ev.target : null;
+        if (target && target.closest('.games-empty-reset')) {
+            showAll();
+            search.focus();
+        }
+    });
+
+    // Press "/" anywhere on the Games page to jump into the search box.
+    document.addEventListener('keydown', ev => {
+        if (ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+        if (!page.classList.contains('active')) return;
+        const active = document.activeElement;
+        if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable)) return;
+        ev.preventDefault();
+        search.focus();
+    });
+
+    renderGames();
+}
+
+// =============================================
 //  TRY JAPANESE — UI
 // =============================================
 
@@ -1222,4 +2466,11 @@ function initTryPage() {
     updateTryPage();
 }
 
-document.addEventListener('DOMContentLoaded', initTryPage);
+document.addEventListener('DOMContentLoaded', () => {
+    initLearnPage();
+    initVocabPage();
+    initGamesPage();
+    initTryPage();
+});
+
+window.addEventListener('resize', () => requestAnimationFrame(fitLearnTrails));

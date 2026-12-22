@@ -40,8 +40,14 @@
                         </a>
                     </li>
                     <li>
+                        <a href="#" class="nav-link" id="nav-learn" onclick="showPage('learn', this)">
+                            <i class='bx bx-route'></i>
+                            <span>Learn</span>
+                        </a>
+                    </li>
+                    <li>
                         <a href="#" class="nav-link" id="nav-letters" onclick="showPage('letters', this)">
-                            <i class='bx bx-text'></i>
+                            <i class='bx bx-translate'></i>
                             <span>Letters</span>
                         </a>
                     </li>
@@ -52,20 +58,20 @@
                         </a>
                     </li>
                     <li>
-                        <a href="#" class="nav-link disabled" id="nav-vocabulary">
+                        <a href="#" class="nav-link" id="nav-vocabulary" onclick="showPage('vocab', this)">
                             <i class='bx bx-book-open'></i>
                             <span>Vocabulary</span>
                         </a>
                     </li>
                     <li>
-                        <a href="#" class="nav-link disabled" id="nav-games">
+                        <a href="#" class="nav-link" id="nav-games" onclick="showPage('games', this)">
                             <i class='bx bx-joystick'></i>
                             <span>Games</span>
                         </a>
                     </li>
                     <li>
                         <a href="#" class="nav-link" id="nav-kanji" onclick="showPage('kanji', this); return false;">
-                            <i class='bx bx-font'></i>
+                            <i class='bx bx-brush'></i>
                             <span>Kanji</span>
                         </a>
                     </li>
@@ -164,6 +170,46 @@
                 </div>
             </section>
 
+            <!-- ===== LEARN PAGE ===== -->
+            <section class="page" id="page-learn">
+                <header class="page-header">
+                    <div class="page-header-text">
+                        <h1>Learn <span class="accent">学び</span></h1>
+                        <p>Follow the winding trail from left to right — one small lesson at a time.</p>
+                    </div>
+                    <div class="page-header-jp">
+                        <ruby>
+                            学習
+                            <rp>(</rp>
+                            <rt>がくしゅう · study</rt>
+                            <rp>)</rp>
+                        </ruby>
+                    </div>
+                </header>
+
+                <!-- Journey overview -->
+                <div class="learn-overview">
+                    <div class="learn-overview-main">
+                        <span class="learn-overview-label">Your Journey</span>
+                        <div class="learn-overview-row">
+                            <h2 id="learn-progress-text">Your first steps</h2>
+                            <span class="learn-overview-pct" id="learn-progress-pct">0%</span>
+                        </div>
+                        <div class="learn-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="learn-progress">
+                            <span class="learn-progress-fill" id="learn-progress-fill"></span>
+                        </div>
+                    </div>
+                    <ul class="learn-legend" aria-label="Lesson status key">
+                        <li><span class="legend-dot done"><i class='bx bx-check'></i></span>Completed</li>
+                        <li><span class="legend-dot current"><i class='bx bx-play'></i></span>Up next</li>
+                        <li><span class="legend-dot locked"><i class='bx bx-lock-keyhole'></i></span>Locked</li>
+                    </ul>
+                </div>
+
+                <!-- Unit trails are drawn by initLearnPage() in script.js -->
+                <div class="learn-units" id="learn-units"></div>
+            </section>
+
             <!-- ===== LETTERS PAGE ===== -->
             <section class="page" id="page-letters">
                 <header class="page-header">
@@ -210,8 +256,8 @@
                             <p class="letter-card-jp">ひらがな</p>
                             <p class="letter-card-desc">The foundational Japanese syllabary. 46 characters that represent every sound in the Japanese language.</p>
                             <div class="letter-card-stats">
-                                <span><i class='bx bx-font-size'></i> 46 characters</span>
-                                <span><i class='bx bx-bar-chart-alt-2'></i> Beginner</span>
+                                <span><i class='bx bx-text-width'></i> 46 characters</span>
+                                <span><i class='bx bx-bar-chart'></i> Beginner</span>
                             </div>
                         </div>
                     </div>
@@ -224,8 +270,8 @@
                             <p class="letter-card-jp">カタカナ</p>
                             <p class="letter-card-desc">Used for foreign loanwords, names, and emphasis. 46 characters mirroring the Hiragana sounds.</p>
                             <div class="letter-card-stats">
-                                <span><i class='bx bx-font-size'></i> 46 characters</span>
-                                <span><i class='bx bx-bar-chart-alt-2'></i> Beginner</span>
+                                <span><i class='bx bx-text-width'></i> 46 characters</span>
+                                <span><i class='bx bx-bar-chart'></i> Beginner</span>
                             </div>
                         </div>
                     </div>
@@ -238,8 +284,8 @@
                             <p class="letter-card-jp">漢字</p>
                             <p class="letter-card-desc">Chinese-origin characters used in Japanese writing. 40 essential JLPT N5 Kanji to get you started.</p>
                             <div class="letter-card-stats">
-                                <span><i class='bx bx-font-size'></i> N5 Essentials</span>
-                                <span><i class='bx bx-bar-chart-alt-2'></i> Intermediate</span>
+                                <span><i class='bx bx-text-width'></i> N5 Essentials</span>
+                                <span><i class='bx bx-bar-chart'></i> Intermediate</span>
                             </div>
                         </div>
                     </div>
@@ -252,8 +298,8 @@
                             <p class="letter-card-jp">フレーズ</p>
                             <p class="letter-card-desc">Common everyday phrases and greetings to start speaking Japanese in real conversations immediately.</p>
                             <div class="letter-card-stats">
-                                <span><i class='bx bx-font-size'></i> 20 phrases</span>
-                                <span><i class='bx bx-bar-chart-alt-2'></i> All levels</span>
+                                <span><i class='bx bx-text-width'></i> 20 phrases</span>
+                                <span><i class='bx bx-bar-chart'></i> All levels</span>
                             </div>
                         </div>
                     </div>
@@ -273,6 +319,132 @@
                     </div>
                     <div class="letter-panel-body" id="panel-body"></div>
                 </div>
+            </section>
+
+            <!-- ===== VOCABULARY PAGE ===== -->
+            <section class="page" id="page-vocab">
+                <header class="page-header">
+                    <div class="page-header-text">
+                        <h1>Vocabulary <span class="accent">語彙</span></h1>
+                        <p>Look up words in English or Japanese, and pick up everyday sentences worth keeping.</p>
+                    </div>
+                    <div class="page-header-jp">
+                        <ruby>
+                            語彙
+                            <rp>(</rp>
+                            <rt>ごい · vocabulary</rt>
+                            <rp>)</rp>
+                        </ruby>
+                    </div>
+                </header>
+
+                <!-- Search + filters -->
+                <div class="vocab-search-panel">
+                    <div class="vocab-search-row">
+                        <div class="vocab-search-box">
+                            <i class='bx bx-search'></i>
+                            <input id="vocab-search" class="vocab-search-input" type="search" placeholder="Search English or 日本語…" aria-label="Search the dictionary and phrases" autocomplete="off" spellcheck="false" enterkeyhint="search">
+                            <button type="button" class="vocab-clear" id="vocab-clear" aria-label="Clear search" title="Clear search" hidden><i class='bx bx-x'></i></button>
+                        </div>
+                        <div class="vocab-dir" role="group" aria-label="Search direction">
+                            <button type="button" class="vocab-dir-btn active" data-dir="auto" aria-pressed="true">Auto</button>
+                            <button type="button" class="vocab-dir-btn" data-dir="en" aria-pressed="false" title="English to Japanese">EN <span>→</span> 日本語</button>
+                            <button type="button" class="vocab-dir-btn" data-dir="jp" aria-pressed="false" title="Japanese to English">日本語 <span>→</span> EN</button>
+                        </div>
+                    </div>
+                    <div class="vocab-search-foot">
+                        <div class="vocab-suggests">
+                            <span class="vocab-suggests-label">Try</span>
+                            <button type="button" class="vocab-suggest" data-q="cat">cat</button>
+                            <button type="button" class="vocab-suggest" data-q="ねこ" lang="ja">ねこ</button>
+                            <button type="button" class="vocab-suggest" data-q="water">water</button>
+                            <button type="button" class="vocab-suggest" data-q="where is">where is</button>
+                            <button type="button" class="vocab-suggest" data-q="delicious">delicious</button>
+                            <button type="button" class="vocab-suggest" data-q="ありがとう" lang="ja">ありがとう</button>
+                        </div>
+                        <button type="button" class="vocab-learned-filter" id="vocab-learned-filter" aria-pressed="false">
+                            <i class='bx bx-check'></i>
+                            <span>Learned only</span>
+                            <span class="vocab-learned-count" id="vocab-learned-count">0</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dictionary -->
+                <section class="vocab-section" aria-labelledby="vocab-words-title">
+                    <div class="vocab-section-head">
+                        <div class="vocab-section-title">
+                            <span class="vocab-section-icon"><i class='bx bx-book-open'></i></span>
+                            <div>
+                                <h2 id="vocab-words-title">Dictionary <span lang="ja">辞書</span></h2>
+                                <p>English ⇄ Japanese, with romaji, kana and kanji.</p>
+                            </div>
+                        </div>
+                        <span class="vocab-count" id="vocab-word-count" aria-live="polite"></span>
+                    </div>
+                    <div class="vocab-grid" id="vocab-words-grid"></div>
+                    <div class="vocab-more-wrap"><button type="button" class="vocab-more" id="vocab-words-more" hidden></button></div>
+                </section>
+
+                <!-- Phrasebook -->
+                <section class="vocab-section" aria-labelledby="vocab-phrases-title">
+                    <div class="vocab-section-head">
+                        <div class="vocab-section-title">
+                            <span class="vocab-section-icon is-phrases"><i class='bx bx-edit-alt'></i></span>
+                            <div>
+                                <h2 id="vocab-phrases-title">Useful Phrases <span lang="ja">便利な表現</span></h2>
+                                <p>Convenient sentences to learn by heart — mark them as learned when they stick.</p>
+                            </div>
+                        </div>
+                        <span class="vocab-count" id="vocab-phrase-count" aria-live="polite"></span>
+                    </div>
+                    <div class="phrase-cats" id="phrase-cats" role="group" aria-label="Phrase categories"></div>
+                    <div class="phrase-grid" id="vocab-phrases-grid"></div>
+                    <div class="vocab-more-wrap"><button type="button" class="vocab-more" id="vocab-phrases-more" hidden></button></div>
+                </section>
+            </section>
+
+            <!-- ===== GAMES PAGE ===== -->
+            <section class="page" id="page-games">
+                <header class="page-header">
+                    <div class="page-header-text">
+                        <h1>Games <span class="accent">ゲーム</span></h1>
+                        <p>Learn by playing. A shelf of mini-games for kana, kanji, words and listening.</p>
+                    </div>
+                    <div class="page-header-jp">
+                        <ruby>
+                            遊び
+                            <rp>(</rp>
+                            <rt>あそび · play</rt>
+                            <rp>)</rp>
+                        </ruby>
+                    </div>
+                </header>
+
+                <!-- Search -->
+                <div class="games-search-panel">
+                    <div class="games-search-box">
+                        <i class='bx bx-search'></i>
+                        <input id="games-search" class="games-search-input" type="search" placeholder="Search games — kana, kanji, listening…" aria-label="Search games" autocomplete="off" spellcheck="false" enterkeyhint="search">
+                        <button type="button" class="games-clear" id="games-clear" aria-label="Clear search" title="Clear search" hidden><i class='bx bx-x'></i></button>
+                    </div>
+                    <p class="games-search-hint"><i class='bx bx-info-circle'></i><span>Search by name, skill or level. Try “kana”, “kanji”, “vocabulary” or “beginner”.</span></p>
+                </div>
+
+                <!-- Game cards -->
+                <section class="games-section" aria-labelledby="games-title">
+                    <div class="games-section-head">
+                        <div class="games-section-title">
+                            <span class="games-section-icon"><i class='bx bx-joystick'></i></span>
+                            <div>
+                                <h2 id="games-title">Game shelf <span lang="ja">遊び場</span></h2>
+                                <p>Pick a game to preview. Play buttons are just for show for now.</p>
+                            </div>
+                        </div>
+                        <span class="games-count" id="games-count" aria-live="polite"></span>
+                    </div>
+                    <div class="games-grid" id="games-grid"></div>
+                </section>
             </section>
 
             <!-- ===== KANJI PAGE DRAFT ===== -->
