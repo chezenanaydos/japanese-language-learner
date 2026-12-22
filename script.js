@@ -13,10 +13,15 @@ function showPage(pageId, linkEl) {
     // Reset letter panel when navigating away
     if (pageId !== 'letters') closePanel(true);
 
-<<<<<<< HEAD
     // The Learn trails live off-screen until shown, so centre the active
     // lesson once the page is actually visible.
     if (pageId === 'learn') requestAnimationFrame(fitLearnTrails);
+
+    // Focus typing input when opening Typing Test
+    if (pageId === 'typing') {
+        const ttInput = document.getElementById('typing-input');
+        if (ttInput) setTimeout(() => ttInput.focus(), 40);
+    }
 }
 
 // =============================================
@@ -229,13 +234,6 @@ function fitLearnTrails() {
         viewport.scrollLeft = Math.max(0, Math.min(overflow, center - viewport.clientWidth / 2));
         viewport.dataset.centered = '1';
     });
-=======
-    // Focus typing input when opening Typing Test
-    if (pageId === 'typing') {
-        const ttInput = document.getElementById('typing-input');
-        if (ttInput) setTimeout(() => ttInput.focus(), 40);
-    }
->>>>>>> 8d4b72b459d4715cfcd82b5df2e02db503b55f04
 }
 
 // =============================================
@@ -2481,16 +2479,15 @@ function initTryPage() {
     updateTryPage();
 }
 
-<<<<<<< HEAD
 document.addEventListener('DOMContentLoaded', () => {
     initLearnPage();
     initVocabPage();
     initGamesPage();
     initTryPage();
+    initTypingPage();
 });
 
 window.addEventListener('resize', () => requestAnimationFrame(fitLearnTrails));
-=======
 // =============================================
 //  TYPING TEST PAGE
 // =============================================
@@ -2899,9 +2896,3 @@ function initTypingPage() {
 
     resetSession(false);
 }
-
-document.addEventListener('DOMContentLoaded', () => {
-    initTryPage();
-    initTypingPage();
-});
->>>>>>> 8d4b72b459d4715cfcd82b5df2e02db503b55f04
