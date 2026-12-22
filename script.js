@@ -13,6 +13,7 @@ function showPage(pageId, linkEl) {
     // Reset letter panel when navigating away
     if (pageId !== 'letters') closePanel(true);
 
+<<<<<<< HEAD
     // The Learn trails live off-screen until shown, so centre the active
     // lesson once the page is actually visible.
     if (pageId === 'learn') requestAnimationFrame(fitLearnTrails);
@@ -228,6 +229,13 @@ function fitLearnTrails() {
         viewport.scrollLeft = Math.max(0, Math.min(overflow, center - viewport.clientWidth / 2));
         viewport.dataset.centered = '1';
     });
+=======
+    // Focus typing input when opening Typing Test
+    if (pageId === 'typing') {
+        const ttInput = document.getElementById('typing-input');
+        if (ttInput) setTimeout(() => ttInput.focus(), 40);
+    }
+>>>>>>> 8d4b72b459d4715cfcd82b5df2e02db503b55f04
 }
 
 // =============================================
@@ -602,6 +610,13 @@ const SMALL_KANA = {
 function kataToHira(text) {
     return text.replace(/[\u30a1-\u30f6]/g, ch =>
         String.fromCharCode(ch.charCodeAt(0) - 0x60)
+    );
+}
+
+/** Convert hiragana to katakana (for katakana typing practice). */
+function hiraToKata(text) {
+    return text.replace(/[\u3041-\u3096]/g, ch =>
+        String.fromCharCode(ch.charCodeAt(0) + 0x60)
     );
 }
 
@@ -2466,6 +2481,7 @@ function initTryPage() {
     updateTryPage();
 }
 
+<<<<<<< HEAD
 document.addEventListener('DOMContentLoaded', () => {
     initLearnPage();
     initVocabPage();
@@ -2474,3 +2490,418 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 window.addEventListener('resize', () => requestAnimationFrame(fitLearnTrails));
+=======
+// =============================================
+//  TYPING TEST PAGE
+// =============================================
+
+function initTypingPage() {
+    const input = document.getElementById('typing-input');
+    const arena = document.getElementById('tt-arena');
+    const resultsCard = document.getElementById('tt-results');
+    const queueEl = document.getElementById('tt-queue');
+    const targetJpEl = document.getElementById('tt-target-jp');
+    const targetRomaEl = document.getElementById('tt-target-roma');
+    const targetEnEl = document.getElementById('tt-target-en');
+    const liveKanaEl = document.getElementById('tt-live-kana');
+    const inputWrap = input ? input.closest('.tt-input-wrap') : null;
+
+    const timerLabelEl = document.getElementById('tt-timer-label');
+    const timerValEl = document.getElementById('tt-timer-val');
+    const wpmValEl = document.getElementById('tt-wpm-val');
+    const accValEl = document.getElementById('tt-acc-val');
+    const streakValEl = document.getElementById('tt-streak-val');
+
+    const skipBtn = document.getElementById('tt-skip-btn');
+    const restartBtn = document.getElementById('tt-restart-btn');
+    const againBtn = document.getElementById('tt-again-btn');
+    const hintToggleBtn = document.getElementById('tt-hint-toggle');
+
+    if (!input || !arena || !targetJpEl) return;
+
+    function buildPool(category) {
+        if (category === 'hiragana') {
+            const items = [];
+            DATA.hiragana.rows.forEach(row => row.forEach(cell => {
+                if (cell) items.push({ jp: cell.c, roma: cell.r, en: '' });
+            }));
+            DATA.hiragana.extra.forEach(cell => items.push({ jp: cell.c, roma: cell.r, en: '' }));
+            return items;
+        }
+        if (category === 'katakana') {
+            const items = [];
+            DATA.katakana.rows.forEach(row => row.forEach(cell => {
+                if (cell) items.push({ jp: cell.c, roma: cell.r, en: '' });
+            }));
+            DATA.katakana.extra.forEach(cell => items.push({ jp: cell.c, roma: cell.r, en: '' }));
+            return items;
+        }
+        if (category === 'phrases') {
+            return DICTIONARY
+                .filter(e => e.roma && e.roma.includes(' ') && /^[ぁ-んー]+$/.test(e.kana))
+                .map(e => ({ jp: e.kana, roma: e.roma, en: e.en }));
+        }
+        // words
+        return DICTIONARY
+            .filter(e => !e.roma || !e.roma.includes(' '))
+            .filter(e => /^[ぁ-んァ-ンー]+$/.test(e.kana))
+            .map(e => ({
+                jp: e.kana,
+                roma: e.roma || kanaToRomaji(e.kana),
+                en: e.en
+            }));
+    }
+
+    function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+    }
+
+    const state = {
+        category: 'hiragana',
+        limit: '30s',
+        showHint: true,
+        queue: [],
+        index: 0,
+        started: false,
+        finished: false,
+        startTime: 0,
+        timerId: null,
+        completedCount: 0,
+        correctChars: 0,
+        correctRomaChars: 0,
+        errorCount: 0,
+        keystrokes: 0,
+        correctKeystrokes: 0,
+        streak: 0,
+        bestStreak: 0,
+        prevTypedLen: 0,
+        hadMistakeOnCurrent: false,
+        composing: false
+    };
+
+    function isTimedMode() {
+        return state.limit.endsWith('s');
+    }
+
+    function getLimitNumber() {
+        return parseInt(state.limit, 10) || 30;
+    }
+
+    function fillQueue(minRemaining) {
+        const pool = buildPool(state.category);
+        if (!pool.length) return;
+        while (state.queue.length - state.index < minRemaining) {
+            state.queue.push(...shuffle(pool).map(item => ({ ...item, status: 'pending' })));
+        }
+    }
+
+    function normalizeForMode(str) {
+        const converted = romajiToKana(str);
+        return state.category === 'katakana' ? hiraToKata(converted) : converted;
+    }
+
+    function escapeHtml(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderQueue() {
+        if (!queueEl) return;
+        const start = Math.max(0, state.index - 2);
+        const slice = state.queue.slice(start, start + 8);
+        queueEl.innerHTML = slice.map((item, offset) => {
+            const realIdx = start + offset;
+            let cls = 'tt-queue-chip';
+            if (realIdx === state.index) cls += ' is-current';
+            else if (item.status === 'done') cls += ' is-done';
+            else if (item.status === 'skipped') cls += ' is-skipped';
+            return `<span class="${cls}">${escapeHtml(item.jp)}</span>`;
+        }).join('');
+    }
+
+    function renderTarget(typedConverted = '') {
+        const current = state.queue[state.index];
+        if (!current) return;
+
+        // Ignore trailing incomplete ASCII letters so typing "k" before "ka" doesn't flash red
+        const settled = typedConverted.replace(/[a-zA-Z]+$/, '');
+        let hasMismatch = false;
+        let html = '';
+
+        for (let i = 0; i < current.jp.length; i++) {
+            const ch = current.jp[i];
+            let cls = 'tt-char';
+            if (i < settled.length) {
+                if (settled[i] === ch && !hasMismatch) {
+                    cls += ' is-match';
+                } else {
+                    cls += ' is-wrong';
+                    hasMismatch = true;
+                }
+            }
+            html += `<span class="${cls}">${escapeHtml(ch)}</span>`;
+        }
+
+        targetJpEl.innerHTML = html;
+        if (inputWrap) inputWrap.classList.toggle('has-error', hasMismatch);
+
+        if (targetRomaEl) {
+            targetRomaEl.textContent = current.roma;
+            targetRomaEl.hidden = !state.showHint;
+        }
+        if (targetEnEl) {
+            targetEnEl.textContent = current.en || '';
+        }
+    }
+
+    function updateMetrics() {
+        const elapsedSec = state.started ? Math.max(0.5, (Date.now() - state.startTime) / 1000) : 0;
+        const mins = elapsedSec / 60;
+
+        if (timerLabelEl && timerValEl) {
+            if (isTimedMode()) {
+                timerLabelEl.textContent = 'Time Left';
+                const left = state.started ? Math.max(0, Math.ceil(getLimitNumber() - elapsedSec)) : getLimitNumber();
+                timerValEl.textContent = `${left}s`;
+            } else {
+                timerLabelEl.textContent = 'Progress';
+                timerValEl.textContent = `${state.completedCount}/${getLimitNumber()}`;
+            }
+        }
+
+        const wpm = state.started ? Math.round((state.correctRomaChars / 5) / mins) : 0;
+        const acc = state.keystrokes > 0
+            ? Math.max(0, Math.min(100, Math.round((state.correctKeystrokes / state.keystrokes) * 100)))
+            : 100;
+
+        if (wpmValEl) wpmValEl.innerHTML = `${wpm} <small>WPM</small>`;
+        if (accValEl) accValEl.textContent = `${acc}%`;
+        if (streakValEl) streakValEl.textContent = String(state.streak);
+    }
+
+    function finishSession() {
+        if (state.finished) return;
+        state.finished = true;
+        clearInterval(state.timerId);
+        state.timerId = null;
+
+        const elapsedSec = isTimedMode()
+            ? getLimitNumber()
+            : Math.max(1, (Date.now() - state.startTime) / 1000);
+        const mins = elapsedSec / 60;
+        const wpm = state.started ? Math.round((state.correctRomaChars / 5) / mins) : 0;
+        const cpm = state.started ? Math.round(state.correctChars / mins) : 0;
+        const acc = state.keystrokes > 0
+            ? Math.max(0, Math.min(100, Math.round((state.correctKeystrokes / state.keystrokes) * 100)))
+            : 100;
+
+        document.getElementById('tt-res-wpm').textContent = `${wpm} WPM`;
+        document.getElementById('tt-res-cpm').textContent = `${cpm} kana/min`;
+        document.getElementById('tt-res-acc').textContent = `${acc}%`;
+        document.getElementById('tt-res-chars').textContent = `${state.completedCount} done · ${state.errorCount} typos`;
+        document.getElementById('tt-res-count').textContent = String(state.completedCount);
+        document.getElementById('tt-res-cat').textContent = `${state.category} · ${state.limit}`;
+        document.getElementById('tt-res-streak').textContent = String(state.bestStreak);
+
+        arena.hidden = true;
+        if (resultsCard) resultsCard.hidden = false;
+    }
+
+    function startTimer() {
+        if (state.started) return;
+        state.started = true;
+        state.startTime = Date.now();
+        state.timerId = setInterval(() => {
+            updateMetrics();
+            if (isTimedMode()) {
+                const elapsed = (Date.now() - state.startTime) / 1000;
+                if (elapsed >= getLimitNumber()) finishSession();
+            }
+        }, 200);
+    }
+
+    function resetSession(shouldFocus = true) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+        state.queue = [];
+        state.index = 0;
+        state.started = false;
+        state.finished = false;
+        state.startTime = 0;
+        state.completedCount = 0;
+        state.correctChars = 0;
+        state.correctRomaChars = 0;
+        state.errorCount = 0;
+        state.keystrokes = 0;
+        state.correctKeystrokes = 0;
+        state.streak = 0;
+        state.bestStreak = 0;
+        state.prevTypedLen = 0;
+        state.hadMistakeOnCurrent = false;
+
+        if (!isTimedMode()) {
+            fillQueue(getLimitNumber());
+            state.queue = state.queue.slice(0, getLimitNumber());
+        } else {
+            fillQueue(16);
+        }
+
+        arena.hidden = false;
+        if (resultsCard) resultsCard.hidden = true;
+        input.value = '';
+        if (liveKanaEl) liveKanaEl.textContent = 'Romaji auto-converts as you type';
+
+        renderQueue();
+        renderTarget('');
+        updateMetrics();
+        if (shouldFocus && document.getElementById('page-typing').classList.contains('active')) {
+            input.focus();
+        }
+    }
+
+    function advanceItem(wasSkipped = false) {
+        const current = state.queue[state.index];
+        if (!current) return;
+
+        if (wasSkipped) {
+            current.status = 'skipped';
+            state.streak = 0;
+            state.errorCount++;
+        } else {
+            current.status = 'done';
+            state.completedCount++;
+            state.correctChars += current.jp.length;
+            state.correctRomaChars += Math.max(1, current.roma.replace(/\s+/g, '').length);
+            if (!state.hadMistakeOnCurrent) {
+                state.streak++;
+                if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+            } else {
+                state.streak = 0;
+            }
+        }
+
+        state.index++;
+        state.prevTypedLen = 0;
+        state.hadMistakeOnCurrent = false;
+        input.value = '';
+        if (liveKanaEl) liveKanaEl.textContent = 'Romaji auto-converts as you type';
+
+        if (!isTimedMode() && state.index >= state.queue.length) {
+            updateMetrics();
+            finishSession();
+            return;
+        }
+
+        if (isTimedMode()) fillQueue(14);
+        renderQueue();
+        renderTarget('');
+        updateMetrics();
+    }
+
+    function handleTypingInput() {
+        if (state.finished) return;
+        const current = state.queue[state.index];
+        if (!current) return;
+
+        const raw = input.value;
+        if (!state.started && raw.length > 0) startTimer();
+
+        const converted = normalizeForMode(raw);
+        if (converted !== raw) {
+            input.value = converted;
+            input.selectionStart = input.selectionEnd = converted.length;
+        }
+
+        const settled = converted.replace(/[a-zA-Z]+$/, '');
+        if (raw.length > state.prevTypedLen) {
+            state.keystrokes++;
+            const prefixMatches = current.jp.startsWith(settled);
+            if (prefixMatches) {
+                state.correctKeystrokes++;
+            } else {
+                state.errorCount++;
+                state.hadMistakeOnCurrent = true;
+            }
+        }
+        state.prevTypedLen = input.value.length;
+
+        if (liveKanaEl) {
+            liveKanaEl.textContent = converted ? `Typed: ${converted}` : 'Romaji auto-converts as you type';
+        }
+
+        renderTarget(converted);
+        updateMetrics();
+
+        // Auto-advance as soon as the full Japanese prompt matches
+        if (converted === current.jp) {
+            advanceItem(false);
+        }
+    }
+
+    input.addEventListener('compositionstart', () => { state.composing = true; });
+    input.addEventListener('compositionend', () => {
+        state.composing = false;
+        handleTypingInput();
+    });
+    input.addEventListener('input', () => {
+        if (!state.composing) handleTypingInput();
+    });
+    input.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab') {
+            e.preventDefault();
+            if (!state.finished) advanceItem(true);
+        } else if (e.key === 'Enter') {
+            e.preventDefault();
+            const current = state.queue[state.index];
+            if (current && input.value.trim() === current.jp) advanceItem(false);
+        }
+    });
+
+    if (skipBtn) skipBtn.addEventListener('click', () => {
+        if (!state.finished) {
+            advanceItem(true);
+            input.focus();
+        }
+    });
+    if (restartBtn) restartBtn.addEventListener('click', () => resetSession(true));
+    if (againBtn) againBtn.addEventListener('click', () => resetSession(true));
+
+    if (hintToggleBtn) {
+        hintToggleBtn.addEventListener('click', () => {
+            state.showHint = !state.showHint;
+            hintToggleBtn.classList.toggle('active', state.showHint);
+            hintToggleBtn.setAttribute('aria-pressed', String(state.showHint));
+            hintToggleBtn.querySelector('i').className = state.showHint ? 'bx bx-show' : 'bx bx-hide';
+            renderTarget(input.value);
+            input.focus();
+        });
+    }
+
+    document.querySelectorAll('[data-tt-cat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            state.category = btn.dataset.ttCat;
+            document.querySelectorAll('[data-tt-cat]').forEach(b => b.classList.toggle('active', b === btn));
+            resetSession(true);
+        });
+    });
+
+    document.querySelectorAll('[data-tt-limit]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            state.limit = btn.dataset.ttLimit;
+            document.querySelectorAll('[data-tt-limit]').forEach(b => b.classList.toggle('active', b === btn));
+            resetSession(true);
+        });
+    });
+
+    resetSession(false);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    initTryPage();
+    initTypingPage();
+});
+>>>>>>> 8d4b72b459d4715cfcd82b5df2e02db503b55f04
