@@ -4,8 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>日本語 — Learn Japanese</title>
-    <meta name="description" content="A comprehensive Japanese language learning platform covering Hiragana, Katakana, Kanji, and more.">
+    <title>HIRAKATA</title>
+    <meta name="description"
+        content="A comprehensive Japanese language learning platform covering Hiragana, Katakana, Kanji, and more.">
     <link rel="stylesheet" href="style.css">
 
     <!-- Google Fonts -->
@@ -27,7 +28,7 @@
         <!-- ===== LEFT SIDEBAR NAV ===== -->
         <aside class="sidebar" id="sidebar">
             <div class="sidebar-logo">
-                <span class="logo-jp">日本語</span>
+                <span class="logo-jp">平片</span>
                 <span class="logo-en">Learn Japanese</span>
             </div>
 
@@ -121,8 +122,10 @@
                         <div class="card-badge">New</div>
                         <div class="card-jp-char">あ</div>
                         <h2>Start with Hiragana</h2>
-                        <p>Master the 46 foundational characters of Hiragana — the starting point for every Japanese learner.</p>
-                        <a href="#" class="card-btn" onclick="showPage('letters', document.getElementById('nav-letters'))">Begin Lesson →</a>
+                        <p>Master the 46 foundational characters of Hiragana — the starting point for every Japanese
+                            learner.</p>
+                        <a href="#" class="card-btn"
+                            onclick="showPage('letters', document.getElementById('nav-letters'))">Begin Lesson →</a>
                     </article>
 
                     <article class="news-card">
@@ -150,20 +153,40 @@
                         <div class="card-jp-char small">あ</div>
                         <h3>Try Japanese!</h3>
                         <p>Type with a kana keyboard and watch the meaning appear as you go.</p>
-                        <a href="#" class="card-btn" onclick="showPage('try', document.getElementById('nav-try'))">Try it →</a>
+                        <a href="#" class="card-btn" onclick="showPage('try', document.getElementById('nav-try'))">Try
+                            it →</a>
                     </article>
 
                     <article class="news-card wide">
                         <div class="tip-icon">💡</div>
                         <h3>Tip of the Day</h3>
-                        <p>In Japanese, the verb always comes at the <strong>end</strong> of the sentence. For example:</p>
+                        <p>In Japanese, the verb always comes at the <strong>end</strong> of the sentence. For example:
+                        </p>
                         <div class="ruby-row">
-                            <ruby class="inline-ruby">私<rp>(</rp><rt>watashi</rt><rp>)</rp></ruby>
-                            <ruby class="inline-ruby">は<rp>(</rp><rt>wa</rt><rp>)</rp></ruby>
-                            <ruby class="inline-ruby">日本語<rp>(</rp><rt>nihongo</rt><rp>)</rp></ruby>
-                            <ruby class="inline-ruby">を<rp>(</rp><rt>wo</rt><rp>)</rp></ruby>
-                            <ruby class="inline-ruby">勉強<rp>(</rp><rt>benkyo</rt><rp>)</rp></ruby>
-                            <ruby class="inline-ruby">します<rp>(</rp><rt>shimasu</rt><rp>)</rp></ruby>
+                            <ruby class="inline-ruby">私<rp>(</rp>
+                                <rt>watashi</rt>
+                                <rp>)</rp>
+                            </ruby>
+                            <ruby class="inline-ruby">は<rp>(</rp>
+                                <rt>wa</rt>
+                                <rp>)</rp>
+                            </ruby>
+                            <ruby class="inline-ruby">日本語<rp>(</rp>
+                                <rt>nihongo</rt>
+                                <rp>)</rp>
+                            </ruby>
+                            <ruby class="inline-ruby">を<rp>(</rp>
+                                <rt>wo</rt>
+                                <rp>)</rp>
+                            </ruby>
+                            <ruby class="inline-ruby">勉強<rp>(</rp>
+                                <rt>benkyo</rt>
+                                <rp>)</rp>
+                            </ruby>
+                            <ruby class="inline-ruby">します<rp>(</rp>
+                                <rt>shimasu</rt>
+                                <rp>)</rp>
+                            </ruby>
                         </div>
                         <p class="tip-translation">"I study Japanese."</p>
                     </article>
@@ -195,7 +218,8 @@
                             <h2 id="learn-progress-text">Your first steps</h2>
                             <span class="learn-overview-pct" id="learn-progress-pct">0%</span>
                         </div>
-                        <div class="learn-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="learn-progress">
+                        <div class="learn-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+                            aria-valuenow="0" id="learn-progress">
                             <span class="learn-progress-fill" id="learn-progress-fill"></span>
                         </div>
                     </div>
@@ -249,12 +273,14 @@
 
                 <div class="letters-grid" id="letters-grid">
                     <!-- Hiragana Card -->
-                    <div class="letter-card" id="card-hiragana" onclick="selectCategory('hiragana', this)" role="button" tabindex="0">
+                    <div class="letter-card" id="card-hiragana" onclick="selectCategory('hiragana', this)" role="button"
+                        tabindex="0">
                         <div class="letter-card-glyph">あ</div>
                         <div class="letter-card-body">
                             <h2>Hiragana</h2>
                             <p class="letter-card-jp">ひらがな</p>
-                            <p class="letter-card-desc">The foundational Japanese syllabary. 46 characters that represent every sound in the Japanese language.</p>
+                            <p class="letter-card-desc">The foundational Japanese syllabary. 46 characters that
+                                represent every sound in the Japanese language.</p>
                             <div class="letter-card-stats">
                                 <span><i class='bx bx-text-width'></i> 46 characters</span>
                                 <span><i class='bx bx-bar-chart'></i> Beginner</span>
@@ -263,12 +289,14 @@
                     </div>
 
                     <!-- Katakana Card -->
-                    <div class="letter-card" id="card-katakana" onclick="selectCategory('katakana', this)" role="button" tabindex="0">
+                    <div class="letter-card" id="card-katakana" onclick="selectCategory('katakana', this)" role="button"
+                        tabindex="0">
                         <div class="letter-card-glyph">ア</div>
                         <div class="letter-card-body">
                             <h2>Katakana</h2>
                             <p class="letter-card-jp">カタカナ</p>
-                            <p class="letter-card-desc">Used for foreign loanwords, names, and emphasis. 46 characters mirroring the Hiragana sounds.</p>
+                            <p class="letter-card-desc">Used for foreign loanwords, names, and emphasis. 46 characters
+                                mirroring the Hiragana sounds.</p>
                             <div class="letter-card-stats">
                                 <span><i class='bx bx-text-width'></i> 46 characters</span>
                                 <span><i class='bx bx-bar-chart'></i> Beginner</span>
@@ -277,12 +305,14 @@
                     </div>
 
                     <!-- Kanji Card -->
-                    <div class="letter-card" id="card-kanji" onclick="selectCategory('kanji', this)" role="button" tabindex="0">
+                    <div class="letter-card" id="card-kanji" onclick="selectCategory('kanji', this)" role="button"
+                        tabindex="0">
                         <div class="letter-card-glyph">漢</div>
                         <div class="letter-card-body">
                             <h2>Kanji</h2>
                             <p class="letter-card-jp">漢字</p>
-                            <p class="letter-card-desc">Chinese-origin characters used in Japanese writing. 40 essential JLPT N5 Kanji to get you started.</p>
+                            <p class="letter-card-desc">Chinese-origin characters used in Japanese writing. 40 essential
+                                JLPT N5 Kanji to get you started.</p>
                             <div class="letter-card-stats">
                                 <span><i class='bx bx-text-width'></i> N5 Essentials</span>
                                 <span><i class='bx bx-bar-chart'></i> Intermediate</span>
@@ -291,12 +321,14 @@
                     </div>
 
                     <!-- Phrases Card -->
-                    <div class="letter-card" id="card-phrases" onclick="selectCategory('phrases', this)" role="button" tabindex="0">
+                    <div class="letter-card" id="card-phrases" onclick="selectCategory('phrases', this)" role="button"
+                        tabindex="0">
                         <div class="letter-card-glyph">話</div>
                         <div class="letter-card-body">
                             <h2>Phrases</h2>
                             <p class="letter-card-jp">フレーズ</p>
-                            <p class="letter-card-desc">Common everyday phrases and greetings to start speaking Japanese in real conversations immediately.</p>
+                            <p class="letter-card-desc">Common everyday phrases and greetings to start speaking Japanese
+                                in real conversations immediately.</p>
                             <div class="letter-card-stats">
                                 <span><i class='bx bx-text-width'></i> 20 phrases</span>
                                 <span><i class='bx bx-bar-chart'></i> All levels</span>
@@ -343,13 +375,19 @@
                     <div class="vocab-search-row">
                         <div class="vocab-search-box">
                             <i class='bx bx-search'></i>
-                            <input id="vocab-search" class="vocab-search-input" type="search" placeholder="Search English or 日本語…" aria-label="Search the dictionary and phrases" autocomplete="off" spellcheck="false" enterkeyhint="search">
-                            <button type="button" class="vocab-clear" id="vocab-clear" aria-label="Clear search" title="Clear search" hidden><i class='bx bx-x'></i></button>
+                            <input id="vocab-search" class="vocab-search-input" type="search"
+                                placeholder="Search English or 日本語…" aria-label="Search the dictionary and phrases"
+                                autocomplete="off" spellcheck="false" enterkeyhint="search">
+                            <button type="button" class="vocab-clear" id="vocab-clear" aria-label="Clear search"
+                                title="Clear search" hidden><i class='bx bx-x'></i></button>
                         </div>
                         <div class="vocab-dir" role="group" aria-label="Search direction">
-                            <button type="button" class="vocab-dir-btn active" data-dir="auto" aria-pressed="true">Auto</button>
-                            <button type="button" class="vocab-dir-btn" data-dir="en" aria-pressed="false" title="English to Japanese">EN <span>→</span> 日本語</button>
-                            <button type="button" class="vocab-dir-btn" data-dir="jp" aria-pressed="false" title="Japanese to English">日本語 <span>→</span> EN</button>
+                            <button type="button" class="vocab-dir-btn active" data-dir="auto"
+                                aria-pressed="true">Auto</button>
+                            <button type="button" class="vocab-dir-btn" data-dir="en" aria-pressed="false"
+                                title="English to Japanese">EN <span>→</span> 日本語</button>
+                            <button type="button" class="vocab-dir-btn" data-dir="jp" aria-pressed="false"
+                                title="Japanese to English">日本語 <span>→</span> EN</button>
                         </div>
                     </div>
                     <div class="vocab-search-foot">
@@ -362,7 +400,8 @@
                             <button type="button" class="vocab-suggest" data-q="delicious">delicious</button>
                             <button type="button" class="vocab-suggest" data-q="ありがとう" lang="ja">ありがとう</button>
                         </div>
-                        <button type="button" class="vocab-learned-filter" id="vocab-learned-filter" aria-pressed="false">
+                        <button type="button" class="vocab-learned-filter" id="vocab-learned-filter"
+                            aria-pressed="false">
                             <i class='bx bx-check'></i>
                             <span>Learned only</span>
                             <span class="vocab-learned-count" id="vocab-learned-count">0</span>
@@ -383,7 +422,8 @@
                         <span class="vocab-count" id="vocab-word-count" aria-live="polite"></span>
                     </div>
                     <div class="vocab-grid" id="vocab-words-grid"></div>
-                    <div class="vocab-more-wrap"><button type="button" class="vocab-more" id="vocab-words-more" hidden></button></div>
+                    <div class="vocab-more-wrap"><button type="button" class="vocab-more" id="vocab-words-more"
+                            hidden></button></div>
                 </section>
 
                 <!-- Phrasebook -->
@@ -400,7 +440,8 @@
                     </div>
                     <div class="phrase-cats" id="phrase-cats" role="group" aria-label="Phrase categories"></div>
                     <div class="phrase-grid" id="vocab-phrases-grid"></div>
-                    <div class="vocab-more-wrap"><button type="button" class="vocab-more" id="vocab-phrases-more" hidden></button></div>
+                    <div class="vocab-more-wrap"><button type="button" class="vocab-more" id="vocab-phrases-more"
+                            hidden></button></div>
                 </section>
             </section>
 
@@ -425,10 +466,14 @@
                 <div class="games-search-panel">
                     <div class="games-search-box">
                         <i class='bx bx-search'></i>
-                        <input id="games-search" class="games-search-input" type="search" placeholder="Search games — kana, kanji, listening…" aria-label="Search games" autocomplete="off" spellcheck="false" enterkeyhint="search">
-                        <button type="button" class="games-clear" id="games-clear" aria-label="Clear search" title="Clear search" hidden><i class='bx bx-x'></i></button>
+                        <input id="games-search" class="games-search-input" type="search"
+                            placeholder="Search games — kana, kanji, listening…" aria-label="Search games"
+                            autocomplete="off" spellcheck="false" enterkeyhint="search">
+                        <button type="button" class="games-clear" id="games-clear" aria-label="Clear search"
+                            title="Clear search" hidden><i class='bx bx-x'></i></button>
                     </div>
-                    <p class="games-search-hint"><i class='bx bx-info-circle'></i><span>Search by name, skill or level. Try “kana”, “kanji”, “vocabulary” or “beginner”.</span></p>
+                    <p class="games-search-hint"><i class='bx bx-info-circle'></i><span>Search by name, skill or level.
+                            Try “kana”, “kanji”, “vocabulary” or “beginner”.</span></p>
                 </div>
 
                 <!-- Game cards -->
@@ -454,30 +499,50 @@
                         <h1>Kanji <span class="accent">漢字</span></h1>
                         <p>Build your character knowledge, one meaning and reading at a time.</p>
                     </div>
-                    <div class="page-header-jp"><ruby>漢字<rp>(</rp><rt>かんじ · kanji</rt><rp>)</rp></ruby></div>
+                    <div class="page-header-jp"><ruby>漢字<rp>(</rp>
+                            <rt>かんじ · kanji</rt>
+                            <rp>)</rp>
+                        </ruby></div>
                 </header>
 
                 <div class="kanji-draft-intro">
                     <span class="kanji-draft-label">PAGE DRAFT · BEGINNER</span>
                     <h2>Start with the essentials</h2>
-                    <p>Kanji are characters used to write meaning-bearing parts of Japanese words. A character can have different readings depending on the word around it.</p>
+                    <p>Kanji are characters used to write meaning-bearing parts of Japanese words. A character can have
+                        different readings depending on the word around it.</p>
                 </div>
 
                 <div class="letters-grid kanji-draft-grid">
                     <article class="letter-card">
                         <div class="letter-card-glyph">日</div>
-                        <div class="letter-card-body"><h2>日 · sun, day</h2><p class="letter-card-jp">にち · ひ</p><p class="letter-card-desc">日本 (にほん) — Japan<br>日 (ひ) — sun / day</p><div class="letter-card-stats"><span>4 strokes</span><span>Beginner</span></div></div>
+                        <div class="letter-card-body">
+                            <h2>日 · sun, day</h2>
+                            <p class="letter-card-jp">にち · ひ</p>
+                            <p class="letter-card-desc">日本 (にほん) — Japan<br>日 (ひ) — sun / day</p>
+                            <div class="letter-card-stats"><span>4 strokes</span><span>Beginner</span></div>
+                        </div>
                     </article>
                     <article class="letter-card">
                         <div class="letter-card-glyph">人</div>
-                        <div class="letter-card-body"><h2>人 · person</h2><p class="letter-card-jp">じん · ひと</p><p class="letter-card-desc">日本人 (にほんじん) — Japanese person<br>人 (ひと) — person</p><div class="letter-card-stats"><span>2 strokes</span><span>Beginner</span></div></div>
+                        <div class="letter-card-body">
+                            <h2>人 · person</h2>
+                            <p class="letter-card-jp">じん · ひと</p>
+                            <p class="letter-card-desc">日本人 (にほんじん) — Japanese person<br>人 (ひと) — person</p>
+                            <div class="letter-card-stats"><span>2 strokes</span><span>Beginner</span></div>
+                        </div>
                     </article>
                     <article class="letter-card">
                         <div class="letter-card-glyph">学</div>
-                        <div class="letter-card-body"><h2>学 · study, learning</h2><p class="letter-card-jp">がく · まな</p><p class="letter-card-desc">学生 (がくせい) — student<br>学ぶ (まなぶ) — to learn</p><div class="letter-card-stats"><span>8 strokes</span><span>Beginner</span></div></div>
+                        <div class="letter-card-body">
+                            <h2>学 · study, learning</h2>
+                            <p class="letter-card-jp">がく · まな</p>
+                            <p class="letter-card-desc">学生 (がくせい) — student<br>学ぶ (まなぶ) — to learn</p>
+                            <div class="letter-card-stats"><span>8 strokes</span><span>Beginner</span></div>
+                        </div>
                     </article>
                 </div>
-                <p class="kanji-draft-note">Draft preview · More characters, stroke order, and practice activities will be added here.</p>
+                <p class="kanji-draft-note">Draft preview · More characters, stroke order, and practice activities will
+                    be added here.</p>
             </section>
 
             <!-- ===== TRY JAPANESE PAGE ===== -->
@@ -499,7 +564,8 @@
 
                 <div class="try-card">
                     <label class="try-label" for="jp-input">Type here</label>
-                    <textarea id="jp-input" class="jp-input" rows="2" placeholder="neko, arigatou, ohayou..." spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+                    <textarea id="jp-input" class="jp-input" rows="2" placeholder="neko, arigatou, ohayou..."
+                        spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
                     <div class="try-meta">
                         <span class="try-romaji" id="jp-romaji">romaji appears here</span>
                         <span class="try-count" id="jp-count">0 characters</span>
@@ -508,7 +574,8 @@
 
                 <div class="try-translation" id="try-translation">
                     <span class="try-translation-label">In English</span>
-                    <p class="try-translation-text" id="jp-english">Start typing and the English meaning appears here.</p>
+                    <p class="try-translation-text" id="jp-english">Start typing and the English meaning appears here.
+                    </p>
                 </div>
 
                 <div class="try-words" id="try-words"></div>
@@ -542,7 +609,8 @@
                     <div class="flick-pad" id="flick-pad"></div>
                     <div class="qwerty-pad" id="qwerty-pad" hidden></div>
                     <div class="kb-actions">
-                        <button type="button" class="kb-action" data-action="backspace" title="Delete one character">⌫</button>
+                        <button type="button" class="kb-action" data-action="backspace"
+                            title="Delete one character">⌫</button>
                         <button type="button" class="kb-action" data-action="space">空白</button>
                         <button type="button" class="kb-action" data-action="clear" title="Clear everything">消去</button>
                     </div>
@@ -584,7 +652,8 @@
                             <button type="button" class="tt-pill" data-tt-limit="15w">15 items</button>
                         </div>
 
-                        <button type="button" class="tt-hint-toggle active" id="tt-hint-toggle" aria-pressed="true" title="Toggle romaji hint">
+                        <button type="button" class="tt-hint-toggle active" id="tt-hint-toggle" aria-pressed="true"
+                            title="Toggle romaji hint">
                             <i class='bx bx-show'></i> <span>Romaji Hint</span>
                         </button>
                     </div>
@@ -623,7 +692,9 @@
                     </div>
 
                     <div class="tt-input-wrap">
-                        <input type="text" id="typing-input" class="tt-input" placeholder="Start typing in romaji or kana..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Japanese typing test input">
+                        <input type="text" id="typing-input" class="tt-input"
+                            placeholder="Start typing in romaji or kana..." autocomplete="off" autocorrect="off"
+                            autocapitalize="off" spellcheck="false" aria-label="Japanese typing test input">
                         <button type="button" class="tt-skip-btn" id="tt-skip-btn" title="Skip item (Tab)">
                             <i class='bx bx-skip-next'></i> Skip
                         </button>
