@@ -1,0 +1,1948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HIRAKATA · Learn Japanese Naturally</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.boxicons.com/3.0.8/fonts/basic/boxicons.min.css" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg-main: #fbf9f5;
+            --bg-soft: #f4efe6;
+            --bg-card: #ffffff;
+            --border: rgba(60, 45, 25, 0.09);
+            --border-hover: rgba(60, 45, 25, 0.18);
+            --torii: #c43c22;
+            --torii-soft: rgba(196, 60, 34, 0.08);
+            --bamboo: #2d754b;
+            --bamboo-soft: rgba(45, 117, 75, 0.08);
+            --bamboo-ink: #256040;
+            --maple: #b57314;
+            --maple-soft: rgba(181, 115, 20, 0.08);
+            --sakura: #b5476d;
+            --sakura-soft: rgba(181, 71, 109, 0.08);
+            --text-primary: #201d18;
+            --text-secondary: #655d50;
+            --text-muted: #988f80;
+            --radius: 16px;
+            --jp: 'Noto Sans JP', 'Inter', sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            background:
+                radial-gradient(820px 420px at 88% -4%, rgba(196, 60, 34, 0.07), transparent 65%),
+                radial-gradient(680px 380px at 2% 18%, rgba(45, 117, 75, 0.055), transparent 65%),
+                var(--bg-main);
+            color: var(--text-primary);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button {
+            font-family: inherit;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        .jp {
+            font-family: var(--jp);
+            font-weight: 700;
+        }
+
+        /* Floating Top Nav */
+        .nav-wrap {
+            position: fixed;
+            top: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(1120px, calc(100vw - 32px));
+            z-index: 100;
+        }
+
+        .nav-bar {
+            background: rgba(255, 252, 247, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            box-shadow: 0 10px 30px rgba(45, 35, 20, 0.09);
+            padding: 10px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+        }
+
+        .brand-jp {
+            font-size: 1.3rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .brand-en {
+            font-size: 0.68rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            letter-spacing: 0.09em;
+            text-transform: uppercase;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .nav-links a:hover {
+            color: var(--text-primary);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: 12px;
+            border: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            line-height: 1.4;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: var(--torii);
+            color: #fff;
+            box-shadow: 0 6px 18px rgba(196, 60, 34, 0.25);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 22px rgba(196, 60, 34, 0.32);
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-hover);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-soft);
+        }
+
+        /* Main Container */
+        .container {
+            width: min(1120px, calc(100vw - 32px));
+            margin: 0 auto;
+        }
+
+        /* Hero */
+        .hero {
+            padding: 116px 0 48px;
+            display: grid;
+            grid-template-columns: 0.92fr 1.08fr;
+            gap: 44px;
+            align-items: center;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: var(--torii-soft);
+            color: var(--torii);
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 18px;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.1rem, 4.2vw, 3.3rem);
+            line-height: 1.12;
+            letter-spacing: -0.03em;
+            margin-bottom: 18px;
+        }
+
+        .hero h1 .accent {
+            color: var(--torii);
+        }
+
+        .hero-copy p {
+            font-size: 1.04rem;
+            color: var(--text-secondary);
+            max-width: 480px;
+            margin-bottom: 26px;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 26px;
+        }
+
+        .hero-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 22px;
+            padding-top: 18px;
+            border-top: 1px solid var(--border);
+        }
+
+        .stat strong {
+            display: block;
+            font-size: 1.25rem;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        .stat span {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* ============================================================
+           LIVE LESSON DEMO (mirrors the app's Learn + Try pages)
+           ============================================================ */
+        .demo-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 20px 22px 22px;
+            box-shadow: 0 22px 55px rgba(45, 35, 20, 0.10);
+            position: relative;
+            width: 100%;
+        }
+
+        .demo-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .demo-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--torii);
+        }
+
+        .demo-kicker i {
+            font-size: 1rem;
+        }
+
+        .demo-count {
+            font-size: 0.74rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            background: var(--bg-soft);
+            border: 1px solid var(--border);
+            padding: 4px 10px;
+            border-radius: 999px;
+            white-space: nowrap;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        .demo-count.is-done {
+            color: var(--bamboo-ink);
+            background: var(--bamboo-soft);
+            border-color: transparent;
+        }
+
+        /* Mini trail */
+        .demo-trail {
+            position: relative;
+            height: 156px;
+            margin: 6px 0 10px;
+            background-image: radial-gradient(rgba(60, 45, 25, 0.06) 1px, transparent 1.3px);
+            background-size: 18px 18px;
+            background-position: 2px 4px;
+            border-radius: 14px;
+        }
+
+        .demo-trail svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        .dt-base,
+        .dt-dots,
+        .dt-done {
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .dt-base { stroke: #ece4d5; stroke-width: 10; }
+        .dt-dots { stroke: #cfc2ab; stroke-width: 3; stroke-dasharray: 0.1 13; }
+        .dt-done {
+            stroke: url(#demo-grad);
+            stroke-width: 10;
+            transition: stroke-dashoffset 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .tnode {
+            position: absolute;
+            width: 46px;
+            height: 46px;
+            transform: translate(-50%, -50%);
+        }
+
+        .tnode-circle {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: #ece4d5;
+            color: #b3a892;
+            transition: background 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .tnode-glyph {
+            font-family: var(--jp);
+            font-weight: 700;
+            font-size: 1.05rem;
+            line-height: 1;
+        }
+
+        .tnode-glyph.is-long {
+            font-size: 0.6rem;
+            letter-spacing: -0.02em;
+        }
+
+        .tnode-glyph.bx {
+            font-family: 'boxicons' !important;
+            font-size: 1.2rem;
+            font-weight: 400;
+        }
+
+        .tnode-label {
+            position: absolute;
+            left: 50%;
+            top: calc(100% + 7px);
+            transform: translateX(-50%);
+            white-space: nowrap;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            line-height: 1.2;
+        }
+
+        .tnode-callout {
+            display: none;
+            position: absolute;
+            left: 50%;
+            bottom: calc(100% + 7px);
+            transform: translateX(-50%);
+            white-space: nowrap;
+            font-size: 0.64rem;
+            font-weight: 700;
+            color: #fff;
+            background: var(--torii);
+            padding: 3px 9px;
+            border-radius: 999px;
+            box-shadow: 0 3px 8px rgba(196, 60, 34, 0.28);
+            line-height: 1.5;
+        }
+
+        .tnode-badge {
+            position: absolute;
+            right: -4px;
+            bottom: -4px;
+            width: 19px;
+            height: 19px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-size: 11px;
+            border: 2px solid #fff;
+            background: #e8e0d0;
+            color: #a99c85;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .tnode.is-current .tnode-circle {
+            background: linear-gradient(160deg, #e05a32 0%, #c43c22 100%);
+            color: #fff;
+            box-shadow: 0 5px 0 #8f2a17, 0 12px 20px rgba(196, 60, 34, 0.3);
+        }
+
+        .tnode.is-current .tnode-callout { display: block; }
+        .tnode.is-current .tnode-badge { display: none; }
+        .tnode.is-current .tnode-label { color: var(--torii); font-weight: 700; }
+
+        .tnode.is-done .tnode-circle {
+            background: linear-gradient(160deg, #44a371 0%, #2d754b 100%);
+            color: #fff;
+            box-shadow: 0 5px 0 #1f5737, 0 10px 16px rgba(45, 117, 75, 0.24);
+        }
+
+        .tnode.is-done .tnode-badge {
+            background: #2d754b;
+            color: #fff;
+            font-size: 12px;
+        }
+
+        .tnode.is-done .tnode-label { color: #3b7f59; }
+
+        .tnode.just-done .tnode-circle {
+            animation: nodePop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes nodePop {
+            0%   { transform: scale(0.6); }
+            60%  { transform: scale(1.14); }
+            100% { transform: scale(1); }
+        }
+
+        /* Panels */
+        .demo-panel {
+            display: none;
+        }
+
+        .demo-panel.is-active {
+            display: block;
+            animation: panelIn 0.28s ease both;
+        }
+
+        @keyframes panelIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .demo-step-tag {
+            display: block;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .demo-panel h3 {
+            font-size: 1.12rem;
+            font-weight: 700;
+            line-height: 1.4;
+            letter-spacing: -0.01em;
+            margin-bottom: 14px;
+        }
+
+        .demo-panel h3 em {
+            font-style: normal;
+            color: var(--torii);
+            font-weight: 700;
+        }
+
+        .demo-panel h3 .jp {
+            font-size: 1.18em;
+            font-weight: 700;
+        }
+
+        /* Step 1: kana question */
+        .kana-stage {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 14px;
+        }
+
+        .kana-big {
+            width: 92px;
+            height: 92px;
+            border-radius: 20px;
+            background: var(--bg-soft);
+            border: 1px solid var(--border);
+            display: grid;
+            place-items: center;
+            font-family: var(--jp);
+            font-size: 3.3rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1;
+            transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+        }
+
+        .kana-big.is-good {
+            background: var(--bamboo-soft);
+            border-color: rgba(45, 117, 75, 0.3);
+            color: var(--bamboo-ink);
+        }
+
+        /* Answer choices (shared by step 1 and step 3) */
+        .choice-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .choice-btn {
+            font-size: 0.98rem;
+            font-weight: 600;
+            line-height: 1.3;
+            padding: 12px 8px;
+            border-radius: 14px;
+            border: 1.5px solid var(--border-hover);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease, opacity 0.2s ease;
+        }
+
+        .choice-btn:hover:not(:disabled) {
+            border-color: var(--torii);
+            background: var(--torii-soft);
+            transform: translateY(-1px);
+        }
+
+        .choice-btn:focus-visible {
+            outline: 2px solid var(--torii);
+            outline-offset: 2px;
+        }
+
+        .choice-btn:disabled {
+            cursor: default;
+        }
+
+        .choice-btn.is-right {
+            background: var(--bamboo-soft);
+            border-color: var(--bamboo);
+            color: var(--bamboo-ink);
+            box-shadow: inset 0 0 0 1px var(--bamboo);
+        }
+
+        .choice-btn.is-wrong {
+            background: rgba(196, 60, 34, 0.07);
+            border-color: rgba(196, 60, 34, 0.38);
+            color: var(--torii);
+            animation: choiceShake 0.32s ease;
+        }
+
+        .choice-btn.is-dim {
+            opacity: 0.5;
+        }
+
+        @keyframes choiceShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+
+        .demo-feedback {
+            margin-top: 12px;
+            font-size: 0.88rem;
+            line-height: 1.5;
+            color: var(--text-secondary);
+        }
+
+        .demo-feedback:empty {
+            display: none;
+        }
+
+        .demo-feedback.is-good { color: var(--bamboo-ink); }
+        .demo-feedback.is-bad { color: var(--torii); }
+
+        .demo-next {
+            margin-top: 14px;
+            width: 100%;
+            font-size: 0.93rem;
+            padding: 12px 16px;
+        }
+
+        /* Step 2: typing */
+        .demo-input {
+            width: 100%;
+            font-family: inherit;
+            font-size: 1.05rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            color: var(--text-primary);
+            background: var(--bg-card);
+            border: 1.5px solid var(--border-hover);
+            border-radius: 14px;
+            padding: 13px 16px;
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .demo-input::placeholder {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .demo-input:focus {
+            border-color: var(--torii);
+            box-shadow: 0 0 0 4px var(--torii-soft);
+        }
+
+        .type-preview {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: var(--bg-soft);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 12px 16px;
+            margin-top: 12px;
+            min-height: 92px;
+            transition: background 0.25s ease, border-color 0.25s ease;
+        }
+
+        .type-preview.is-correct {
+            background: var(--bamboo-soft);
+            border-color: rgba(45, 117, 75, 0.32);
+        }
+
+        .type-out {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .type-label {
+            display: block;
+            font-size: 0.64rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 2px;
+        }
+
+        .type-kana {
+            font-family: var(--jp);
+            font-size: 2rem;
+            font-weight: 700;
+            line-height: 1.25;
+            color: var(--text-primary);
+            word-break: break-all;
+        }
+
+        .type-kana.is-empty {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.92rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .type-preview.is-correct .type-kana {
+            color: var(--bamboo-ink);
+        }
+
+        .type-meaning {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            justify-content: center;
+            text-align: right;
+            padding-left: 14px;
+            border-left: 1px dashed var(--border-hover);
+            align-self: stretch;
+            min-width: 86px;
+        }
+
+        .type-meaning strong {
+            font-size: 1.02rem;
+            font-weight: 700;
+            color: var(--bamboo-ink);
+            line-height: 1.3;
+        }
+
+        .type-kanji {
+            font-family: var(--jp);
+            font-size: 0.86rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        .demo-chips {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .demo-chips-label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .demo-chip {
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+        }
+
+        .demo-chip:hover {
+            border-color: var(--torii);
+            color: var(--torii);
+            background: var(--torii-soft);
+        }
+
+        .demo-chip:focus-visible {
+            outline: 2px solid var(--torii);
+            outline-offset: 2px;
+        }
+
+        /* Step 3: phrase */
+        .phrase-stage {
+            background: var(--bg-soft);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 14px 18px;
+            text-align: center;
+            margin-bottom: 14px;
+            transition: background 0.25s ease, border-color 0.25s ease;
+        }
+
+        .phrase-stage.is-good {
+            background: var(--bamboo-soft);
+            border-color: rgba(45, 117, 75, 0.3);
+        }
+
+        .phrase-jp {
+            font-family: var(--jp);
+            font-size: 2rem;
+            font-weight: 700;
+            line-height: 1.3;
+            color: var(--text-primary);
+        }
+
+        .phrase-stage.is-good .phrase-jp { color: var(--bamboo-ink); }
+
+        .phrase-roma {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--torii);
+            margin-top: 2px;
+        }
+
+        /* Completion */
+        .demo-done {
+            text-align: center;
+            padding: 8px 0 2px;
+        }
+
+        .done-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 14px;
+            border-radius: 50%;
+            background: linear-gradient(160deg, #f6c453 0%, #e0a12a 100%);
+            color: #fff;
+            display: grid;
+            place-items: center;
+            font-size: 1.9rem;
+            box-shadow: 0 5px 0 #b47a14, 0 12px 20px rgba(181, 115, 20, 0.28);
+            animation: nodePop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+        }
+
+        .demo-done h3 {
+            font-size: 1.35rem;
+            margin-bottom: 6px;
+        }
+
+        .demo-done p {
+            font-size: 0.92rem;
+            color: var(--text-secondary);
+            max-width: 380px;
+            margin: 0 auto 18px;
+        }
+
+        .demo-done p strong {
+            color: var(--text-primary);
+            font-family: var(--jp);
+            font-weight: 700;
+        }
+
+        .done-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        /* Section */
+        .section {
+            padding: 52px 0;
+            scroll-margin-top: 90px;
+        }
+
+        .section-head {
+            text-align: center;
+            max-width: 620px;
+            margin: 0 auto 34px;
+        }
+
+        .eyebrow {
+            display: inline-block;
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--torii);
+            margin-bottom: 8px;
+        }
+
+        .section-head h2 {
+            font-size: 1.9rem;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+            margin-bottom: 8px;
+        }
+
+        .section-head p {
+            color: var(--text-secondary);
+            font-size: 0.98rem;
+        }
+
+        /* The learning loop */
+        .loop-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .loop-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 18px 20px 22px;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .loop-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--border-hover);
+            box-shadow: 0 14px 30px rgba(45, 35, 20, 0.06);
+        }
+
+        .loop-visual {
+            height: 138px;
+            border-radius: 14px;
+            background: var(--bg-soft);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 18px;
+            padding: 12px;
+        }
+
+        .loop-num {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            color: var(--torii);
+            margin-bottom: 4px;
+        }
+
+        .loop-card h3 {
+            font-size: 1.12rem;
+            letter-spacing: -0.01em;
+            margin-bottom: 6px;
+        }
+
+        .loop-card p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* Visual 1: kana chart row */
+        .kana-row {
+            display: flex;
+            gap: 7px;
+        }
+
+        .kana-tile {
+            width: 46px;
+            height: 64px;
+            border-radius: 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            box-shadow: 0 2px 0 rgba(60, 45, 25, 0.06);
+        }
+
+        .kana-tile span {
+            font-family: var(--jp);
+            font-size: 1.45rem;
+            font-weight: 700;
+            line-height: 1.1;
+        }
+
+        .kana-tile small {
+            font-size: 0.68rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .kana-tile.is-on {
+            background: var(--torii);
+            border-color: var(--torii);
+            color: #fff;
+            box-shadow: 0 4px 0 #8f2a17, 0 8px 14px rgba(196, 60, 34, 0.25);
+            transform: translateY(-3px);
+        }
+
+        .kana-tile.is-on small {
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        /* Visual 2: romaji turns into kana */
+        .mini-type {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .mini-typed {
+            display: inline-flex;
+            align-items: center;
+            min-width: 132px;
+            padding: 7px 13px;
+            border-radius: 10px;
+            background: var(--bg-card);
+            border: 1.5px solid var(--torii);
+            box-shadow: 0 0 0 4px var(--torii-soft);
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+            color: var(--text-primary);
+        }
+
+        .mini-caret {
+            width: 2px;
+            height: 1.05em;
+            margin-left: 2px;
+            background: var(--torii);
+            animation: caretBlink 1.1s steps(1) infinite;
+        }
+
+        @keyframes caretBlink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+
+        .mini-kana-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .mini-kana {
+            font-family: var(--jp);
+            font-size: 1.95rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .mini-eq {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .mini-en {
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: var(--bamboo-ink);
+            background: var(--bamboo-soft);
+            border: 1px solid rgba(45, 117, 75, 0.22);
+            padding: 4px 12px;
+            border-radius: 999px;
+        }
+
+        /* Visual 3: phrase saved as learned */
+        .mini-phrase {
+            position: relative;
+            width: 100%;
+            max-width: 240px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px 14px 13px;
+            text-align: center;
+            box-shadow: 0 2px 0 rgba(60, 45, 25, 0.05);
+        }
+
+        .mini-phrase-jp {
+            display: block;
+            font-family: var(--jp);
+            font-size: 1.5rem;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        .mini-phrase-roma {
+            display: block;
+            font-size: 0.74rem;
+            font-weight: 600;
+            color: var(--torii);
+        }
+
+        .mini-phrase-en {
+            display: block;
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .mini-learned {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 9px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: var(--bamboo);
+            color: #fff;
+            font-size: 0.72rem;
+            font-weight: 600;
+            line-height: 1.5;
+        }
+
+        /* Features */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .feature-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 22px;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--border-hover);
+        }
+
+        .feature-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            margin-bottom: 14px;
+        }
+
+        .icon-torii { background: var(--torii-soft); color: var(--torii); }
+        .icon-bamboo { background: var(--bamboo-soft); color: var(--bamboo); }
+        .icon-maple { background: var(--maple-soft); color: var(--maple); }
+        .icon-sakura { background: var(--sakura-soft); color: var(--sakura); }
+
+        .feature-card h3 {
+            font-size: 1.05rem;
+            margin-bottom: 6px;
+        }
+
+        .feature-card p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* CTA Banner */
+        .cta-banner {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 40px 32px;
+            text-align: center;
+            box-shadow: 0 12px 32px rgba(45, 35, 20, 0.06);
+        }
+
+        .cta-banner h2 {
+            font-size: 1.85rem;
+            letter-spacing: -0.02em;
+            margin-bottom: 10px;
+        }
+
+        .cta-banner p {
+            color: var(--text-secondary);
+            max-width: 520px;
+            margin: 0 auto 22px;
+        }
+
+        /* Footer */
+        footer {
+            padding: 36px 0 48px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 980px) {
+            .hero {
+                grid-template-columns: 1fr;
+                padding-top: 108px;
+                gap: 32px;
+            }
+            .hero-copy p {
+                max-width: 560px;
+            }
+            .demo-card {
+                max-width: 580px;
+                margin: 0 auto;
+            }
+            .loop-grid {
+                grid-template-columns: 1fr;
+                max-width: 580px;
+                margin: 0 auto;
+            }
+            .features-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .nav-links {
+                display: none;
+            }
+            .brand-en {
+                display: none;
+            }
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+            .hero {
+                padding-top: 96px;
+                padding-bottom: 36px;
+                gap: 24px;
+            }
+            .hero-badge {
+                margin-bottom: 14px;
+            }
+            .hero h1 {
+                margin-bottom: 14px;
+            }
+            .hero-copy p {
+                font-size: 0.97rem;
+                margin-bottom: 20px;
+            }
+            .hero-actions {
+                margin-bottom: 18px;
+            }
+            .hero-stats {
+                display: grid;
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 10px;
+                padding-top: 14px;
+            }
+            .stat strong {
+                font-size: 1.08rem;
+            }
+            .stat span {
+                display: block;
+                font-size: 0.7rem;
+                line-height: 1.35;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .demo-card {
+                padding: 16px 15px 18px;
+                border-radius: 20px;
+            }
+            .demo-trail {
+                height: 156px;
+            }
+            .tnode {
+                width: 38px;
+                height: 38px;
+            }
+            .tnode-glyph {
+                font-size: 0.94rem;
+            }
+            .tnode-glyph.is-long {
+                font-size: 0.5rem;
+            }
+            .tnode-glyph.bx {
+                font-size: 1.05rem;
+            }
+            .tnode-badge {
+                width: 17px;
+                height: 17px;
+                font-size: 10px;
+                right: -3px;
+                bottom: -3px;
+            }
+            .tnode-label {
+                font-size: 0.63rem;
+                top: calc(100% + 7px);
+            }
+            .tnode-callout {
+                font-size: 0.58rem;
+                padding: 2px 7px;
+                bottom: calc(100% + 6px);
+            }
+            .demo-panel h3 {
+                font-size: 1.04rem;
+            }
+            .kana-big {
+                width: 82px;
+                height: 82px;
+                font-size: 2.9rem;
+            }
+            .choice-grid.stack {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+            .choice-btn {
+                padding: 11px 8px;
+                font-size: 0.94rem;
+            }
+            .type-kana {
+                font-size: 1.75rem;
+            }
+            .type-preview {
+                padding: 11px 13px;
+                gap: 10px;
+            }
+            .type-meaning {
+                padding-left: 10px;
+                min-width: 72px;
+            }
+            .demo-done h3 {
+                font-size: 1.22rem;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.001ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.001ms !important;
+            }
+            html {
+                scroll-behavior: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="nav-wrap">
+        <header class="nav-bar">
+            <a href="#" class="brand">
+                <span class="brand-jp">HIRAKATA</span>
+                <span class="brand-en">Learn Japanese</span>
+            </a>
+            <nav class="nav-links">
+                <a href="#how-it-works">How you learn</a>
+                <a href="#features">Features</a>
+            </nav>
+            <a href="index.html" class="btn btn-primary">Start Learning →</a>
+        </header>
+    </div>
+
+    <main class="container">
+        <!-- ================= HERO: copy + live lesson ================= -->
+        <section class="hero">
+            <div class="hero-copy">
+                <div class="hero-badge"><span lang="ja">ようこそ</span> · Welcome to HIRAKATA</div>
+                <h1>Learn Japanese, <span class="accent">one small lesson</span> at a time.</h1>
+                <p>Read a kana, type a real word, then use it in a phrase. Try a real lesson right here and see exactly how HIRAKATA teaches you.</p>
+                <div class="hero-actions">
+                    <a href="index.html" class="btn btn-primary">Open HIRAKATA →</a>
+                    <a href="#how-it-works" class="btn btn-secondary">See how you learn</a>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat">
+                        <strong>24</strong>
+                        <span>lessons on the Learn trail</span>
+                    </div>
+                    <div class="stat">
+                        <strong>162</strong>
+                        <span>words in the dictionary</span>
+                    </div>
+                    <div class="stat">
+                        <strong>70</strong>
+                        <span>everyday phrases</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live taster lesson: the same loop as the app's Learn and Try Japanese! pages -->
+            <div class="demo-card" id="demo" aria-label="Try a real HIRAKATA lesson">
+                <div class="demo-head">
+                    <span class="demo-kicker"><i class='bx bx-play-circle'></i> Try a real lesson</span>
+                    <span class="demo-count" id="demo-count" aria-live="polite">Step 1 of 3</span>
+                </div>
+
+                <div class="demo-trail" aria-hidden="true">
+                    <svg viewBox="0 0 360 156" preserveAspectRatio="none" focusable="false">
+                        <defs>
+                            <linearGradient id="demo-grad" x1="0" y1="0" x2="1" y2="0">
+                                <stop offset="0" stop-color="#44a371"></stop>
+                                <stop offset="1" stop-color="#2d754b"></stop>
+                            </linearGradient>
+                        </defs>
+                        <path class="dt-base" d="M28 116 C62 116 94 64 128 64 C162 64 198 116 232 116 C266 116 298 64 332 64"></path>
+                        <path class="dt-dots" d="M28 116 C62 116 94 64 128 64 C162 64 198 116 232 116 C266 116 298 64 332 64"></path>
+                        <path class="dt-done" id="demo-path" stroke-dasharray="1000" stroke-dashoffset="1000" d="M28 116 C62 116 94 64 128 64 C162 64 198 116 232 116 C266 116 298 64 332 64"></path>
+                    </svg>
+
+                    <div class="tnode is-current" data-node="0" style="left:7.78%;top:74.36%">
+                        <span class="tnode-callout">Start here</span>
+                        <span class="tnode-circle">
+                            <span class="tnode-glyph" lang="ja">た</span>
+                            <span class="tnode-badge"><i class='bx bx-check'></i></span>
+                        </span>
+                        <span class="tnode-label">Read it</span>
+                    </div>
+
+                    <div class="tnode is-locked" data-node="1" style="left:35.56%;top:41.03%">
+                        <span class="tnode-callout">Start here</span>
+                        <span class="tnode-circle">
+                            <span class="tnode-glyph" lang="ja">ねこ</span>
+                            <span class="tnode-badge"><i class='bx bx-lock-keyhole'></i></span>
+                        </span>
+                        <span class="tnode-label">Type it</span>
+                    </div>
+
+                    <div class="tnode is-locked" data-node="2" style="left:64.44%;top:74.36%">
+                        <span class="tnode-callout">Start here</span>
+                        <span class="tnode-circle">
+                            <span class="tnode-glyph is-long" lang="ja">おはよう</span>
+                            <span class="tnode-badge"><i class='bx bx-lock-keyhole'></i></span>
+                        </span>
+                        <span class="tnode-label">Use it</span>
+                    </div>
+
+                    <div class="tnode is-locked" data-node="3" style="left:92.22%;top:41.03%">
+                        <span class="tnode-circle">
+                            <span class="tnode-glyph bx bx-trophy"></span>
+                            <span class="tnode-badge"><i class='bx bx-lock-keyhole'></i></span>
+                        </span>
+                        <span class="tnode-label">Finish</span>
+                    </div>
+                </div>
+
+                <!-- Step 1: Read it -->
+                <div class="demo-panel is-active" data-panel="1" data-answer="ta"
+                    data-good="た = ta. It starts the T-row: た ち つ て と (ta, chi, tsu, te, to)."
+                    data-bad="Not quite. た is the first sound in the T-row. Try again.">
+                    <span class="demo-step-tag">Step 1 · Read it</span>
+                    <h3>Which sound does this kana make?</h3>
+                    <div class="kana-stage">
+                        <span class="kana-big" lang="ja">た</span>
+                    </div>
+                    <div class="choice-grid">
+                        <button type="button" class="choice-btn" data-choice="sa">sa</button>
+                        <button type="button" class="choice-btn" data-choice="ta">ta</button>
+                        <button type="button" class="choice-btn" data-choice="na">na</button>
+                    </div>
+                    <p class="demo-feedback" data-feedback aria-live="polite"></p>
+                    <button type="button" class="btn btn-primary demo-next" hidden>Continue →</button>
+                </div>
+
+                <!-- Step 2: Type it -->
+                <div class="demo-panel" data-panel="2">
+                    <span class="demo-step-tag">Step 2 · Type it</span>
+                    <h3>Type <em>neko</em> to make <span class="jp" lang="ja">ねこ</span> (cat).</h3>
+                    <label class="sr-only" for="demo-type" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;">Type romaji to convert it into Japanese</label>
+                    <input id="demo-type" class="demo-input" type="text" inputmode="latin" autocomplete="off"
+                        autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="24"
+                        placeholder="Type romaji here...">
+                    <div class="type-preview" id="demo-preview">
+                        <div class="type-out">
+                            <span class="type-label">Japanese</span>
+                            <div class="type-kana is-empty" id="demo-kana" aria-live="polite">Your kana appears here</div>
+                        </div>
+                        <div class="type-meaning" id="demo-meaning" hidden>
+                            <span class="type-label">Meaning</span>
+                            <strong id="demo-meaning-text">cat</strong>
+                            <span class="type-kanji" id="demo-meaning-kanji" lang="ja"></span>
+                        </div>
+                    </div>
+                    <div class="demo-chips">
+                        <span class="demo-chips-label">Try:</span>
+                        <button type="button" class="demo-chip" data-fill="neko">neko</button>
+                        <button type="button" class="demo-chip" data-fill="sushi">sushi</button>
+                        <button type="button" class="demo-chip" data-fill="ohayou">ohayou</button>
+                    </div>
+                    <p class="demo-feedback" data-feedback aria-live="polite"></p>
+                    <button type="button" class="btn btn-primary demo-next" hidden>Continue →</button>
+                </div>
+
+                <!-- Step 3: Use it -->
+                <div class="demo-panel" data-panel="3" data-answer="Good morning"
+                    data-good="Exactly. おはようございます (ohayou gozaimasu) is the polite way to say it."
+                    data-bad="Not quite. おはよう is what you say when you see someone in the morning. Try again.">
+                    <span class="demo-step-tag">Step 3 · Use it</span>
+                    <h3>What does <span class="jp" lang="ja">おはよう</span> mean?</h3>
+                    <div class="phrase-stage">
+                        <div class="phrase-jp" lang="ja">おはよう</div>
+                        <div class="phrase-roma">ohayou</div>
+                    </div>
+                    <div class="choice-grid stack">
+                        <button type="button" class="choice-btn" data-choice="Thank you">Thank you</button>
+                        <button type="button" class="choice-btn" data-choice="Good morning">Good morning</button>
+                        <button type="button" class="choice-btn" data-choice="Good night">Good night</button>
+                    </div>
+                    <p class="demo-feedback" data-feedback aria-live="polite"></p>
+                    <button type="button" class="btn btn-primary demo-next" hidden>Finish lesson →</button>
+                </div>
+
+                <!-- Completion -->
+                <div class="demo-panel demo-done" data-panel="done">
+                    <div class="done-icon"><i class='bx bx-trophy'></i></div>
+                    <h3>Lesson complete!</h3>
+                    <p>You read <strong lang="ja">た</strong>, typed <strong lang="ja">ねこ</strong> and learned <strong lang="ja">おはよう</strong>. That is one loop of many inside HIRAKATA.</p>
+                    <div class="done-actions">
+                        <a href="index.html" class="btn btn-primary">Keep going in HIRAKATA →</a>
+                        <button type="button" class="btn btn-secondary" id="demo-restart">Try it again</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= HOW LEARNING WORKS ================= -->
+        <section class="section" id="how-it-works">
+            <div class="section-head">
+                <span class="eyebrow">How you learn</span>
+                <h2>Read it. Type it. Use it.</h2>
+                <p>Every lesson follows the same simple loop, so each new sound sticks before you move on. The mini lesson above is that loop in action.</p>
+            </div>
+            <div class="loop-grid">
+                <article class="loop-card">
+                    <div class="loop-visual" aria-hidden="true">
+                        <div class="kana-row">
+                            <div class="kana-tile is-on"><span lang="ja">あ</span><small>a</small></div>
+                            <div class="kana-tile"><span lang="ja">い</span><small>i</small></div>
+                            <div class="kana-tile"><span lang="ja">う</span><small>u</small></div>
+                            <div class="kana-tile"><span lang="ja">え</span><small>e</small></div>
+                            <div class="kana-tile"><span lang="ja">お</span><small>o</small></div>
+                        </div>
+                    </div>
+                    <div class="loop-num">01</div>
+                    <h3>Read it</h3>
+                    <p>Meet one kana at a time and link its shape to its sound. All 46 hiragana and 46 katakana live in the Letters chart whenever you want a peek.</p>
+                </article>
+
+                <article class="loop-card">
+                    <div class="loop-visual" aria-hidden="true">
+                        <div class="mini-type">
+                            <div class="mini-typed">neko<span class="mini-caret"></span></div>
+                            <div class="mini-kana-row">
+                                <span class="mini-kana" lang="ja">ねこ</span>
+                                <span class="mini-eq">=</span>
+                                <span class="mini-en">cat</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="loop-num">02</div>
+                    <h3>Type it</h3>
+                    <p>Type on your own keyboard or tap the Japanese flick pad. Romaji turns into kana as you go, and the English meaning appears live underneath.</p>
+                </article>
+
+                <article class="loop-card">
+                    <div class="loop-visual" aria-hidden="true">
+                        <div class="mini-phrase">
+                            <span class="mini-phrase-jp" lang="ja">おはよう</span>
+                            <span class="mini-phrase-roma">ohayou</span>
+                            <span class="mini-phrase-en">Good morning</span>
+                            <span class="mini-learned"><i class='bx bx-check'></i> Learned</span>
+                        </div>
+                    </div>
+                    <div class="loop-num">03</div>
+                    <h3>Use it</h3>
+                    <p>Put the word into a phrase people really say. Search 162 words and 70 everyday phrases in English, romaji or Japanese, then tap Learn to save what you know.</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- ================= FEATURES ================= -->
+        <section class="section" id="features">
+            <div class="section-head">
+                <span class="eyebrow">Inside the app</span>
+                <h2>Everything you need to start</h2>
+                <p>From your first kana stroke to typing full sentences, all in one calm workspace.</p>
+            </div>
+            <div class="features-grid">
+                <article class="feature-card">
+                    <div class="feature-icon icon-torii"><i class='bx bx-route'></i></div>
+                    <h3>Guided Learn Path</h3>
+                    <p>Follow a left-to-right trail of 24 bite-sized lessons across 4 units, with a trophy checkpoint at the end of each one.</p>
+                </article>
+                <article class="feature-card">
+                    <div class="feature-icon icon-bamboo"><i class='bx bx-translate'></i></div>
+                    <h3>Hiragana &amp; Katakana</h3>
+                    <p>Browse all 46 Hiragana and 46 Katakana characters with clear romaji and pronunciation.</p>
+                </article>
+                <article class="feature-card">
+                    <div class="feature-icon icon-maple"><i class='bx bx-edit-alt'></i></div>
+                    <h3>Try Japanese! Keyboard</h3>
+                    <p>Type with a real 12-key Japanese flick pad or a QWERTY layout. Kana Keys type Japanese letters; Romaji Typing converts as you go.</p>
+                </article>
+                <article class="feature-card">
+                    <div class="feature-icon icon-sakura"><i class='bx bx-book-open'></i></div>
+                    <h3>Dictionary &amp; Phrases</h3>
+                    <p>Search 162 words and 70 useful travel and daily phrases in English, romaji or Japanese, then mark what you have learned.</p>
+                </article>
+                <article class="feature-card">
+                    <div class="feature-icon icon-torii"><i class='bx bx-joystick'></i></div>
+                    <h3>Practice Games</h3>
+                    <p>Preview 12 themed mini-games that practice kana, kanji, vocabulary, phrases and listening.</p>
+                </article>
+                <article class="feature-card">
+                    <div class="feature-icon icon-bamboo"><i class='bx bx-keyboard'></i></div>
+                    <h3>Kanji &amp; Typing Test</h3>
+                    <p>Explore common JLPT N5 kanji and test your Japanese typing speed and accuracy.</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- ================= CTA ================= -->
+        <section class="section">
+            <div class="cta-banner">
+                <h2>Ready to begin?</h2>
+                <p>Open HIRAKATA and start with <span class="jp" lang="ja">あ</span>, or jump to the next lesson on your trail. Your first one takes a couple of minutes.</p>
+                <a href="index.html" class="btn btn-primary">Start Learning Now →</a>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            HIRAKATA · Learn Japanese Naturally
+        </div>
+    </footer>
+
+    <script>
+        (function () {
+            'use strict';
+
+            /* ============================================================
+               Romaji to kana: the same rules the HIRAKATA app uses
+               ============================================================ */
+            const ROMA = {
+                a: 'あ', i: 'い', u: 'う', e: 'え', o: 'お',
+                ka: 'か', ki: 'き', ku: 'く', ke: 'け', ko: 'こ',
+                sa: 'さ', shi: 'し', su: 'す', se: 'せ', so: 'そ',
+                ta: 'た', chi: 'ち', tsu: 'つ', te: 'て', to: 'と',
+                na: 'な', ni: 'に', nu: 'ぬ', ne: 'ね', no: 'の',
+                ha: 'は', hi: 'ひ', fu: 'ふ', he: 'へ', ho: 'ほ',
+                ma: 'ま', mi: 'み', mu: 'む', me: 'め', mo: 'も',
+                ya: 'や', yu: 'ゆ', yo: 'よ',
+                ra: 'ら', ri: 'り', ru: 'る', re: 'れ', ro: 'ろ',
+                wa: 'わ', wo: 'を', n: 'ん',
+                ga: 'が', gi: 'ぎ', gu: 'ぐ', ge: 'げ', go: 'ご',
+                za: 'ざ', ji: 'じ', zu: 'ず', ze: 'ぜ', zo: 'ぞ',
+                da: 'だ', di: 'ぢ', du: 'づ', de: 'で', do: 'ど',
+                ba: 'ば', bi: 'び', bu: 'ぶ', be: 'べ', bo: 'ぼ',
+                pa: 'ぱ', pi: 'ぴ', pu: 'ぷ', pe: 'ぺ', po: 'ぽ',
+                vu: 'ゔ',
+                kya: 'きゃ', kyu: 'きゅ', kyo: 'きょ',
+                gya: 'ぎゃ', gyu: 'ぎゅ', gyo: 'ぎょ',
+                sha: 'しゃ', shu: 'しゅ', sho: 'しょ',
+                sya: 'しゃ', syu: 'しゅ', syo: 'しょ',
+                ja: 'じゃ', ju: 'じゅ', jo: 'じょ',
+                jya: 'じゃ', jyu: 'じゅ', jyo: 'じょ',
+                zya: 'じゃ', zyu: 'じゅ', zyo: 'じょ',
+                cha: 'ちゃ', chu: 'ちゅ', cho: 'ちょ',
+                cya: 'ちゃ', cyu: 'ちゅ', cyo: 'ちょ',
+                tya: 'ちゃ', tyu: 'ちゅ', tyo: 'ちょ',
+                nya: 'にゃ', nyu: 'にゅ', nyo: 'にょ',
+                hya: 'ひゃ', hyu: 'ひゅ', hyo: 'ひょ',
+                bya: 'びゃ', byu: 'びゅ', byo: 'びょ',
+                pya: 'ぴゃ', pyu: 'ぴゅ', pyo: 'ぴょ',
+                mya: 'みゃ', myu: 'みゅ', myo: 'みょ',
+                rya: 'りゃ', ryu: 'りゅ', ryo: 'りょ',
+                fa: 'ふぁ', fi: 'ふぃ', fe: 'ふぇ', fo: 'ふぉ'
+            };
+
+            function romajiToKana(source) {
+                const s = source.toLowerCase();
+                let out = '';
+                let i = 0;
+
+                while (i < s.length) {
+                    const ch = s[i];
+
+                    // Kana, kanji, spaces and punctuation stay as they are
+                    if (!/[a-z]/.test(ch)) { out += source[i]; i++; continue; }
+
+                    // Double consonant becomes a small tsu (kk -> っk)
+                    if (i + 1 < s.length && s[i] === s[i + 1] && /[bcdfghjklmpqrstvwxyz]/.test(ch)) {
+                        out += 'っ'; i++; continue;
+                    }
+
+                    // Try the longest syllable first (kyo before ki + yo)
+                    let matched = false;
+                    for (let len = 4; len >= 2; len--) {
+                        if (i + len > s.length) continue;
+                        const chunk = s.substr(i, len);
+                        if (ROMA[chunk]) {
+                            out += ROMA[chunk];
+                            i += len;
+                            matched = true;
+                            break;
+                        }
+                    }
+                    if (matched) continue;
+
+                    // Lone "n" waits for the next letter or becomes ん
+                    if (ch === 'n') {
+                        const next = s[i + 1];
+                        if (next === undefined) { out += 'n'; i++; continue; }
+                        if (next === 'n') {
+                            const after = s[i + 2];
+                            out += 'ん';
+                            i += (after && /[aiueoy]/.test(after)) ? 1 : 2;
+                            continue;
+                        }
+                        if (/[bcdfghjklmpqrstvwxz]/.test(next)) { out += 'ん'; i++; continue; }
+                        out += 'n'; i++; continue;
+                    }
+
+                    if (ROMA[ch]) { out += ROMA[ch]; i++; continue; }
+
+                    // Unknown letter: keep it as typed
+                    out += source[i]; i++;
+                }
+
+                return out;
+            }
+
+            /* Words recognised by the taster (meanings match the app dictionary) */
+            const WORDS = {
+                'ねこ': { en: 'cat', kanji: '猫' },
+                'いぬ': { en: 'dog', kanji: '犬' },
+                'すし': { en: 'sushi', kanji: '寿司' },
+                'みず': { en: 'water', kanji: '水' },
+                'せんせい': { en: 'teacher', kanji: '先生' },
+                'かわいい': { en: 'cute', kanji: '可愛い' },
+                'おはよう': { en: 'good morning', kanji: '' },
+                'ありがとう': { en: 'thank you', kanji: '' }
+            };
+
+            /* ============================================================
+               Lesson demo
+               ============================================================ */
+            const card = document.getElementById('demo');
+            if (!card) return;
+
+            const TOTAL = 3;
+            const TRAIL_H = 156;
+            const countEl = document.getElementById('demo-count');
+            const panels = Array.prototype.slice.call(card.querySelectorAll('.demo-panel'));
+            const nodes = Array.prototype.slice.call(card.querySelectorAll('.tnode'));
+            const trail = card.querySelector('.demo-trail');
+            const trailSvg = trail.querySelector('svg');
+            const trailPaths = Array.prototype.slice.call(trailSvg.querySelectorAll('path'));
+            const path = document.getElementById('demo-path');
+            let pathLen = 0;
+
+            let finished = 0;
+
+            /* Draw the winding trail in real pixels so the green progress line
+               lands exactly on each node at every screen width. */
+            function buildTrailPath(w) {
+                const fx = [28 / 360, 128 / 360, 232 / 360, 332 / 360];
+                const ys = [116, 64, 116, 64];
+                const pts = fx.map(function (f, i) { return { x: f * w, y: ys[i] }; });
+                let d = 'M' + pts[0].x.toFixed(2) + ' ' + pts[0].y;
+                for (let i = 1; i < pts.length; i++) {
+                    const a = pts[i - 1];
+                    const b = pts[i];
+                    const dx = (b.x - a.x) / 3;
+                    d += ' C' + (a.x + dx).toFixed(2) + ' ' + a.y + ' ' +
+                        (b.x - dx).toFixed(2) + ' ' + b.y + ' ' + b.x.toFixed(2) + ' ' + b.y;
+                }
+                return d;
+            }
+
+            function layoutTrail() {
+                const w = Math.max(220, Math.round(trail.clientWidth));
+                const d = buildTrailPath(w);
+                trailSvg.setAttribute('viewBox', '0 0 ' + w + ' ' + TRAIL_H);
+                trailPaths.forEach(function (p) { p.setAttribute('d', d); });
+                pathLen = path.getTotalLength();
+
+                // Reposition without animating; later step changes still glide.
+                path.style.transition = 'none';
+                path.style.strokeDasharray = pathLen;
+                path.style.strokeDashoffset = pathLen * (1 - Math.min(finished, TOTAL) / TOTAL);
+                void path.getBoundingClientRect();
+                path.style.transition = '';
+            }
+
+            if (window.ResizeObserver) {
+                new ResizeObserver(layoutTrail).observe(trail);
+            } else {
+                window.addEventListener('resize', layoutTrail);
+            }
+
+            function showPanel(name) {
+                panels.forEach(function (p) {
+                    p.classList.toggle('is-active', p.dataset.panel === String(name));
+                });
+            }
+
+            function updateTrail() {
+                nodes.forEach(function (node, i) {
+                    const wasDone = node.classList.contains('is-done');
+                    node.classList.remove('is-current', 'is-done', 'is-locked', 'just-done');
+
+                    const badge = node.querySelector('.tnode-badge');
+
+                    if (i === TOTAL) {
+                        // Trophy checkpoint lights up once every step is done
+                        if (finished >= TOTAL) {
+                            node.classList.add('is-done');
+                            badge.innerHTML = "<i class='bx bx-check'></i>";
+                        } else {
+                            node.classList.add('is-locked');
+                            badge.innerHTML = "<i class='bx bx-lock-keyhole'></i>";
+                        }
+                    } else if (i < finished) {
+                        node.classList.add('is-done');
+                        badge.innerHTML = "<i class='bx bx-check'></i>";
+                    } else if (i === finished) {
+                        node.classList.add('is-current');
+                        badge.innerHTML = '';
+                    } else {
+                        node.classList.add('is-locked');
+                        badge.innerHTML = "<i class='bx bx-lock-keyhole'></i>";
+                    }
+
+                    if (!wasDone && node.classList.contains('is-done')) {
+                        node.classList.add('just-done');
+                    }
+                });
+
+                const p = Math.min(finished, TOTAL) / TOTAL;
+                path.style.strokeDashoffset = pathLen * (1 - p);
+            }
+
+            /* --- Step 2 pieces --- */
+            const typeInput = document.getElementById('demo-type');
+            const kanaEl = document.getElementById('demo-kana');
+            const meaningEl = document.getElementById('demo-meaning');
+            const meaningText = document.getElementById('demo-meaning-text');
+            const meaningKanji = document.getElementById('demo-meaning-kanji');
+            const preview = document.getElementById('demo-preview');
+            const typePanel = card.querySelector('.demo-panel[data-panel="2"]');
+            const typeFeedback = typePanel.querySelector('[data-feedback]');
+            const typeNext = typePanel.querySelector('.demo-next');
+            let typeSolved = false;
+
+            function prefersTyping() {
+                return window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+            }
+
+            function renderTyped() {
+                const raw = typeInput.value;
+                const kana = romajiToKana(raw);
+
+                if (!typeSolved) preview.classList.remove('is-correct');
+
+                if (!raw.trim()) {
+                    kanaEl.classList.add('is-empty');
+                    kanaEl.textContent = 'Your kana appears here';
+                    meaningEl.hidden = true;
+                    return;
+                }
+
+                kanaEl.classList.remove('is-empty');
+                kanaEl.textContent = kana;
+
+                const word = WORDS[kana];
+                if (word) {
+                    meaningText.textContent = word.en;
+                    meaningKanji.textContent = word.kanji || '';
+                    meaningKanji.hidden = !word.kanji;
+                    meaningEl.hidden = false;
+                } else {
+                    meaningEl.hidden = true;
+                }
+
+                if (kana === 'ねこ' && !typeSolved) {
+                    typeSolved = true;
+                    preview.classList.add('is-correct');
+                    typeFeedback.textContent = 'ねこ = cat (猫). Nice one. Type it once more if you like, then continue.';
+                    typeFeedback.className = 'demo-feedback is-good';
+                    typeNext.hidden = false;
+                }
+            }
+
+            typeInput.addEventListener('input', renderTyped);
+
+            typeInput.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' && !typeNext.hidden) {
+                    e.preventDefault();
+                    advance();
+                }
+            });
+
+            card.querySelectorAll('.demo-chip').forEach(function (chip) {
+                chip.addEventListener('click', function () {
+                    typeInput.value = chip.dataset.fill;
+                    renderTyped();
+                    if (prefersTyping()) {
+                        typeInput.focus({ preventScroll: true });
+                        typeInput.setSelectionRange(typeInput.value.length, typeInput.value.length);
+                    }
+                });
+            });
+
+            /* --- Choice questions (steps 1 and 3) --- */
+            card.querySelectorAll('.choice-btn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const panel = btn.closest('.demo-panel');
+                    const feedback = panel.querySelector('[data-feedback]');
+                    const next = panel.querySelector('.demo-next');
+                    const picked = btn.dataset.choice;
+
+                    if (picked === panel.dataset.answer) {
+                        btn.classList.add('is-right');
+                        panel.querySelectorAll('.choice-btn').forEach(function (b) {
+                            b.disabled = true;
+                            b.classList.remove('is-wrong');
+                            if (b !== btn) b.classList.add('is-dim');
+                        });
+                        feedback.textContent = panel.dataset.good;
+                        feedback.className = 'demo-feedback is-good';
+                        next.hidden = false;
+
+                        const stage = panel.querySelector('.kana-big, .phrase-stage');
+                        if (stage) stage.classList.add('is-good');
+                    } else {
+                        btn.classList.remove('is-wrong');
+                        void btn.offsetWidth;
+                        btn.classList.add('is-wrong');
+                        btn.disabled = true;
+                        feedback.textContent = panel.dataset.bad;
+                        feedback.className = 'demo-feedback is-bad';
+                    }
+                });
+            });
+
+            /* --- Moving through the lesson --- */
+            function advance() {
+                if (finished >= TOTAL) return;
+                finished += 1;
+                updateTrail();
+
+                if (finished >= TOTAL) {
+                    showPanel('done');
+                    countEl.textContent = 'Lesson complete';
+                    countEl.classList.add('is-done');
+                } else {
+                    showPanel(finished + 1);
+                    countEl.textContent = 'Step ' + (finished + 1) + ' of ' + TOTAL;
+                    if (finished === 1 && prefersTyping()) {
+                        typeInput.focus({ preventScroll: true });
+                    }
+                }
+            }
+
+            card.querySelectorAll('.demo-next').forEach(function (btn) {
+                btn.addEventListener('click', advance);
+            });
+
+            /* --- Start over --- */
+            function restart() {
+                finished = 0;
+                typeSolved = false;
+                typeInput.value = '';
+                preview.classList.remove('is-correct');
+                renderTyped();
+                typeFeedback.textContent = '';
+                typeFeedback.className = 'demo-feedback';
+                typeNext.hidden = true;
+
+                card.querySelectorAll('.demo-panel[data-answer]').forEach(function (panel) {
+                    panel.querySelectorAll('.choice-btn').forEach(function (b) {
+                        b.disabled = false;
+                        b.classList.remove('is-right', 'is-wrong', 'is-dim');
+                    });
+                    const feedback = panel.querySelector('[data-feedback]');
+                    feedback.textContent = '';
+                    feedback.className = 'demo-feedback';
+                    panel.querySelector('.demo-next').hidden = true;
+                    const stage = panel.querySelector('.kana-big, .phrase-stage');
+                    if (stage) stage.classList.remove('is-good');
+                });
+
+                updateTrail();
+                showPanel('1');
+                countEl.textContent = 'Step 1 of ' + TOTAL;
+                countEl.classList.remove('is-done');
+                card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+
+            const restartBtn = document.getElementById('demo-restart');
+            if (restartBtn) restartBtn.addEventListener('click', restart);
+
+            // Initial paint: trail laid out, first node current
+            layoutTrail();
+            updateTrail();
+        })();
+    </script>
+</body>
+</html>
