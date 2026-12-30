@@ -254,47 +254,10 @@
 
             <!-- ===== LEARN PAGE ===== -->
             <section class="page" id="page-learn">
-                <!-- Title and progress stand in the scenery at the top of the map -->
-                <div class="learn-hero" id="learn-hero">
-                    <header class="page-header">
-                        <div class="page-header-text">
-                            <h1>Learn <span class="accent">学び</span></h1>
-                            <p>Follow the road through Kyoto — five checkpoints to each new district.</p>
-                        </div>
-                        <div class="page-header-jp">
-                            <ruby>
-                                学習
-                                <rp>(</rp>
-                                <rt>がくしゅう · study</rt>
-                                <rp>)</rp>
-                            </ruby>
-                        </div>
-                    </header>
-
-                    <!-- Journey notice board -->
-                    <div class="learn-overview">
-                        <div class="learn-overview-main">
-                            <span class="learn-overview-label">Your Journey</span>
-                            <div class="learn-overview-row">
-                                <h2 id="learn-progress-text">Your first steps</h2>
-                                <span class="learn-overview-pct" id="learn-progress-pct">0%</span>
-                            </div>
-                            <div class="learn-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"
-                                aria-valuenow="0" id="learn-progress">
-                                <span class="learn-progress-fill" id="learn-progress-fill"></span>
-                            </div>
-                        </div>
-                        <ul class="learn-legend" aria-label="Checkpoint status key">
-                            <li><span class="legend-dot done"><i class='bx bx-check'></i></span>Completed</li>
-                            <li><span class="legend-dot current"><i class='bx bx-play'></i></span>Up next</li>
-                            <li><span class="legend-dot locked"><i class='bx bx-lock-keyhole'></i></span>Locked</li>
-                        </ul>
-                        <button type="button" class="learn-shuffle" id="learn-shuffle"><i class='bx bx-shuffle' aria-hidden="true"></i>Shuffle roads</button>
-                    </div>
-                </div>
-
-                <!-- Kyoto road maps are drawn by initLearnPage() in script.js -->
-                <div class="learn-units" id="learn-units"></div>
+                <!-- The maps and levels are drawn by initLearnPage() in script.js -->
+                <div class="learn-trip" id="learn-trip"></div>
+                <p class="visually-hidden" id="learn-status" role="status"></p>
+                <dialog class="level-dialog" id="level-dialog" aria-labelledby="level-title"></dialog>
             </section>
 
             <!-- ===== LETTERS PAGE ===== -->

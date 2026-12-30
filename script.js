@@ -82,7 +82,7 @@ function initAccountMenu() {
         byId('set-romaji').checked = prefs.romaji;
         byId('set-motion').checked = prefs.motion;
     };
-    const learnedTotal = () => vocabLearned.words.size + vocabLearned.phrases.size + kanjiLearned.size;
+    const learnedTotal = () => vocabLearned.words.size + vocabLearned.phrases.size + kanjiLearned.size + learnDoneTotal();
     const showConfirm = show => {
         byId('reset-confirm').hidden = !show;
         byId('reset-open').hidden = show;
@@ -140,11 +140,11 @@ function initAccountMenu() {
     byId('reset-open').addEventListener('click', () => {
         const total = learnedTotal();
         if (!total) {
-            byId('reset-note').textContent = 'Nothing is marked as learned yet.';
+            byId('reset-note').textContent = 'Nothing to reset yet.';
             return;
         }
         byId('reset-note').textContent = '';
-        byId('reset-text').textContent = `Remove the Learned mark from ${total} ${total === 1 ? 'item' : 'items'}? You cannot undo this.`;
+        byId('reset-text').textContent = `Clear ${total} learned ${total === 1 ? 'item' : 'items'}, including finished levels? You cannot undo this.`;
         showConfirm(true);
         byId('reset-no').focus();
     });
@@ -158,10 +158,13 @@ function initAccountMenu() {
         kanjiLearned.clear();
         saveVocabLearned();
         saveKanjiLearned();
+        learnProgress = {};
+        saveLearnProgress();
+        initLearnPage();
         renderVocab();
         renderKanjiPage();
         showConfirm(false);
-        byId('reset-note').textContent = 'Done. Everything is unmarked.';
+        byId('reset-note').textContent = 'Done. Everything is cleared.';
         byId('reset-open').focus();
     });
     sync();
@@ -187,9 +190,6 @@ function showPage(pageId, linkEl) {
 
     document.querySelectorAll('.nav-link:not(.disabled)').forEach(l => l.classList.remove('active'));
     if (linkEl) linkEl.classList.add('active');
-
-    // The map is fitted to the visible page, so it is drawn when Learn opens
-    if (pageId === 'learn') initLearnPage();
 
     // Reset letter panel when navigating away
     if (pageId !== 'letters') closePanel(true);
@@ -231,1172 +231,312 @@ function initVocabTabs() {
 }
 
 // =============================================
-//  LEARN PAGE — KYOTO ROAD MAP
+//  LEARN PAGE — THE PANDA'S TRIP
 // =============================================
+// Three looks: Japan (chapters) → the islands (units) → one island (levels).
+// The scenery is a picture in learn/; buttons, signs and progress sit on top,
+// placed in the picture's own coordinates.
 
-// Design mock-up: statuses are static. Each unit walks through five
-// checkpoints before the road crosses into the next Kyoto district.
+const LEARN_CHAPTERS = [
+    { title: 'The Islands', note: 'Learn to read, one island at a time', open: true,
+        spot: [407, 943.5], tag: [500, 922, 'l'], line: 'M421 951L520 958' },
+    { title: 'The Struggle', note: 'First conversations in Kyushu',
+        spot: [506.7, 718.4], tag: [374, 699, 'r'], line: 'M506.700 718.400L368 724' },
+    { title: 'The Airport', note: 'Fukuoka',
+        spot: [501.4, 627.7], tag: [374, 557, 'r'], line: 'M501.400 627.700L368 582' },
+    { title: 'The Landing', note: 'Osaka',
+        spot: [695.4, 577.4], tag: [690, 702, 'l'], line: 'M695.400 577.400L738 712' }
+];
+
+// Each island gets its own scenery picture. To open another one, give it
+// `art`, `levels` and a `wide` and `tall` layout, like Yonaguni.
 const LEARN_UNITS = [
     {
-        id: 1, number: 1, title: 'First Steps', jp: 'はじめの一歩', romaji: 'Hajime no ippo',
-        theme: 'torii', district: 'Higashiyama', districtJp: '東山',
-        done: 3, current: 3,
-        checkpoints: [
-            { glyph: 'あ', name: 'Vowels' },
-            { glyph: 'か', name: 'K-row' },
-            { glyph: 'さ', name: 'S-row' },
-            { glyph: 'た', name: 'T-row' },
-            { glyph: 'な', name: 'N-row' }
-        ]
+        id: 'yonaguni', name: 'Yonaguni', jp: '与那国島', stamp: '与', topic: 'Hiragana, first half', next: 'Ishigaki',
+        spot: [180, 806], tag: [70, 872, 'l'],
+        levels: [
+            { glyph: 'あ', name: 'A-row', row: 0 },
+            { glyph: 'か', name: 'Ka-row', row: 1 },
+            { glyph: 'さ', name: 'Sa-row', row: 2 },
+            { glyph: 'た', name: 'Ta-row', row: 3 },
+            { glyph: 'な', name: 'Na-row', row: 4 },
+            { glyph: '★', name: 'Master level', hint: 'Read the bottle note',
+                note: { jp: 'きたに いけ', romaji: 'kita ni ike', en: 'Go north.' } }
+        ],
+        // stops: [x, y, side of the sign, sign x, sign y, panda x]; end is the same plus panda y
+        wide: {
+            art: 'yonaguni', box: [-640, -260, 2560, 2160], view: [0, -60, 1280, 1580],
+            road: ['M330 392C360 470 430 480 505 520', 'S690 545 775 600', 'S905 700 880 790', 'S735 880 700 940', 'S600 1015 520 1060', 'S430 1190 520 1240', 'S700 1235 790 1275S900 1345 925 1405'],
+            stops: [[505, 520, 'l', 592, 408, 386], [775, 600, 'l', 842, 564, 650], [880, 790, 'l', 947, 754, 758], [700, 940, 'l', 767, 904, 578], [520, 1060, 'r', 453, 1024, 640], [520, 1240, 'r', 446, 1204, 650]],
+            end: [925, 1405, 'r', 880, 1424, 805, 1345]
+        },
+        tall: {
+            art: 'yonaguni-tall', box: [-640, -160, 1880, 2060], view: [0, 0, 600, 1540],
+            road: ['M165 225C165 300 190 350 240 400', 'S350 470 375 550', 'S430 660 400 745', 'S320 850 285 930', 'S210 1020 235 1110', 'S250 1220 275 1290', 'S390 1350 430 1420'],
+            stops: [[240, 400, 'l', 312, 364, 112], [375, 550, 'r', 303, 514, 505], [400, 745, 'r', 328, 709, 525], [285, 930, 'l', 357, 894, 155], [235, 1110, 'l', 307, 1066, 110], [275, 1290, 'l', 357, 1254, 142]],
+            end: [430, 1420, 'r', 380, 1478, 310, 1412]
+        }
     },
-    {
-        id: 2, number: 2, title: 'Building Words', jp: 'ことばづくり', romaji: 'Kotoba zukuri',
-        theme: 'bamboo', district: 'Arashiyama', districtJp: '嵐山',
-        done: 0, current: -1,
-        checkpoints: [
-            { glyph: 'は', name: 'H-row' },
-            { glyph: 'ま', name: 'M-row' },
-            { glyph: 'や', name: 'Y-row' },
-            { glyph: 'ら', name: 'R-row' },
-            { glyph: 'わ', name: 'W-row' }
-        ]
-    },
-    {
-        id: 3, number: 3, title: 'Everyday Japanese', jp: 'まいにち日本語', romaji: 'Mainichi nihongo',
-        theme: 'maple', district: 'Gion', districtJp: '祇園',
-        done: 0, current: -1,
-        checkpoints: [
-            { glyph: '話', name: 'Greetings' },
-            { glyph: '数', name: 'Numbers' },
-            { glyph: '家', name: 'Family' },
-            { glyph: '食', name: 'Food' },
-            { glyph: '文', name: 'Phrases' }
-        ]
-    },
-    {
-        id: 4, number: 4, title: 'Kanji Trail', jp: '漢字の道', romaji: 'Kanji no michi',
-        theme: 'sakura', district: 'Kitayama', districtJp: '北山',
-        done: 0, current: -1,
-        checkpoints: [
-            { glyph: '日', name: 'Sun' },
-            { glyph: '月', name: 'Moon' },
-            { glyph: '火', name: 'Fire' },
-            { glyph: '水', name: 'Water' },
-            { glyph: '木', name: 'Tree' }
-        ]
-    }
+    { id: 'ishigaki', name: 'Ishigaki', jp: '石垣島', stamp: '石', spot: [432, 704], tag: [380, 586, 'r'] },
+    { id: 'miyako', name: 'Miyako', jp: '宮古島', stamp: '宮', spot: [640, 820], tag: [548, 888, 'l'] },
+    { id: 'okinawa', name: 'Okinawa', jp: '沖縄', stamp: '沖', spot: [868, 566], tag: [926, 600, 'l'] },
+    { id: 'amami', name: 'Amami', jp: '奄美大島', stamp: '奄', spot: [1030, 330], tag: [1050, 378, 'l'] },
+    { id: 'yakushima', name: 'Yakushima', jp: '屋久島', stamp: '屋', spot: [846, 176], tag: [738, 84, 'r'] }
 ];
 
-const LEARN_THEMES = {
-    torii: {
-        ground: ['#dde3c2', '#c8d3aa', '#b8c79c'], groundLight: '#e9ead2',
-        patchA: '#d3ddb8', patchB: '#bfce9f', sand: '#ece4cc',
-        waterEdge: '#cbd6bd', water: '#8bb5ad', waterLight: '#bcd9d0'
-    },
-    bamboo: {
-        ground: ['#d7e1c0', '#c0d1a9', '#aec495'], groundLight: '#e4ead1',
-        patchA: '#cbd9b3', patchB: '#b4c89c', sand: '#e6dfc8',
-        waterEdge: '#cbd8c1', water: '#7fafa8', waterLight: '#b4d5cc'
-    },
-    maple: {
-        ground: ['#e5e0bf', '#d2cda6', '#c1b891'], groundLight: '#f0ead4',
-        patchA: '#dbd5b1', patchB: '#cac49e', sand: '#f0e7d1',
-        waterEdge: '#c5d0b8', water: '#84b0a8', waterLight: '#b7d5cc'
-    },
-    sakura: {
-        ground: ['#dfe4c8', '#ccd6b4', '#bdcaa4'], groundLight: '#ebecd8',
-        patchA: '#d4dec1', patchB: '#c1cfa9', sand: '#ede5cf',
-        waterEdge: '#cbd8c1', water: '#8ab5ae', waterLight: '#b9d9cf'
-    }
-};
+const LEARN_MAP_BOX = { japan: [-640, -1100, 2560, 2640], islands: [-640, -1100, 2560, 2540] };
+const LEARN_PROGRESS_KEY = 'hirakata-learn-progress';
+const LEARN_VIEW_KEY = 'hirakata-learn-view';
+const learnNarrow = window.matchMedia('(max-width: 999px)');
 
-const LEARN_TREE_PALETTES = {
-    green:  { dark: '#3d7248', mid: '#5a9957', light: '#86bd6d', dot: '#a8d38d' },
-    pine:   { dark: '#2b5945', mid: '#3d7457', light: '#609a74', dot: '#8eb995' },
-    maple:  { dark: '#9c3929', mid: '#c5522d', light: '#e37b38', dot: '#f0a14b' },
-    amber:  { dark: '#a66a24', mid: '#cd8a2d', light: '#e9ae45', dot: '#f4c96b' },
-    sakura: { dark: '#c36084', mid: '#e187a6', light: '#f2b3c9', dot: '#fbd5e1' },
-    cherry: { dark: '#c36084', mid: '#e187a6', light: '#f2b3c9', dot: '#fbd5e1' },
-    willow: { dark: '#5d8d4a', mid: '#82b25e', light: '#aed07f', dot: '#cbe4a4' }
-};
+let learnView = 'japan';           // 'japan', 'islands' or a unit id
+let learnProgress = {};            // unit id → levels finished
 
-// Four road shapes, each drawn for a wide map (tablet/desktop) and a narrow
-// one (phones). Segment i always ends at checkpoint i, and only absolute
-// M / L / Q / C commands with "x y" pairs are used so a road can be mirrored.
-// `feature` is the clear spot each road leaves for its district's landmark.
-const LEARN_SIZES = { wide: { width: 1200, height: 1080 }, narrow: { width: 420, height: 1120 } };
-
-const LEARN_ROADS = {
-    shrine: {
-        wide: {
-            start: 'M 600 -70',
-            segs: ['L 600 130', 'L 600 330', 'L 600 530', 'L 600 730', 'L 600 930'], exit: 'L 600 1150',
-            stops: [[600, 130, 'right'], [600, 330, 'left'], [600, 530, 'right'], [600, 730, 'left'], [600, 930, 'right']],
-            feature: { x: 235, y: 535, rx: 150, ry: 110 }, gates: [218, 418, 618, 818], gateScale: 1.75
-        },
-        narrow: {
-            start: 'M 210 -60',
-            segs: ['L 210 130', 'L 210 340', 'L 210 550', 'L 210 760', 'L 210 970'], exit: 'L 210 1190',
-            stops: [[210, 130, 'right'], [210, 340, 'left'], [210, 550, 'right'], [210, 760, 'left'], [210, 970, 'right']],
-            feature: { x: 78, y: 545, rx: 52, ry: 66 }, gates: [222, 432, 642, 852], gateScale: 1.6
-        }
-    },
-    curve: {
-        wide: {
-            start: 'M 960 -90',
-            segs: ['C 960 0, 880 50, 760 110', 'C 620 180, 510 210, 440 310', 'C 385 390, 360 460, 360 540', 'C 360 620, 385 690, 440 770', 'C 510 870, 620 900, 760 970'],
-            exit: 'C 880 1030, 960 1060, 960 1170',
-            stops: [[760, 110, 'left'], [440, 310, 'left'], [360, 540, 'left'], [440, 770, 'left'], [760, 970, 'left']],
-            feature: { x: 800, y: 540, rx: 280, ry: 190 }
-        },
-        narrow: {
-            start: 'M 345 -70',
-            segs: ['C 345 20, 330 70, 295 130', 'C 260 200, 190 230, 150 330', 'C 115 410, 105 470, 105 550', 'C 105 630, 115 690, 150 770', 'C 190 870, 260 890, 295 970'],
-            exit: 'C 325 1040, 345 1080, 345 1190',
-            stops: [[295, 130, 'left'], [150, 330, 'below'], [105, 550, 'below'], [150, 770, 'below'], [295, 970, 'left']],
-            feature: { x: 298, y: 550, rx: 94, ry: 100 }
-        }
-    },
-    streets: {
-        wide: {
-            start: 'M 250 -70',
-            segs: ['L 250 150', 'L 250 270 Q 250 330, 310 330 L 425 330', 'L 540 330 Q 600 330, 600 390 L 600 505', 'L 600 620 Q 600 680, 660 680 L 775 680', 'L 890 680 Q 950 680, 950 740 L 950 880'],
-            exit: 'L 950 1150',
-            stops: [[250, 150, 'right'], [425, 330, 'below'], [600, 505, 'right'], [775, 680, 'below'], [950, 880, 'left']],
-            feature: { x: 425, y: 885, rx: 118, ry: 120 },
-            lanes: ['M 250 330 L 250 1100', 'M 600 -20 L 600 330', 'M 600 680 L 600 1100', 'M 950 -20 L 950 680', 'M -20 330 L 250 330', 'M 600 330 L 1220 330', 'M -20 680 L 600 680', 'M 950 680 L 1220 680'],
-            laneWidth: 46
-        },
-        narrow: {
-            start: 'M 90 -60',
-            segs: ['L 90 130', 'L 90 265 Q 90 320, 145 320 L 150 320', 'L 155 320 Q 210 320, 210 375 L 210 530', 'L 210 665 Q 210 720, 265 720 L 270 720', 'L 275 720 Q 330 720, 330 775 L 330 940'],
-            exit: 'L 330 1190',
-            stops: [[90, 130, 'right'], [150, 320, 'below'], [210, 530, 'right'], [270, 720, 'below'], [330, 940, 'below']],
-            feature: { x: 125, y: 905, rx: 88, ry: 96 },
-            lanes: ['M 210 320 L 440 320', 'M -20 720 L 210 720', 'M 330 320 L 330 720'],
-            laneWidth: 30
-        }
-    },
-    loop: {
-        wide: {
-            start: 'M 600 -70',
-            segs: ['L 600 110', 'C 600 250, 320 220, 320 450', 'M 600 110 C 600 250, 880 220, 880 450', 'M 320 450 C 320 680, 600 640, 600 780 M 880 450 C 880 680, 600 640, 600 780', 'L 600 960'],
-            exit: 'L 600 1150',
-            stops: [[600, 110, 'right'], [320, 450, 'left'], [880, 450, 'right'], [600, 780, 'right'], [600, 960, 'left']],
-            feature: { x: 600, y: 445, rx: 165, ry: 125 }
-        },
-        narrow: {
-            start: 'M 210 -60',
-            segs: ['L 210 120', 'C 210 250, 85 230, 85 440', 'M 210 120 C 210 250, 335 230, 335 440', 'M 85 440 C 85 650, 210 620, 210 760 M 335 440 C 335 650, 210 620, 210 760', 'L 210 960'],
-            exit: 'L 210 1190',
-            stops: [[210, 120, 'right'], [85, 440, 'below'], [335, 440, 'below'], [210, 760, 'right'], [210, 960, 'left']],
-            feature: { x: 210, y: 440, rx: 52, ry: 72 }
-        }
-    }
-};
-
-const LEARN_ROAD_KEY = 'hirakata-learn-roads';
-
-// The road order is random, but remembered, so the map a learner is working
-// through does not move between visits.
-function makeLearnRoadPlan() {
-    const kinds = Object.keys(LEARN_ROADS);
-    for (let i = kinds.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [kinds[i], kinds[j]] = [kinds[j], kinds[i]];
-    }
-    return kinds.map(kind => ({ kind, flip: Math.random() < 0.5, seed: 1 + Math.floor(Math.random() * 1e6) }));
+function loadLearnState() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(LEARN_PROGRESS_KEY)) || {};
+        LEARN_UNITS.forEach(unit => {
+            const n = Math.floor(Number(saved[unit.id]));
+            if (unit.levels && n > 0) learnProgress[unit.id] = Math.min(n, unit.levels.length);
+        });
+        const view = localStorage.getItem(LEARN_VIEW_KEY);
+        if (view === 'islands' || LEARN_UNITS.some(u => u.id === view && u.levels)) learnView = view;
+    } catch (e) { /* storage unavailable */ }
 }
 
-function getLearnRoadPlan(reshuffle = false) {
-    let plan = null;
-    try { plan = JSON.parse(localStorage.getItem(LEARN_ROAD_KEY)); } catch (e) { /* storage unavailable */ }
-    const count = Object.keys(LEARN_ROADS).length;
-    const valid = Array.isArray(plan) && plan.length === count && plan.every(p => p && LEARN_ROADS[p.kind] && Number.isFinite(p.seed));
-    if (valid && !reshuffle) return plan;
-
-    let next = makeLearnRoadPlan();
-    // A reshuffle must visibly change the first road.
-    while (valid && next[0].kind === plan[0].kind) next = makeLearnRoadPlan();
-    try { localStorage.setItem(LEARN_ROAD_KEY, JSON.stringify(next)); } catch (e) { /* storage unavailable */ }
-    return next;
+function saveLearnProgress() {
+    try { localStorage.setItem(LEARN_PROGRESS_KEY, JSON.stringify(learnProgress)); } catch (e) { /* storage unavailable */ }
 }
 
-// Picks the drawing for a page width. Wider screens get more countryside on
-// both sides of the road rather than a bigger drawing.
-function getLearnLayout(pageWidth) {
-    const narrow = pageWidth <= 640;
-    const base = narrow ? LEARN_SIZES.narrow : LEARN_SIZES.wide;
-    const width = narrow ? base.width : pageWidth < 1400 ? 1200 : pageWidth < 1900 ? 1500 : 2000;
-    return { shape: narrow ? 'narrow' : 'wide', wide: !narrow, width, baseWidth: base.width, baseHeight: base.height, scale: pageWidth / width };
+const learnDone = unit => learnProgress[unit.id] || 0;
+const learnDoneTotal = () => LEARN_UNITS.reduce((n, unit) => n + learnDone(unit), 0);
+
+/** Places a point of the picture on the stage, in percent. */
+function learnAt([vx, vy, vw, vh], x, y) {
+    return `left:${((x - vx) / vw * 100).toFixed(2)}%;top:${((y - vy) / vh * 100).toFixed(2)}%`;
 }
 
-// Places a road in the scene: mirrored if asked, centred, and moved down by `dy`.
-function getLearnRoad(plan, layout, dy) {
-    const base = LEARN_ROADS[plan.kind][layout.shape];
-    const side = (layout.width - layout.baseWidth) / 2;
-    const px = x => (plan.flip ? layout.baseWidth - x : x) + side;
-    const movePath = d => d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (m, x, y) => `${px(+x)} ${+y + dy}`);
-    // Side lanes run to the page edge, but stop short of the next district.
-    const moveLane = d => d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (m, x, y) => {
-        const nx = px(+x);
-        const edge = +x <= 0 || +x >= layout.baseWidth;
-        return `${edge ? (nx < layout.width / 2 ? -30 : layout.width + 30) : nx} ${Math.min(layout.baseHeight - 45, Math.max(35, +y)) + dy}`;
-    });
-    const flipSide = { left: 'right', right: 'left', below: 'below' };
-    return {
-        ...base,
-        start: movePath(base.start),
-        segs: base.segs.map(movePath),
-        exit: movePath(base.exit),
-        lanes: base.lanes && base.lanes.map(moveLane),
-        gates: base.gates && base.gates.map(y => y + dy),
-        stops: base.stops.map(([x, y, label]) => [px(x), y + dy, plan.flip ? flipSide[label] : label]),
-        feature: { ...base.feature, x: px(base.feature.x), y: base.feature.y + dy }
-    };
+/** The picture reaches past the stage on every side, so wide screens see more sea. */
+function learnStage(kind, art, box, view, lines, inner) {
+    const [vx, vy, vw, vh] = view;
+    const [bx, by, bw, bh] = box;
+    return `
+        <div class="trip-stage trip-stage--${kind}" style="aspect-ratio:${vw} / ${vh}">
+            <img class="trip-art" src="learn/${art}.svg" alt="" width="${bw}" height="${bh}"
+                style="width:${(bw / vw * 100).toFixed(2)}%;left:${((bx - vx) / vw * 100).toFixed(2)}%;top:${((by - vy) / vh * 100).toFixed(2)}%">
+            <svg class="trip-lines" viewBox="${view.join(' ')}" aria-hidden="true" focusable="false">${lines}</svg>
+            ${inner}
+        </div>`;
 }
 
-// Mirrors roads where needed so each one starts near the end of the last.
-function linkLearnPlans(plans) {
-    let last = null;
-    return plans.map(plan => {
-        const base = LEARN_ROADS[plan.kind].wide;
-        const x = d => +d.match(/(-?[\d.]+) -?[\d.]+$/)[1];
-        const W = LEARN_SIZES.wide.width;
-        const from = x(base.start);
-        let flip = plan.flip;
-        if (last !== null && Math.abs(from - last) !== Math.abs(W - from - last)) flip = Math.abs(W - from - last) < Math.abs(from - last);
-        last = flip ? W - x(base.exit) : x(base.exit);
-        return { ...plan, flip };
-    });
-}
+const learnBadge = status => status === 'done' ? `<span class="spot-badge" aria-hidden="true"><i class='bx bx-check'></i></span>`
+    : status === 'locked' ? `<span class="spot-badge" aria-hidden="true"><i class='bx bx-lock-keyhole'></i></span>` : '';
 
-// The stretch of road that leads into a district: a bend from the previous
-// district's exit, or a short straight for the first one.
-function getLearnLead(road, previous, firstY) {
-    const nums = d => (d.match(/-?[\d.]+/g) || []).map(Number);
-    const [sx, sy] = nums(road.start);
-    const [ax, ay] = nums(road.segs[0]);
-    const inLen = Math.hypot(ax - sx, ay - sy) || 1;
-    const dir = [(ax - sx) / inLen, (ay - sy) / inLen];
-    if (!previous) return `M ${(sx - dir[0] / dir[1] * (sy - firstY)).toFixed(1)} ${firstY.toFixed(1)} L ${sx} ${sy}`;
+const learnBar = (done, total) => `
+        <div class="trip-progress">
+            <div class="trip-bar" role="progressbar" aria-label="Levels finished" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}"><span style="width:${done / total * 100}%"></span></div>
+            <span>${done} of ${total} levels</span>
+        </div>`;
 
-    const [lx, ly] = previous.stops[previous.stops.length - 1];
-    const e = nums(previous.exit);
-    const [ex, ey] = e.slice(-2);
-    const [bx, by] = e.length > 2 ? e.slice(-4, -2) : [lx, ly];
-    const outLen = Math.hypot(ex - bx, ey - by) || 1;
-    const reach = (sy - ey) * 0.6;
-    const p = [ex + (ex - bx) / outLen * reach, ey + (ey - by) / outLen * reach, sx - dir[0] * reach, sy - dir[1] * reach].map(n => n.toFixed(1));
-    return `M ${lx} ${ly} ${previous.exit} C ${p[0]} ${p[1]}, ${p[2]} ${p[3]}, ${sx} ${sy}`;
-}
-
-// Points along a path, used to keep scenery off the road.
-function sampleLearnPath(d, steps = 14) {
-    const out = [];
-    let cur = [0, 0];
-    (d.match(/[MLQC][^MLQC]*/g) || []).forEach(cmd => {
-        const n = (cmd.match(/-?[\d.]+/g) || []).map(Number);
-        const pts = [cur];
-        for (let i = 0; i < n.length; i += 2) pts.push([n[i], n[i + 1]]);
-        if (cmd[0] !== 'M') {
-            for (let s = 0; s <= steps; s++) {
-                // De Casteljau works for lines, quadratics and cubics alike.
-                let p = pts;
-                while (p.length > 1) p = p.slice(1).map((b, i) => [p[i][0] + (b[0] - p[i][0]) * s / steps, p[i][1] + (b[1] - p[i][1]) * s / steps]);
-                out.push(p[0]);
-            }
-        }
-        cur = pts[pts.length - 1];
-    });
-    return out;
-}
-
-function learnSeeded(seed) {
-    let s = Math.abs(Math.floor(seed)) % 2147483647;
-    if (s <= 0) s += 2147483646;
-    return () => {
-        s = (s * 16807) % 2147483647;
-        return (s - 1) / 2147483646;
-    };
-}
-
-// Scenery is inline SVG so the maps stay sharp
-// at any size and need no image requests.
-
-function svgTree(x, y, r, type = 'green', rot = 0) {
-    const c = LEARN_TREE_PALETTES[type] || LEARN_TREE_PALETTES.green;
-    const lumps = [
-        [-0.42, -0.12, 0.62], [0.32, -0.26, 0.64], [0.04, -0.48, 0.58],
-        [-0.20, 0.28, 0.62], [0.38, 0.30, 0.56], [0.00, 0.02, 0.74], [-0.56, 0.28, 0.42]
-    ];
-    const lights = [
-        [-0.28, -0.38, 0.29], [0.18, -0.42, 0.25], [-0.50, -0.08, 0.21],
-        [0.00, -0.08, 0.27], [0.34, -0.22, 0.20]
-    ];
-    const dark = lumps.map(([dx, dy, rr]) =>
-        `<circle cx="${(dx * r + r * 0.09).toFixed(1)}" cy="${(dy * r + r * 0.13).toFixed(1)}" r="${(rr * r).toFixed(1)}"/>`).join('');
-    const mid = lumps.map(([dx, dy, rr]) =>
-        `<circle cx="${(dx * r).toFixed(1)}" cy="${(dy * r).toFixed(1)}" r="${(rr * r).toFixed(1)}"/>`).join('');
-    const light = lights.map(([dx, dy, rr]) =>
-        `<circle cx="${(dx * r).toFixed(1)}" cy="${(dy * r).toFixed(1)}" r="${(rr * r).toFixed(1)}" opacity=".88"/>`).join('');
-    let dots = '';
-    if (type === 'sakura' || type === 'maple' || type === 'amber') {
-        dots = [[-0.34, -0.26], [0.14, -0.34], [-0.06, 0.06], [0.34, 0.14], [-0.44, 0.18], [0.08, 0.34]]
-            .map(([dx, dy]) => `<circle cx="${(dx * r).toFixed(1)}" cy="${(dy * r).toFixed(1)}" r="${Math.max(1.3, r * 0.055).toFixed(1)}" fill="${c.dot}" opacity=".9"/>`).join('');
-    }
-    return `<g transform="translate(${x} ${y}) rotate(${rot})">
-        <ellipse cx="${(r * 0.24).toFixed(1)}" cy="${(r * 0.5).toFixed(1)}" rx="${(r * 1.02).toFixed(1)}" ry="${(r * 0.76).toFixed(1)}" fill="#24321f" opacity=".18"/>
-        <rect x="${(-r * 0.11).toFixed(1)}" y="${(r * 0.3).toFixed(1)}" width="${(r * 0.22).toFixed(1)}" height="${(r * 0.64).toFixed(1)}" rx="${(r * 0.08).toFixed(1)}" fill="#6b4d33"/>
-        <g fill="${c.dark}">${dark}</g>
-        <g fill="${c.mid}">${mid}</g>
-        <g fill="${c.light}">${light}</g>
-        ${dots}
-    </g>`;
-}
-
-function svgBamboo(x, y, s = 1) {
-    const stalks = [
-        { dx: -24, h: 94, lean: -15, c: '#6c984f', w: 6.2 },
-        { dx: -9, h: 116, lean: -6, c: '#86ae5e', w: 5.6 },
-        { dx: 7, h: 102, lean: 9, c: '#5d8a48', w: 6.4 },
-        { dx: 22, h: 120, lean: 18, c: '#7aa357', w: 5.2 }
-    ];
-    const stalk = stalks.map(({ dx, h, lean, c, w }) => {
-        const topX = dx + lean;
-        const topY = -h;
-        const nodes = [0.3, 0.56, 0.8].map(t => {
-            const px = dx + (topX - dx) * t;
-            const py = topY * t;
-            return `<line x1="${(px - 5).toFixed(1)}" y1="${py.toFixed(1)}" x2="${(px + 5).toFixed(1)}" y2="${py.toFixed(1)}" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/>`;
-        }).join('');
-        const leaves = [
-            { cx: topX - 12, cy: topY + 5, rx: 14, ry: 4.4, a: -34, f: '#90b96a' },
-            { cx: topX + 12, cy: topY + 4, rx: 15, ry: 4.6, a: 30, f: '#7da75b' },
-            { cx: topX - 2, cy: topY - 8, rx: 14, ry: 4, a: -68, f: '#a4c979' },
-            { cx: topX + 5, cy: topY + 13, rx: 12, ry: 3.8, a: 12, f: '#648f4e' }
-        ].map(l => `<ellipse cx="${l.cx.toFixed(1)}" cy="${l.cy.toFixed(1)}" rx="${l.rx}" ry="${l.ry}" fill="${l.f}" transform="rotate(${l.a} ${l.cx.toFixed(1)} ${l.cy.toFixed(1)})"/>`).join('');
-        return `
-            <path d="M ${dx} 0 Q ${(dx + lean * 0.35).toFixed(1)} ${(-h * 0.55).toFixed(1)} ${topX} ${topY}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>
-            <path d="M ${dx - 1.5} 0 Q ${(dx + lean * 0.35 - 1.5).toFixed(1)} ${(-h * 0.55).toFixed(1)} ${topX - 1.5} ${topY}" fill="none" stroke="#c5dd96" stroke-width="1.5" stroke-linecap="round" opacity=".65"/>
-            ${nodes}${leaves}`;
+function learnJapanHtml() {
+    const unit = LEARN_UNITS[0];
+    const done = learnDone(unit);
+    const finished = done >= unit.levels.length;
+    const view = learnNarrow.matches ? [90, 0, 1000, 1070] : [0, -60, 1280, 1130];
+    const lines = LEARN_CHAPTERS.map(c => `<path d="${c.line}"/>`).join('');
+    const names = [['Hokkaido', '北海道', 978, 172], ['Honshu', '本州', 869, 443], ['Shikoku', '四国', 617, 635], ['Kyushu', '九州', learnNarrow.matches ? 415 : 522, 680]]
+        .map(([en, jp, x, y]) => `<span class="trip-place" style="${learnAt(view, x, y)}">${en}<small lang="ja">${jp}</small></span>`).join('');
+    const spots = LEARN_CHAPTERS.map((c, i) => {
+        const go = c.open ? 'data-go="islands"' : 'disabled';
+        const state = c.open ? 'You are here' : 'Coming soon';
+        const [tx, ty, side] = c.tag;
+        return `<span class="chapter-dot${c.open ? ' is-open' : ''}" style="${learnAt(view, ...c.spot)}" aria-hidden="true">${i + 1}</span>
+            <button type="button" class="chapter-tag is-${side}${c.open ? ' is-open' : ''}" style="${learnAt(view, tx, ty)}" ${go}>
+                <span class="chapter-num" aria-hidden="true">${c.open ? i + 1 : `<i class='bx bx-lock-keyhole'></i>`}</span>
+                <span><small>Chapter ${i + 1} · ${state}</small><strong>${c.title}</strong></span>
+            </button>`;
     }).join('');
-    return `<g transform="translate(${x} ${y}) scale(${s})">
-        <ellipse cx="8" cy="6" rx="38" ry="13" fill="#24321f" opacity=".17"/>
-        ${stalk}
-    </g>`;
+    const panda = `<img class="trip-panda" src="mascot/panda-wave.svg" alt="" style="${learnAt(view, 190, 1012)}">`;
+    const button = finished ? `<button type="button" class="trip-btn" data-go="islands">See the islands</button>`
+        : `<button type="button" class="trip-btn" data-go="${unit.id}">${done ? `Continue: Level ${done + 1}` : 'Start the trip'}</button>`;
+    return `
+        <header class="trip-card">
+            <span class="trip-kicker">Your journey</span>
+            <h1 tabindex="-1">Across Japan</h1>
+            <p>The panda washed ashore and forgot his Japanese. Travel up the country and learn it again with him.</p>
+            ${learnBar(done, unit.levels.length)}
+            ${button}
+        </header>
+        ${learnStage('japan', 'japan', LEARN_MAP_BOX.japan, view, lines, names + panda + spots)}
+        <ul class="trip-list" aria-label="Chapters">${LEARN_CHAPTERS.map((c, i) => `
+            <li><button type="button" class="trip-row${c.open ? ' is-open' : ''}" ${c.open ? 'data-go="islands"' : 'disabled'}>
+                <span class="chapter-num" aria-hidden="true">${i + 1}</span>
+                <span><small>Chapter ${i + 1}${c.open ? '' : ' · Coming soon'}</small><strong>${c.title}</strong><em>${c.note}</em></span>
+                <i class='bx ${c.open ? 'bx-chevron-right' : 'bx-lock-keyhole'}' aria-hidden="true"></i>
+            </button></li>`).join('')}</ul>`;
 }
 
-function svgRock(x, y, r, variant = 0) {
-    const shapes = [
-        [[-1, 0.25], [-0.55, -0.75], [0.3, -1], [0.95, -0.2], [0.75, 0.65], [-0.25, 0.85]],
-        [[-0.95, 0.1], [-0.45, -0.9], [0.45, -0.7], [1, 0.15], [0.45, 0.85], [-0.5, 0.7]],
-        [[-0.85, -0.1], [-0.25, -0.95], [0.65, -0.75], [0.95, 0.3], [0.2, 0.9], [-0.65, 0.6]]
-    ][Math.abs(variant) % 3];
-    const pts = shapes.map(([px, py]) => `${(x + px * r).toFixed(1)},${(y + py * r).toFixed(1)}`).join(' ');
-    const highlight = [[-0.35, -0.45], [0.15, -0.62], [0.5, -0.25], [-0.1, -0.1]]
-        .map(([px, py]) => `${(x + px * r).toFixed(1)},${(y + py * r).toFixed(1)}`).join(' ');
-    return `<g>
-        <ellipse cx="${(x + r * 0.24).toFixed(1)}" cy="${(y + r * 0.38).toFixed(1)}" rx="${(r * 1.02).toFixed(1)}" ry="${(r * 0.72).toFixed(1)}" fill="#24321f" opacity=".2"/>
-        <polygon points="${pts}" fill="#9d9b8e" stroke="#7d7c71" stroke-width="${Math.max(1.5, r * 0.08).toFixed(1)}" stroke-linejoin="round"/>
-        <polygon points="${highlight}" fill="#c4c1b0" opacity=".7"/>
-        <path d="M ${(x - r * 0.35).toFixed(1)} ${(y + r * 0.2).toFixed(1)} L ${(x + r * 0.25).toFixed(1)} ${(y + r * 0.42).toFixed(1)}" stroke="#7d7c71" stroke-width="${Math.max(1.2, r * 0.05).toFixed(1)}" stroke-linecap="round" opacity=".55"/>
-    </g>`;
-}
-
-function svgStoneLantern(x, y, s = 1) {
-    return `<g transform="translate(${x} ${y}) scale(${s})">
-        <ellipse cx="6" cy="15" rx="17" ry="8" fill="#24321f" opacity=".2"/>
-        <rect x="-3.5" y="0" width="7" height="18" rx="1.5" fill="#9c9788"/>
-        <rect x="-11" y="-5" width="22" height="6" rx="2.5" fill="#b7b19f"/>
-        <rect x="-8.5" y="-20" width="17" height="15" rx="2" fill="#cbc5b2"/>
-        <rect x="-4.5" y="-17" width="9" height="9" rx="1.3" fill="#f6d783"/>
-        <path d="M -17 -20 L -2 -32 L 0 -35 L 2 -32 L 17 -20 Z" fill="#858478" stroke="#6f6e64" stroke-width="1.5" stroke-linejoin="round"/>
-        <circle cx="0" cy="-36" r="3.6" fill="#aaa593"/>
-        <path d="M -12 -21 H 12" stroke="#d8d3c2" stroke-width="1.6" opacity=".6"/>
-    </g>`;
-}
-
-function svgTorii(x, y, s = 1, rot = 0) {
-    return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">
-        <rect x="-43" y="-4" width="94" height="42" rx="8" fill="#24321f" opacity=".16" transform="translate(5 5)"/>
-        <rect x="-33" y="6" width="11" height="35" rx="3" fill="#b3331e"/>
-        <rect x="22" y="6" width="11" height="35" rx="3" fill="#b3331e"/>
-        <rect x="-35" y="34" width="15" height="9" rx="2.5" fill="#403b36"/>
-        <rect x="20" y="34" width="15" height="9" rx="2.5" fill="#403b36"/>
-        <rect x="-39" y="11" width="78" height="8" rx="3" fill="#a9301c"/>
-        <rect x="-47" y="-6" width="94" height="12" rx="4.5" fill="#c84426"/>
-        <rect x="-54" y="-10" width="108" height="7" rx="3.2" fill="#3e3834"/>
-        <rect x="-44" y="-4" width="36" height="3" rx="1.5" fill="#f08a63" opacity=".55"/>
-        <rect x="-7" y="-1" width="14" height="17" rx="2" fill="#3e3834" stroke="#e0b45a" stroke-width="1.6"/>
-    </g>`;
-}
-
-function svgMachiya(x, y, w, h, opt = {}) {
-    const roof = opt.roof || '#565a5c';
-    const roofDark = opt.roofDark || '#3c4042';
-    const roofLight = opt.roofLight || '#7b8081';
-    const wall = opt.wall || '#b98c61';
-    const wallDark = opt.wallDark || '#8d6441';
-    const roofH = Math.round(h * 0.54);
-    const fh = h - roofH;
-    const bayY = roofH + 8;
-    const bayH = Math.max(8, fh - 20);
-    const innerW = w - 26;
-    const gap = 5;
-    const bayW = (innerW - gap * 2) / 3;
-
-    let tiles = '';
-    for (let tx = 13; tx < w - 8; tx += 11) {
-        tiles += `<line x1="${tx}" y1="4" x2="${tx}" y2="${roofH - 13}" stroke="${roofDark}" stroke-width="1.6" opacity=".45"/>`;
-    }
-    for (let ty = 10; ty < roofH - 14; ty += 10) {
-        tiles += `<line x1="8" y1="${ty}" x2="${w - 8}" y2="${ty}" stroke="${roofLight}" stroke-width="1" opacity=".28"/>`;
-    }
-
-    let bays = '';
-    for (let b = 0; b < 3; b++) {
-        const bx = 13 + b * (bayW + gap);
-        if (b === 1) {
-            bays += `<rect x="${bx.toFixed(1)}" y="${bayY}" width="${bayW.toFixed(1)}" height="${bayH}" rx="1.5" fill="${opt.noren || '#40546b'}"/>`;
-            bays += `<line x1="${(bx + bayW / 2).toFixed(1)}" y1="${bayY}" x2="${(bx + bayW / 2).toFixed(1)}" y2="${(bayY + bayH * 0.6).toFixed(1)}" stroke="#dcd4c2" stroke-width="1.2" opacity=".55"/>`;
-            bays += `<circle cx="${(bx + bayW / 2).toFixed(1)}" cy="${(bayY + bayH * 0.34).toFixed(1)}" r="${Math.max(2, Math.min(3, bayH * 0.1)).toFixed(1)}" fill="#f1e8d7" opacity=".9"/>`;
-        } else {
-            bays += `<rect x="${bx.toFixed(1)}" y="${bayY}" width="${bayW.toFixed(1)}" height="${bayH}" rx="1.5" fill="#f0e3c7"/>`;
-            for (let gx = 1; gx < 4; gx++) {
-                bays += `<line x1="${(bx + bayW * gx / 4).toFixed(1)}" y1="${bayY}" x2="${(bx + bayW * gx / 4).toFixed(1)}" y2="${bayY + bayH}" stroke="${wallDark}" stroke-width="1" opacity=".55"/>`;
-            }
-            for (let gy = 1; gy < 3; gy++) {
-                bays += `<line x1="${bx.toFixed(1)}" y1="${(bayY + bayH * gy / 3).toFixed(1)}" x2="${(bx + bayW).toFixed(1)}" y2="${(bayY + bayH * gy / 3).toFixed(1)}" stroke="${wallDark}" stroke-width="1" opacity=".48"/>`;
-            }
-        }
-    }
-
-    const lanterns = opt.lanterns === false ? '' : `
-        <circle cx="${(w * 0.2).toFixed(1)}" cy="${(roofH + 1).toFixed(1)}" r="5" fill="#c84426" stroke="#f1c56b" stroke-width="1.6"/>
-        <circle cx="${(w * 0.8).toFixed(1)}" cy="${(roofH + 1).toFixed(1)}" r="5" fill="#c84426" stroke="#f1c56b" stroke-width="1.6"/>
-        <circle cx="${(w * 0.2 - 1.4).toFixed(1)}" cy="${(roofH - 0.4).toFixed(1)}" r="1.5" fill="#ffb075" opacity=".85"/>
-        <circle cx="${(w * 0.8 - 1.4).toFixed(1)}" cy="${(roofH - 0.4).toFixed(1)}" r="1.5" fill="#ffb075" opacity=".85"/>`;
-
-    return `<g transform="translate(${x} ${y})">
-        <rect x="8" y="10" width="${w}" height="${h}" rx="9" fill="#24321f" opacity=".2"/>
-        <rect x="8" y="${roofH + 2}" width="${w - 16}" height="${fh - 4}" rx="2" fill="${wall}"/>
-        <rect x="8" y="${roofH + 2}" width="${w - 16}" height="5" fill="${wallDark}" opacity=".8"/>
-        ${bays}
-        <rect x="6" y="${h - 9}" width="${w - 12}" height="7" rx="2.5" fill="${wallDark}"/>
-        <rect x="2" y="${roofH - 14}" width="${w - 4}" height="12" rx="3" fill="${roofDark}"/>
-        <rect x="4" y="2" width="${w - 8}" height="${roofH - 10}" rx="5" fill="${roof}"/>
-        ${tiles}
-        <rect x="7" y="${(roofH * 0.36).toFixed(1)}" width="${w - 14}" height="7" rx="2.5" fill="${roofLight}"/>
-        <rect x="10" y="${(roofH * 0.36 + 1.5).toFixed(1)}" width="${w - 20}" height="2" rx="1" fill="#ffffff" opacity=".28"/>
-        <rect x="6" y="4" width="${w - 12}" height="4" rx="2" fill="${roof}" opacity=".7"/>
-        <rect x="6" y="${roofH - 15}" width="${w - 12}" height="3" rx="1.5" fill="#b9b1a0" opacity=".5"/>
-        ${lanterns}
-    </g>`;
-}
-
-function svgPond(cx, cy, rx, ry, uid, opt = {}) {
-    const pads = opt.pads || [[-0.42, -0.18, 0.16, '#6f9f65'], [0.36, 0.2, 0.13, '#7fae6e'], [-0.05, 0.42, 0.1, '#5e8e59'], [0.5, -0.32, 0.08, '#83b074']];
-    const lily = pads.map(([px, py, pr, col]) => {
-        const lx = px * rx;
-        const ly = py * ry;
-        const lr = Math.max(5, pr * rx);
-        return `<g transform="translate(${lx.toFixed(1)} ${ly.toFixed(1)})">
-            <ellipse cx="0" cy="0" rx="${lr.toFixed(1)}" ry="${(lr * 0.62).toFixed(1)}" fill="${col}" opacity=".92"/>
-            <path d="M 0 0 L ${(lr * 0.94).toFixed(1)} ${(-lr * 0.18).toFixed(1)}" stroke="#c7ddae" stroke-width="1.4" opacity=".8"/>
-            <circle cx="${(-lr * 0.2).toFixed(1)}" cy="${(-lr * 0.08).toFixed(1)}" r="${Math.max(1.2, lr * 0.12).toFixed(1)}" fill="#f3bfd0" opacity="${opt.flowers === false ? 0 : 0.9}"/>
-        </g>`;
+function learnIslandsHtml() {
+    const view = learnNarrow.matches ? [50, -20, 1200, 960] : [0, -60, 1280, 1060];
+    const status = unit => !unit.levels ? 'locked' : learnDone(unit) >= unit.levels.length ? 'done' : 'current';
+    const about = unit => unit.levels ? unit.topic : 'Coming soon';
+    const spots = LEARN_UNITS.map((unit, i) => {
+        const state = status(unit);
+        const go = unit.levels ? `data-go="${unit.id}"` : 'disabled';
+        const [tx, ty, side] = unit.tag;
+        return `<button type="button" class="spot is-${state}" style="${learnAt(view, ...unit.spot)}" ${go} aria-label="Unit ${i + 1}: ${unit.name}, ${about(unit)}${state === 'done' ? ', finished' : ''}">
+                <span lang="ja">${unit.stamp}</span>${learnBadge(state)}
+            </button>
+            <span class="spot-tag is-${side} is-${state}" style="${learnAt(view, tx, ty)}" ${unit.levels ? go : ''} aria-hidden="true">
+                <small>Unit ${i + 1}</small><strong>${unit.name} <span lang="ja">${unit.jp}</span></strong><em>${about(unit)}</em>
+            </span>`;
     }).join('');
-    const koi = opt.koi === false ? '' : `
-        <g transform="translate(${(rx * 0.16).toFixed(1)} ${(ry * 0.08).toFixed(1)}) rotate(-24)">
-            <path d="M -16 0 C -8 -7 7 -7 15 0 C 7 7 -8 7 -16 0 Z" fill="#e47836"/>
-            <path d="M 13 0 L 22 -5 L 20 0 L 22 5 Z" fill="#d5662d"/>
-            <circle cx="-9" cy="-1.5" r="1.4" fill="#2f2b25"/>
-        </g>
-        <g transform="translate(${(rx * -0.16).toFixed(1)} ${(ry * 0.26).toFixed(1)}) rotate(150) scale(.72)">
-            <path d="M -16 0 C -8 -7 7 -7 15 0 C 7 7 -8 7 -16 0 Z" fill="#f2dec0"/>
-            <path d="M -5 -4 C 1 -5 6 -3 9 -1 L 2 0 Z" fill="#d9672d"/>
-            <path d="M 13 0 L 22 -5 L 20 0 L 22 5 Z" fill="#e7c69d"/>
-            <circle cx="-9" cy="-1.5" r="1.4" fill="#2f2b25"/>
-        </g>`;
-    const scale = Math.min(1.25, Math.max(0.45, rx / 140));
-    return `<g transform="translate(${cx} ${cy})">
-        <ellipse cx="${(rx * 0.09).toFixed(1)}" cy="${(ry * 0.28).toFixed(1)}" rx="${(rx + 19).toFixed(1)}" ry="${(ry + 17).toFixed(1)}" fill="#24321f" opacity=".16"/>
-        <ellipse cx="0" cy="0" rx="${(rx + 13).toFixed(1)}" ry="${(ry + 11).toFixed(1)}" fill="#c4bda6"/>
-        <ellipse cx="0" cy="-2" rx="${(rx + 6).toFixed(1)}" ry="${(ry + 5).toFixed(1)}" fill="#979c89"/>
-        <ellipse cx="0" cy="-2" rx="${rx.toFixed(1)}" ry="${ry}" fill="url(#pond-${uid})"/>
-        <ellipse cx="${(-rx * 0.24).toFixed(1)}" cy="${(-ry * 0.34).toFixed(1)}" rx="${(rx * 0.42).toFixed(1)}" ry="${(ry * 0.22).toFixed(1)}" fill="#dcece5" opacity=".24"/>
-        <g transform="scale(${scale})" fill="none" stroke="#eef6ee" stroke-width="2.6" stroke-linecap="round" opacity=".65">
-            <path d="M -92 -34 q 26 -12 54 -2"/>
-            <path d="M 34 -44 q 18 -7 38 1"/>
-            <path d="M 22 40 q 24 10 52 0"/>
-            <path d="M -84 34 q 18 9 40 3"/>
-        </g>
-        ${koi}${lily}
-        <ellipse cx="${(-rx - 2).toFixed(1)}" cy="${(ry * 0.22).toFixed(1)}" rx="${(rx * 0.12 + 5).toFixed(1)}" ry="${(ry * 0.16 + 4).toFixed(1)}" fill="#a6a391" transform="rotate(-20 ${(-rx - 2).toFixed(1)} ${(ry * 0.22).toFixed(1)})"/>
-        <ellipse cx="${(rx * 0.62).toFixed(1)}" cy="${(-ry * 0.74).toFixed(1)}" rx="${(rx * 0.16 + 4).toFixed(1)}" ry="${(ry * 0.18 + 4).toFixed(1)}" fill="#989786" transform="rotate(24 ${(rx * 0.62).toFixed(1)} ${(-ry * 0.74).toFixed(1)})"/>
-    </g>`;
+    const stamps = LEARN_UNITS.map(unit => status(unit) === 'done'
+        ? `<li class="is-in" lang="ja" aria-label="${unit.name} stamp">${unit.stamp}</li>` : '<li aria-hidden="true"></li>').join('');
+    const got = LEARN_UNITS.filter(unit => status(unit) === 'done').length;
+    const panda = `<img class="trip-panda" src="mascot/panda-wave.svg" alt="" style="${learnAt(view, ...(learnNarrow.matches ? [310, 850] : [268, 840]))}">`;
+    const chapter2 = `<span class="chapter-tag is-static is-r" style="${learnAt(view, 1250, 60)}"><span class="chapter-num"><i class='bx bx-lock-keyhole'></i></span><span><small>Chapter 2</small><strong>The Struggle</strong></span></span>`;
+    return `
+        <header class="trip-card">
+            <button type="button" class="trip-back" data-go="japan"><i class='bx bx-arrow-left' aria-hidden="true"></i>Across Japan</button>
+            <span class="trip-kicker">Chapter 1</span>
+            <h1 tabindex="-1">The Islands</h1>
+            <p>Read your first Japanese, one island at a time.</p>
+            <ul class="trip-stamps" aria-label="Island stamps">${stamps}</ul>
+            <span class="trip-note">Island stamps: ${got} of ${LEARN_UNITS.length}</span>
+        </header>
+        ${learnStage('islands', 'islands', LEARN_MAP_BOX.islands, view, '', spots + panda + chapter2)}
+        <ul class="trip-list" aria-label="Units">${LEARN_UNITS.map((unit, i) => `
+            <li><button type="button" class="trip-row${unit.levels ? ' is-open' : ''}" ${unit.levels ? `data-go="${unit.id}"` : 'disabled'}>
+                <span class="chapter-num" lang="ja" aria-hidden="true">${unit.stamp}</span>
+                <span><small>Unit ${i + 1}</small><strong>${unit.name} <span lang="ja">${unit.jp}</span></strong><em>${about(unit)}</em></span>
+                <i class='bx ${unit.levels ? 'bx-chevron-right' : 'bx-lock-keyhole'}' aria-hidden="true"></i>
+            </button></li>`).join('')}</ul>`;
 }
 
-function svgZenGarden(uid, x, y, w, h, rocks) {
-    const clipId = `zenclip-${uid}-${x}-${y}`;
-    let rings = '';
-    const maxInset = Math.min(w, h) * 0.42;
-    for (let inset = 8, i = 0; inset < maxInset; inset += 8, i++) {
-        const rw = w - inset * 2 - 14;
-        const rh = h - inset * 2 - 14;
-        if (rw < 24 || rh < 16) break;
-        rings += `<rect x="${x + inset + 7}" y="${y + inset + 7}" width="${rw}" height="${rh}" rx="${Math.max(4, 16 - i * 1.6)}" fill="none" stroke="#cfc6b1" stroke-width="1.6" opacity=".9"/>`;
-    }
-    const rockRings = (rocks || []).map(([rx0, ry0, rr], i) => {
-        const cx = x + rx0;
-        const cy = y + ry0;
-        let g = '';
-        for (let k = 1; k <= 3; k++) {
-            g += `<ellipse cx="${cx}" cy="${cy}" rx="${(rr + k * 15).toFixed(1)}" ry="${(rr * 0.82 + k * 12).toFixed(1)}" fill="none" stroke="#c7bea8" stroke-width="1.7" opacity=".95"/>`;
-        }
-        return g + svgRock(cx, cy, rr, i + 1);
+function learnUnitHtml(unit) {
+    const layout = learnNarrow.matches ? unit.tall : unit.wide;
+    const { view, stops, end } = layout;
+    const total = unit.levels.length;
+    const done = learnDone(unit);
+    const finished = done >= total;
+    const walked = `<path class="trip-walked" d="${layout.road.slice(0, finished ? undefined : done + 1).join('')}"/>`;
+    const spots = unit.levels.map((level, i) => {
+        const state = i < done ? 'done' : i === done ? 'current' : 'locked';
+        const [x, y, side, tx, ty] = stops[i];
+        const hint = level.hint || DATA.hiragana.rows[level.row].map(k => k.c).join('');
+        const open = state === 'locked' ? '' : `data-level="${i}"`;
+        const says = state === 'done' ? 'finished' : state === 'current' ? 'up next' : 'locked';
+        return `<button type="button" class="spot spot--level is-${state}${level.note ? ' is-master' : ''}" style="${learnAt(view, x, y)}" ${open || 'disabled'} aria-label="Level ${i + 1}: ${level.name}, ${says}">
+                ${state === 'current' ? `<span class="spot-callout" aria-hidden="true">${done ? 'Next up' : 'Start here'}</span>` : ''}
+                <span class="spot-num" aria-hidden="true">${i + 1}</span><span lang="ja">${level.glyph}</span>${learnBadge(state)}
+            </button>
+            <span class="spot-tag is-${side} is-${state}" style="${learnAt(view, tx, ty)}" ${open} aria-hidden="true">
+                <small>Level ${i + 1}</small><strong>${level.name}</strong><em${level.hint ? '' : ' lang="ja"'}>${hint}</em>
+            </span>`;
     }).join('');
-    const moss = [[0.12, 0.2, 0.09], [0.84, 0.76, 0.1], [0.7, 0.18, 0.06]].map(([px, py, pr]) =>
-        `<ellipse cx="${(x + w * px).toFixed(1)}" cy="${(y + h * py).toFixed(1)}" rx="${(w * pr).toFixed(1)}" ry="${(h * pr * 0.72).toFixed(1)}" fill="#93ad7e" opacity=".85"/>`).join('');
-    return `<g>
-        <rect x="${x + 8}" y="${y + 10}" width="${w}" height="${h}" rx="18" fill="#24321f" opacity=".17"/>
-        <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="17" fill="#ede7d5" stroke="#b8ae97" stroke-width="2.5"/>
-        <defs><clipPath id="${clipId}"><rect x="${x + 3}" y="${y + 3}" width="${w - 6}" height="${h - 6}" rx="14"/></clipPath></defs>
-        <g clip-path="url(#${clipId})">
-            <rect x="${x + 3}" y="${y + 3}" width="${w - 6}" height="${h - 6}" fill="#ece6d3"/>
-            ${moss}${rings}${rockRings}
-        </g>
-        <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="17" fill="none" stroke="#b8ae97" stroke-width="2.5"/>
-    </g>`;
+    const at = finished ? [end[5], end[6]] : [stops[done][5], stops[done][1] + 6];
+    const panda = `<img class="trip-panda" src="mascot/panda-${finished ? 'cheer' : 'wave'}.svg" alt="" style="${learnAt(view, ...at)}">`;
+    const boat = `<span class="spot-tag is-${end[2]}" style="${learnAt(view, end[3], end[4])}"><small>Next unit</small><strong>Boat to ${unit.next}</strong><em>Coming soon</em></span>`;
+    return `
+        <header class="trip-card">
+            <button type="button" class="trip-back" data-go="islands"><i class='bx bx-arrow-left' aria-hidden="true"></i>The Islands</button>
+            <span class="trip-kicker">Chapter 1 · Unit ${LEARN_UNITS.indexOf(unit) + 1}</span>
+            <h1 tabindex="-1">${unit.name} <span lang="ja">${unit.jp}</span></h1>
+            <p>${finished ? `Finished! The boat to ${unit.next} is coming soon.` : unit.topic}</p>
+            ${learnBar(done, total)}
+        </header>
+        ${learnStage('unit', layout.art, layout.box, view, walked, spots + panda + boat)}`;
 }
 
-function svgBridge(x, y, len, rot = 0, opt = {}) {
-    const deck = opt.deck || '#aa7442';
-    const rail = opt.rail || '#8c572f';
-    const railTop = opt.railTop || '#c8935c';
-    let slats = '';
-    for (let sx = -len / 2 + 12; sx < len / 2 - 6; sx += 13) {
-        slats += `<line x1="${sx.toFixed(1)}" y1="-10" x2="${sx.toFixed(1)}" y2="10" stroke="${rail}" stroke-width="1.4" opacity=".55"/>`;
-    }
-    let posts = '';
-    for (let px = -len / 2 + 5; px <= len / 2 - 5; px += len / 5) {
-        posts += `<circle cx="${px.toFixed(1)}" cy="-14" r="3" fill="${rail}"/><circle cx="${px.toFixed(1)}" cy="14" r="3" fill="${rail}"/>`;
-    }
-    return `<g transform="translate(${x} ${y}) rotate(${rot})">
-        <rect x="${-len / 2 + 7}" y="-7" width="${len}" height="30" rx="9" fill="#24321f" opacity=".18"/>
-        <rect x="${-len / 2}" y="-11" width="${len}" height="22" rx="4" fill="${deck}" stroke="${rail}" stroke-width="2"/>
-        ${slats}
-        <rect x="${-len / 2}" y="-15" width="${len}" height="5" rx="2.5" fill="${railTop}"/>
-        <rect x="${-len / 2}" y="10" width="${len}" height="5" rx="2.5" fill="${rail}"/>
-        ${posts}
-    </g>`;
+/** Draws the current look. Called when Learn opens and after every change. */
+function initLearnPage() {
+    const root = document.getElementById('learn-trip');
+    if (!root) return;
+    const unit = LEARN_UNITS.find(u => u.id === learnView && u.levels);
+    root.dataset.look = unit ? 'unit' : learnView;
+    root.innerHTML = unit ? learnUnitHtml(unit) : learnView === 'islands' ? learnIslandsHtml() : learnJapanHtml();
 }
 
-function svgBoat(x, y, rot = 0, s = 1) {
-    return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">
-        <path d="M -9 -28 C 12 -16 14 12 2 32 C -10 20 -14 -12 -9 -28 Z" fill="#24321f" opacity=".18" transform="translate(5 6)"/>
-        <path d="M -10 -30 C 12 -18 14 12 0 33 C -14 18 -16 -12 -10 -30 Z" fill="#8f5b36" stroke="#5e3d25" stroke-width="2"/>
-        <path d="M -5 -23 C 7 -12 8 10 0 24 C -9 13 -10 -10 -5 -23 Z" fill="#c18f5c"/>
-        <line x1="-8" y1="-5" x2="8" y2="-1" stroke="#6f482c" stroke-width="2"/>
-        <line x1="-8" y1="8" x2="8" y2="11" stroke="#6f482c" stroke-width="2"/>
-        <line x1="-2" y1="-24" x2="-2" y2="-6" stroke="#6f482c" stroke-width="2.2" stroke-linecap="round"/>
-    </g>`;
+/** Brings the level that is up next into view on the long island pages. */
+function showCurrentLevel() {
+    const spot = document.querySelector('#learn-trip .spot--level.is-current');
+    if (spot) spot.scrollIntoView({ block: 'center', behavior: 'instant' });
 }
 
-function svgTufts(seed, count, width, height, colors) {
-    const rnd = learnSeeded(seed);
-    let out = '';
-    for (let i = 0; i < count; i++) {
-        const x = 18 + rnd() * (width - 36);
-        const y = 18 + rnd() * (height - 36);
-        const col = colors[i % colors.length];
-        const k = 0.75 + rnd() * 0.7;
-        out += `<path d="M ${x.toFixed(1)} ${y.toFixed(1)} l ${(-4 * k).toFixed(1)} ${(-7 * k).toFixed(1)} M ${x.toFixed(1)} ${y.toFixed(1)} l 0 ${(-9 * k).toFixed(1)} M ${x.toFixed(1)} ${y.toFixed(1)} l ${(4 * k).toFixed(1)} ${(-6 * k).toFixed(1)}" fill="none" stroke="${col}" stroke-width="1.9" stroke-linecap="round" opacity=".5"/>`;
-    }
-    return out;
+function goLearn(view) {
+    learnView = view;
+    try { localStorage.setItem(LEARN_VIEW_KEY, view); } catch (e) { /* storage unavailable */ }
+    initLearnPage();
+    document.querySelector('#learn-trip h1').focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    const unit = LEARN_UNITS.find(u => u.id === view);
+    if (unit && learnDone(unit) > 0) showCurrentLevel();
 }
 
-function svgPetals(seed, count, width, height, color, shapes = 2) {
-    const rnd = learnSeeded(seed);
-    let out = '';
-    for (let i = 0; i < count; i++) {
-        const x = 12 + rnd() * (width - 24);
-        const y = 12 + rnd() * (height - 24);
-        const rot = Math.round(rnd() * 180);
-        const s = 0.7 + rnd() * 0.8;
-        if (i % 3 === 0) {
-            out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(2.2 * s).toFixed(1)}" fill="${color}" opacity=".62"/>`;
-        } else {
-            out += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(4.4 * s).toFixed(1)}" ry="${(2.2 * s).toFixed(1)}" fill="${color}" opacity=".58" transform="rotate(${rot} ${x.toFixed(1)} ${y.toFixed(1)})"/>`;
-        }
-    }
-    return out;
+function openLearnLevel(index) {
+    const unit = LEARN_UNITS.find(u => u.id === learnView);
+    const level = unit && unit.levels[index];
+    const done = learnDone(unit);
+    if (!level || index > done) return;
+    const dialog = document.getElementById('level-dialog');
+    const again = index < done;
+    const body = level.note
+        ? `<p>The panda opens the bottle. You know every letter in this note, so try to read it.</p>
+            <div class="level-paper"><span lang="ja">${level.note.jp}</span></div>
+            <details class="level-answer"><summary>Check your reading</summary><p><strong>${level.note.romaji}</strong> ${level.note.en}</p></details>`
+        : `<p>Read each letter out loud. Move on when you can read all five without looking at the sound below.</p>
+            <ul class="level-kana">${DATA.hiragana.rows[level.row].map(k => `<li><span lang="ja">${k.c}</span><small>${k.r}</small></li>`).join('')}</ul>`;
+    dialog.innerHTML = `
+        <header class="level-head">
+            <div><small>${unit.name} · Level ${index + 1}</small><h2 id="level-title">${level.name}</h2></div>
+            <button type="button" class="level-close" data-close aria-label="Close"><i class='bx bx-x' aria-hidden="true"></i></button>
+        </header>
+        <div class="level-body">
+            ${body}
+            <div class="level-actions">
+                ${again ? '<button type="button" class="trip-btn" data-close>Back to the island</button>'
+                    : `<button type="button" class="trip-btn trip-btn--quiet" data-close>Not yet</button>
+                       <button type="button" class="trip-btn" data-finish="${index}">${level.note ? 'I read it' : 'I can read these'}</button>`}
+            </div>
+        </div>`;
+    dialog.showModal();
 }
 
-function svgPatch(x, y, rx, ry, fill, opacity = 0.5, rot = 0) {
-    return `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" opacity="${opacity}" transform="rotate(${rot} ${x} ${y})"/>`;
+function finishLearnLevel(index) {
+    const unit = LEARN_UNITS.find(u => u.id === learnView);
+    if (!unit || index !== learnDone(unit)) return;
+    learnProgress[unit.id] = index + 1;
+    saveLearnProgress();
+    const finished = index + 1 >= unit.levels.length;
+    playSound(finished ? 'finish' : 'correct');
+    document.getElementById('level-dialog').close();
+    initLearnPage();
+    document.getElementById('learn-status').textContent = finished
+        ? `${unit.name} finished. You earned its stamp.` : `Level ${index + 1} finished. Level ${index + 2} is open.`;
+    const next = document.querySelector(finished ? '#learn-trip .trip-back' : '#learn-trip .spot--level.is-current');
+    next.focus({ preventScroll: true });
+    showCurrentLevel();
 }
 
-// ── KYOTO BUILDINGS ────────────────────────────────────────────
-// Every building is drawn from its top-left corner at its natural size (see
-// LEARN_BUILDINGS) and scaled by svgBuilding(). `v` picks the colour variant.
-const NOREN_COLORS = ['#40546b', '#9c3a2c', '#4d6b4a', '#6b4a68', '#a8722a'];
-const ROOF_COLORS = [
-    ['#565a5c', '#3c4042', '#858a8a'],
-    ['#5f5148', '#41362f', '#8f7f73'],
-    ['#4c5a68', '#333f4b', '#7f8e9c']
-];
-
-// A pitched roof with flared eaves, ribs and a ridge.
-function svgRoof(x0, x1, top, eave, inset, [fill, dark, light], ribGap = 11) {
-    const l = x0 + inset;
-    const r = x1 - inset;
-    const count = Math.max(3, Math.round((x1 - x0) / ribGap));
-    let ribs = '';
-    for (let i = 1; i < count; i++) {
-        const t = i / count;
-        ribs += `M ${(l + (r - l) * t).toFixed(1)} ${top + 3} L ${(x0 + 4 + (x1 - x0 - 8) * t).toFixed(1)} ${eave - 3} `;
-    }
-    return `<path d="M ${x0} ${eave} Q ${x0 + inset * 0.7} ${eave - 5}, ${l} ${top} L ${r} ${top} Q ${x1 - inset * 0.7} ${eave - 5}, ${x1} ${eave} Z" fill="${fill}"/>
-        <path d="${ribs}" stroke="${dark}" stroke-width="1.6" opacity=".5"/>
-        <path d="M ${x0} ${eave} H ${x1}" stroke="${dark}" stroke-width="6" stroke-linecap="round"/>
-        <path d="M ${l - 3} ${top} H ${r + 3}" stroke="${light}" stroke-width="6" stroke-linecap="round"/>`;
-}
-
-function svgShoji(x, y, w, h, frame = '#8d6441', cols = 4, rows = 3) {
-    let d = '';
-    for (let i = 1; i < cols; i++) d += `M ${(x + w * i / cols).toFixed(1)} ${y} V ${y + h} `;
-    for (let i = 1; i < rows; i++) d += `M ${x} ${(y + h * i / rows).toFixed(1)} H ${x + w} `;
-    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#f3e6c9"/><path d="${d}" stroke="${frame}" stroke-width="1.1" opacity=".6"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${frame}" stroke-width="1.8"/>`;
-}
-
-// A dark doorway with a split cloth curtain.
-function svgNoren(x, y, w, h, color) {
-    const p = w / 3;
-    let cloth = '';
-    for (let i = 0; i < 3; i++) cloth += `<rect x="${(x + p * i + 0.7).toFixed(1)}" y="${y}" width="${(p - 1.4).toFixed(1)}" height="${(h * 0.52).toFixed(1)}" fill="${color}"/>`;
-    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#4a3426"/>${cloth}<circle cx="${x + w / 2}" cy="${(y + h * 0.26).toFixed(1)}" r="${(w * 0.11).toFixed(1)}" fill="#f4ead8"/>`;
-}
-
-function svgPaperLantern(x, y, r = 5) {
-    return `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${(r * 1.3).toFixed(1)}" fill="#c84426"/><path d="M ${x - r * 0.6} ${(y - r * 1.25).toFixed(1)} h ${r * 1.2} M ${x - r * 0.6} ${(y + r * 1.25).toFixed(1)} h ${r * 1.2}" stroke="#f1c56b" stroke-width="1.8"/>`;
-}
-
-const LEARN_BUILDINGS = {
-    // Long, low townhouse
-    machiya: { w: 150, h: 100, draw: v => svgMachiya(0, 0, 150, 100, { roof: ROOF_COLORS[v % 3][0], roofDark: ROOF_COLORS[v % 3][1], roofLight: ROOF_COLORS[v % 3][2], noren: NOREN_COLORS[v % 5] }) },
-
-    // Two-storey townhouse with a slatted upper window
-    townhouse: {
-        w: 122, h: 142, draw: v => {
-            let slats = '';
-            for (let x = 25; x < 98; x += 6) slats += `M ${x} 47 V 66 `;
-            return `<rect x="14" y="36" width="94" height="40" fill="#d9c4a0"/><rect x="21" y="45" width="80" height="23" rx="3" fill="#6b4a33"/><path d="${slats}" stroke="#e6d3b0" stroke-width="2.2"/>
-                ${svgRoof(4, 118, 6, 38, 15, ROOF_COLORS[v % 3])}
-                <rect x="9" y="88" width="104" height="50" fill="#a87a52"/>
-                ${svgShoji(15, 98, 32, 34)}${svgNoren(51, 96, 26, 42, NOREN_COLORS[(v + 1) % 5])}${svgShoji(81, 98, 27, 34, '#8d6441', 3)}
-                ${svgRoof(1, 121, 74, 90, 7, ROOF_COLORS[v % 3])}
-                ${svgPaperLantern(48, 103, 4.5)}${svgPaperLantern(80, 103, 4.5)}
-                <rect x="7" y="136" width="108" height="6" rx="2" fill="#7b5638"/>`;
-        }
-    },
-
-    // Thatched farmhouse
-    farmhouse: {
-        w: 168, h: 128, draw: () => {
-            let straw = '';
-            for (let i = 0; i < 17; i++) straw += `M ${(58 + i * 3.25).toFixed(1)} 16 L ${(12 + i * 9).toFixed(1)} 76 `;
-            return `<rect x="22" y="74" width="124" height="48" fill="#c9ad82"/><path d="M 22 98 H 146 M 52 74 V 122 M 116 74 V 122" stroke="#7a5536" stroke-width="4"/>
-                ${svgShoji(28, 84, 20, 34, '#7a5536', 2)}<rect x="58" y="84" width="52" height="38" fill="#5a3f2b"/>${svgShoji(62, 87, 21, 35, '#7a5536', 2)}${svgShoji(121, 84, 20, 34, '#7a5536', 2)}
-                <path d="M 2 82 Q 34 58, 54 12 L 114 12 Q 134 58, 166 82 Q 84 90, 2 82 Z" fill="#b8954f"/>
-                <path d="${straw}" stroke="#8d6d34" stroke-width="1.8" opacity=".55"/>
-                <path d="M 2 82 Q 84 90, 166 82 L 160 75 Q 84 83, 8 75 Z" fill="#87662f"/>
-                <rect x="48" y="7" width="72" height="11" rx="5" fill="#6f5a38"/><path d="M 60 3 L 66 21 M 82 3 L 86 21 M 102 3 L 108 21" stroke="#4f3d25" stroke-width="4.5" stroke-linecap="round"/>
-                <rect x="18" y="120" width="132" height="6" rx="2" fill="#7a5536"/>`;
-        }
-    },
-
-    // Open-front teahouse with a red parasol and bench
-    teahouse: {
-        w: 178, h: 118, draw: v => `<rect x="14" y="46" width="112" height="64" fill="#d8c19a"/><rect x="42" y="54" width="56" height="56" fill="#4a3426"/>
-                ${svgShoji(19, 56, 21, 46, '#7a5536', 2, 4)}${svgShoji(100, 56, 21, 46, '#7a5536', 2, 4)}
-                <rect x="42" y="92" width="56" height="18" fill="#8fa35e"/><path d="M 60 92 V 110 M 80 92 V 110" stroke="#5f7340" stroke-width="1.6"/>
-                <path d="M 42 55 H 98 V 68 Q 84 72, 70 68 Q 56 72, 42 68 Z" fill="${NOREN_COLORS[(v + 2) % 5]}"/>
-                ${svgRoof(2, 138, 8, 48, 26, ['#6d7c55', '#4b583a', '#9aa67c'])}
-                <rect x="9" y="108" width="122" height="7" rx="2" fill="#7a5536"/>
-                <path d="M 154 48 V 112" stroke="#6b4a33" stroke-width="3"/><path d="M 130 60 Q 154 28, 178 60 Z" fill="#c43c22"/><path d="M 146 60 Q 148 46, 154 43 M 162 60 Q 160 46, 154 43" fill="none" stroke="#ef9a78" stroke-width="1.6"/>
-                <rect x="138" y="98" width="34" height="7" rx="2" fill="#c43c22"/><path d="M 143 105 V 113 M 167 105 V 113" stroke="#6b4a33" stroke-width="3"/>`
-    },
-
-    // Small shop with a striped awning and hanging sign
-    shop: {
-        w: 128, h: 118, draw: v => {
-            const c = ['#b5476d', '#2d754b', '#c43c22', '#40546b'][v % 4];
-            let awning = '';
-            for (let i = 0; i < 8; i++) awning += `<path d="M ${12 + i * 13} 52 h 13 v 13 a 6.5 6.5 0 0 1 -13 0 Z" fill="${i % 2 ? '#fbf3e2' : c}"/>`;
-            return `<rect x="12" y="38" width="104" height="74" fill="#c49a6c"/><rect x="20" y="66" width="56" height="30" fill="#5a3f2b"/>
-                <path d="M 24 90 h 48" stroke="#e8c36a" stroke-width="7"/><g fill="#e9849f"><circle cx="30" cy="84" r="4"/><circle cx="54" cy="84" r="4"/></g><g fill="#a9c878"><circle cx="42" cy="84" r="4"/><circle cx="66" cy="84" r="4"/></g>
-                <rect x="17" y="94" width="62" height="16" fill="#8d6441"/>${svgNoren(84, 68, 26, 42, c)}
-                ${svgRoof(3, 125, 6, 40, 13, ROOF_COLORS[(v + 1) % 3])}
-                <rect x="38" y="24" width="52" height="19" rx="3" fill="#f6ead0" stroke="#7a5536" stroke-width="2.5"/><path d="M 48 33.5 h 32" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-dasharray="6 7"/>
-                ${awning}<rect x="8" y="109" width="112" height="6" rx="2" fill="#7b5638"/>`;
-        }
-    },
-
-    // White-walled storehouse with a diamond-tiled base
-    storehouse: {
-        w: 104, h: 122, draw: v => {
-            let tiles = '';
-            for (let x = 14; x < 90; x += 13) tiles += `M ${x} 88 l 13 26 M ${x + 13} 88 l -13 26 `;
-            return `<rect x="13" y="34" width="78" height="82" fill="#f5f0e4"/><rect x="13" y="88" width="78" height="26" fill="#4b5257"/><path d="${tiles}" stroke="#f1ece0" stroke-width="2.2"/>
-                <rect x="42" y="50" width="20" height="17" rx="1.5" fill="#4b5257"/><path d="M 49 50 V 67 M 55 50 V 67" stroke="#d9d2c2" stroke-width="1.6"/><rect x="37" y="47" width="5" height="23" fill="#d8d0be"/><rect x="62" y="47" width="5" height="23" fill="#d8d0be"/>
-                <path d="M 39 116 V 84 h 26 V 116 Z" fill="#6b4a33" stroke="#d8d0be" stroke-width="3"/><path d="M 52 85 V 116" stroke="#4a3426" stroke-width="2"/>
-                ${svgRoof(3, 101, 7, 37, 13, ROOF_COLORS[(v + 2) % 3])}<rect x="9" y="114" width="86" height="6" rx="2" fill="#8f8a7d"/>`;
-        }
-    },
-
-    // Wide two-winged inn
-    ryokan: {
-        w: 214, h: 132, draw: v => {
-            const roof = ROOF_COLORS[(v + 1) % 3];
-            return `<rect x="60" y="34" width="94" height="38" fill="#dcc7a3"/>${svgShoji(68, 43, 34, 22, '#7a5536', 4, 2)}${svgShoji(112, 43, 34, 22, '#7a5536', 4, 2)}
-                ${svgRoof(48, 166, 6, 37, 16, roof)}
-                <rect x="12" y="80" width="190" height="46" fill="#b98c61"/>${svgShoji(18, 90, 31, 30)}${svgShoji(53, 90, 31, 30)}${svgShoji(130, 90, 31, 30)}${svgShoji(165, 90, 31, 30)}
-                ${svgNoren(90, 88, 34, 38, NOREN_COLORS[(v + 3) % 5])}
-                ${svgRoof(2, 212, 66, 83, 12, roof, 13)}
-                <path d="M 78 82 Q 107 50, 136 82 Z" fill="${roof[0]}" stroke="${roof[2]}" stroke-width="4"/><circle cx="107" cy="73" r="4.5" fill="#e0b45a"/>
-                ${svgPaperLantern(86, 96)}${svgPaperLantern(128, 96)}<rect x="8" y="124" width="198" height="6" rx="2" fill="#7b5638"/>`;
-        }
-    },
-
-    // Vermilion shrine hall
-    shrine: {
-        w: 176, h: 140, draw: () => `<rect x="24" y="60" width="128" height="58" fill="#f7efe0"/>${svgShoji(50, 74, 24, 40, '#7a5536', 3, 4)}${svgShoji(102, 74, 24, 40, '#7a5536', 3, 4)}<rect x="76" y="72" width="24" height="46" fill="#4a3426"/>
-                <path d="M 28 60 V 118 M 47 60 V 118 M 129 60 V 118 M 148 60 V 118" stroke="#c43c22" stroke-width="7"/><path d="M 22 67 H 154" stroke="#c43c22" stroke-width="7"/><path d="M 22 104 H 74 M 102 104 H 154" stroke="#c43c22" stroke-width="4"/>
-                <path d="M 68 72 Q 88 84, 108 72" fill="none" stroke="#e9d9a8" stroke-width="5"/><path d="M 79 78 l -3 9 h 6 Z M 97 78 l -3 9 h 6 Z" fill="#fffaf0"/>
-                ${svgRoof(2, 174, 14, 60, 34, ['#5e6f66', '#3e4c45', '#8fa096'])}
-                <path d="M 60 60 Q 88 24, 116 60 Z" fill="#6d8076" stroke="#e0b45a" stroke-width="3"/><circle cx="88" cy="50" r="5" fill="#e0b45a"/>
-                <path d="M 52 16 L 40 2 M 124 16 L 136 2" stroke="#e0b45a" stroke-width="4" stroke-linecap="round"/>
-                <rect x="14" y="117" width="148" height="9" fill="#b7b19f"/><rect x="64" y="126" width="48" height="6" fill="#cbc5b2"/><rect x="58" y="132" width="60" height="6" fill="#b7b19f"/>`
-    },
-
-    // Five-storey pagoda
-    pagoda: {
-        w: 136, h: 236, draw: () => {
-            let out = '<path d="M 68 0 V 34" stroke="#c8932f" stroke-width="4" stroke-linecap="round"/><path d="M 61 10 h 14 M 60 17 h 16 M 59 24 h 18" stroke="#e0b45a" stroke-width="3" stroke-linecap="round"/>';
-            for (let i = 4; i >= 0; i--) {
-                const half = 40 + i * 6;
-                const top = 30 + i * 38;
-                const body = half - 18;
-                out += `<rect x="${68 - body}" y="${top + 17}" width="${body * 2}" height="25" fill="#f3e6c9"/><path d="M ${68 - body + 2} ${top + 17} v 25 M ${68 + body - 2} ${top + 17} v 25 M ${68 - 9} ${top + 17} v 25 M ${68 + 9} ${top + 17} v 25 M ${68 - body} ${top + 37} h ${body * 2}" stroke="#a8442c" stroke-width="4"/>`;
-            }
-            for (let i = 4; i >= 0; i--) {
-                const half = 40 + i * 6;
-                const top = 30 + i * 38;
-                out += svgRoof(68 - half, 68 + half, top, top + 17, 20, ROOF_COLORS[0], 10);
-            }
-            return `${out}<rect x="16" y="224" width="104" height="10" rx="2" fill="#b7b19f"/>`;
-        }
-    },
-
-    // Kinkaku-style golden pavilion
-    pavilion: {
-        w: 150, h: 148, draw: () => {
-            const tier = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>${svgShoji(x + 8, y + 7, w / 2 - 12, h - 11, '#a87324', 3, 2)}${svgShoji(x + w / 2 + 4, y + 7, w / 2 - 12, h - 11, '#a87324', 3, 2)}<path d="M ${x - 5} ${y + h} h ${w + 10}" stroke="#a87324" stroke-width="4"/>`;
-            const roof = ['#8a6a3c', '#5e4524', '#c9a25a'];
-            return `<path d="M 75 16 V 6 M 67 7 q 8 -9 16 0" stroke="#c8932f" stroke-width="4" fill="none" stroke-linecap="round"/>
-                ${tier(46, 34, 58, 25, '#efc75c')}${svgRoof(36, 114, 15, 36, 28, roof, 9)}
-                ${tier(29, 74, 92, 26, '#e7b74c')}${svgRoof(16, 134, 60, 76, 17, roof, 10)}
-                ${tier(22, 112, 106, 27, '#d9c39a')}${svgRoof(10, 140, 101, 113, 8, roof, 11)}
-                <rect x="12" y="138" width="126" height="8" rx="2" fill="#b7b19f"/>`;
-        }
-    }
-};
-
-function svgBuilding(kind, x, y, s = 1, v = 0) {
-    const b = LEARN_BUILDINGS[kind];
-    const shadow = kind === 'machiya' ? '' : `<ellipse cx="${b.w / 2 + 6}" cy="${b.h - 3}" rx="${b.w * 0.52}" ry="11" fill="#24321f" opacity=".2"/>`;
-    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(3)})">${shadow}${b.draw(v)}</g>`;
-}
-
-// ── DISTRICTS ──────────────────────────────────────────────────
-// What each district is made of. Buildings are dealt out in turn, so a map
-// always shows a mix rather than the same house over and over.
-const LEARN_DISTRICTS = {
-    torii:  { buildings: ['shop', 'townhouse', 'teahouse', 'machiya', 'storehouse', 'ryokan'], trees: ['green', 'maple', 'pine', 'cherry'], extra: 'torii', petals: '#d28a44' },
-    bamboo: { buildings: ['farmhouse', 'teahouse', 'storehouse', 'ryokan', 'farmhouse', 'machiya'], trees: ['green', 'pine', 'willow'], extra: 'bamboo', petals: '#8fb565' },
-    maple:  { buildings: ['townhouse', 'ryokan', 'shop', 'machiya', 'teahouse', 'townhouse', 'storehouse'], trees: ['maple', 'amber', 'maple', 'green'], extra: 'none', petals: '#d9803c' },
-    sakura: { buildings: ['teahouse', 'storehouse', 'farmhouse', 'shrine', 'ryokan', 'machiya'], trees: ['cherry', 'cherry', 'pine', 'green'], extra: 'zen', petals: '#eaa0b8' }
-};
-
-// The one big sight in each district, fitted to the space the road leaves.
-function svgLandmark(themeName, f, uid, T) {
-    const centred = (kind, cx, cy, maxW, maxH) => {
-        const b = LEARN_BUILDINGS[kind];
-        const s = Math.min(maxW / b.w, maxH / b.h, 1.75);
-        return svgBuilding(kind, cx - b.w * s / 2, cy - b.h * s / 2, s);
-    };
-    const { x, y, rx, ry } = f;
-    const roomy = rx > 200;
-    const red = { deck: '#c0492c', rail: '#8f2f1a', railTop: '#dc6a47' };
-
-    if (themeName === 'bamboo') {
-        return svgPond(x, y, rx, ry, uid) + svgBridge(x, y + ry * 0.1, rx * 1.3, -7, red)
-            + (rx > 80 ? svgBoat(x + rx * 0.52, y + ry * 0.48, 62, Math.min(1.2, rx / 140)) : '');
-    }
-    if (themeName === 'sakura') {
-        return svgPond(x, y + ry * 0.12, rx, ry * 0.88, uid, { koi: rx > 80 })
-            + svgPatch(x, y + ry * 0.24, rx * 0.56, ry * 0.3, '#a9bd86', 1)
-            + centred('pavilion', x, y - ry * 0.12, rx * 1.15, ry * 1.4)
-            + (roomy ? svgBridge(x - rx * 0.68, y + ry * 0.42, rx * 0.5, 16, red) : '');
-    }
-    const court = svgPatch(x, y + ry * 0.2, rx, ry * 0.86, T.sand, .95);
-    if (themeName === 'maple') {
-        return court + centred('pagoda', x, y - ry * 0.05, rx * 1.3, ry * 1.95)
-            + (rx > 100 ? svgTree(x - rx * 0.66, y + ry * 0.35, rx * 0.15, 'maple') + svgTree(x + rx * 0.66, y + ry * 0.35, rx * 0.15, 'maple', 20) : '')
-            + (roomy ? svgStoneLantern(x - rx * 0.4, y + ry * 0.72, 1.2) + svgStoneLantern(x + rx * 0.4, y + ry * 0.72, 1.2) : '');
-    }
-    return court + centred('shrine', x, y - ry * (roomy ? 0.22 : 0.05), rx * 1.6, ry * 1.4)
-        + (roomy ? svgTorii(x, y + ry * 0.68, 1.35) + svgStoneLantern(x - rx * 0.42, y + ry * 0.68, 1.2) + svgStoneLantern(x + rx * 0.42, y + ry * 0.68, 1.2) : '');
-}
-
-// Lays out scenery around whichever road the unit was given.
-function buildLearnScene(unit, road, layout, seed, uid, T) {
-    const { width: W, height: H, top, wide } = layout;
-    const spread = W / layout.baseWidth;
-    const district = LEARN_DISTRICTS[unit.theme];
-    let rnd = learnSeeded(seed * 31 + unit.id * 977 + (wide ? 0 : 13));
-    const roadPts = sampleLearnPath([road.lead, ...road.segs, road.exit].join(' '));
-    const lanePts = (road.lanes || []).flatMap(d => sampleLearnPath(d, 50));
-    const laneGap = (road.laneWidth || 0) / 2 + 6;
-    const f = road.feature;
-
-    // Reserved: the landmark, checkpoint labels and any gate posts.
-    const taken = [{ x: f.x - f.rx - 16, y: f.y - f.ry - 14, w: f.rx * 2 + 34, h: f.ry * 2 + 34 }];
-    taken.push(...layout.reserved);
-    road.stops.forEach(([x, y, side]) => {
-        const lw = wide ? 130 : 118;
-        if (side === 'below') taken.push({ x: x - lw / 2, y: y + 50, w: lw, h: 68 });
-        else taken.push({ x: side === 'left' ? x - 64 - lw : x + 64, y: y - 32, w: lw, h: 64 });
+function setupLearnPage() {
+    const root = document.getElementById('learn-trip');
+    const dialog = document.getElementById('level-dialog');
+    if (!root || !dialog) return;
+    loadLearnState();
+    root.addEventListener('click', ev => {
+        const target = ev.target.closest('[data-go], [data-level]');
+        if (!target) return;
+        if (target.dataset.go) goLearn(target.dataset.go);
+        else openLearnLevel(Number(target.dataset.level));
     });
-    (road.gates || []).forEach(y => taken.push({ x: W / 2 - 140, y: y - 45, w: 280, h: 125 }));
-
-    const nearest = (r, pts) => pts.reduce((m, [px, py]) => {
-        const dx = Math.max(r.x - px, 0, px - r.x - r.w);
-        const dy = Math.max(r.y - py, 0, py - r.y - r.h);
-        return Math.min(m, dx * dx + dy * dy);
-    }, Infinity);
-    const free = (r, pad) =>
-        !taken.some(t => r.x < t.x + t.w + pad && r.x + r.w + pad > t.x && r.y < t.y + t.h + pad && r.y + r.h + pad > t.y)
-        && nearest(r, roadPts) > 58 * 58 && nearest(r, lanePts) > laneGap * laneGap;
-
-    let zone = [top, H];
-    const items = [];
-    const peers = {};
-    // Tries many spots and keeps the one furthest from others of its kind.
-    const place = (group, w, h, pad, draw, picks = 8) => {
-        const same = peers[group] || (peers[group] = []);
-        let best = null;
-        for (let i = 0, found = 0; i < 140 && found < picks; i++) {
-            const r = { x: 12 + rnd() * (W - w - 24), y: zone[0] + 14 + rnd() * (zone[1] - zone[0] - h - 28), w, h };
-            if (r.y < 4) continue;
-            if (!free(r, pad)) continue;
-            found++;
-            const cx = r.x + w / 2;
-            const cy = r.y + h / 2;
-            const d = same.length ? Math.min(...same.map(([a, b]) => Math.hypot(a - cx, b - cy))) : rnd() * 100;
-            if (!best || d > best.d) best = { r, d, cx, cy };
-        }
-        if (!best) return false;
-        taken.push(best.r);
-        same.push([best.cx, best.cy]);
-        items.push({ z: best.r.y + h, svg: draw(best.r.x, best.r.y) });
-        return true;
-    };
-
-    const start = Math.floor(rnd() * district.buildings.length);
-    const scale = wide ? 1.04 : 0.56;
-    const total = Math.round((wide ? (road.lanes ? 15 : 11) : 9) * spread);
-    for (let i = 0; i < total; i++) {
-        const kind = district.buildings[(start + i) % district.buildings.length];
-        const b = LEARN_BUILDINGS[kind];
-        const v = Math.floor(rnd() * 30);
-        const s = scale * (0.94 + rnd() * 0.12);
-        place('building', b.w * s, b.h * s, wide ? 14 : 7, (x, y) => svgBuilding(kind, x, y, s, v), 14);
-    }
-
-    const k = wide ? 1 : 0.55;
-    if (district.extra === 'torii') {
-        for (let i = 0; i < 3; i++) place('extra', 116 * k, 74 * k, 8, (x, y) => svgTorii(x + 58 * k, y + 28 * k, k));
-    } else if (district.extra === 'bamboo') {
-        for (let i = 0; i < (wide ? 9 : 6); i++) place('extra', 116 * k, 150 * k, 0, (x, y) => svgBamboo(x + 54 * k, y + 133 * k, k), 3);
-    } else if (district.extra === 'zen') {
-        const zw = wide ? 190 : 92;
-        const zh = wide ? 118 : 76;
-        place('extra', zw + 10, zh + 12, 6, (x, y) => svgZenGarden(uid, Math.round(x), Math.round(y), zw, zh, wide ? [[58, 62, 19], [132, 54, 15]] : [[46, 38, 11]]));
-    }
-
-    for (let i = 0; i < Math.round((wide ? 5 : 4) * spread); i++) place('lantern', 38 * k * 1.1, 66 * k * 1.1, 5, (x, y) => svgStoneLantern(x + 19 * k * 1.1, y + 41 * k * 1.1, k * 1.1), 4);
-    for (let i = 0; i < Math.round((wide ? 28 : 18) * spread); i++) {
-        const type = district.trees[i % district.trees.length];
-        const r = (wide ? 24 : 14) + rnd() * (wide ? 16 : 8);
-        const rot = Math.round(rnd() * 50 - 25);
-        place('tree', r * 2.2, r * 2.3, 3, (x, y) => svgTree(Math.round(x + r * 1.05), Math.round(y + r * 1.1), Math.round(r), type, rot), 3);
-    }
-    for (let i = 0; i < 4; i++) {
-        const r = (wide ? 16 : 9) + rnd() * 6;
-        place('rock', r * 2.2, r * 2.2, 4, (x, y) => svgRock(x + r, y + r, r, i), 2);
-    }
-
-    // The approach above the first checkpoint has its own dice, so its height
-    // can change with the screen without moving anything further down.
-    zone = [0, top + 40];
-    rnd = learnSeeded(seed * 17 + unit.id * 401);
-    const share = (W * top) / (layout.baseWidth * layout.baseHeight);
-    for (let i = 0; i < Math.round(share * 11); i++) {
-        const kind = district.buildings[(start + total + i) % district.buildings.length];
-        const b = LEARN_BUILDINGS[kind];
-        const v = Math.floor(rnd() * 30);
-        place('building', b.w * scale, b.h * scale, wide ? 14 : 7, (x, y) => svgBuilding(kind, x, y, scale, v), 14);
-    }
-    for (let i = 0; i < Math.round(share * 34); i++) {
-        const type = district.trees[i % district.trees.length];
-        const r = (wide ? 22 : 13) + rnd() * (wide ? 14 : 7);
-        place('tree', r * 2.2, r * 2.3, 4, (x, y) => svgTree(Math.round(x + r * 1.05), Math.round(y + r * 1.1), Math.round(r), type, 0), 3);
-    }
-    items.sort((a, b) => a.z - b.z);
-
-    const lanes = (road.lanes || []).map(d => `<path d="${d}" stroke="#c6bca4" stroke-width="${road.laneWidth}"/>`).join('')
-        + (road.lanes || []).map(d => `<path d="${d}" stroke="#ece4d0" stroke-width="${road.laneWidth - 8}"/>`).join('');
-    const gates = (road.gates || []).map(y =>
-        svgStoneLantern(W / 2 - (wide ? 115 : 100), y + 14, wide ? 1.1 : 0.7) + svgStoneLantern(W / 2 + (wide ? 115 : 100), y + 14, wide ? 1.1 : 0.7) + svgTorii(W / 2, y, road.gateScale)).join('');
-
-    return {
-        under: `${svgPatch(W * 0.18, top + 230, W * 0.26, 170, T.patchA, .55, -8)}${svgPatch(W * 0.84, H * 0.72, W * 0.24, H * 0.18, T.patchB, .4, 10)}
-            ${svgTufts(seed % 9000 + 11, Math.round((wide ? 60 : 32) * spread), W, H, ['#8fae76', '#7a9f62', '#a9c18b', '#6f955b'])}
-            ${svgPetals(seed % 7000 + 29, Math.round((wide ? 34 : 18) * spread), W, H, district.petals, 1)}
-            <g fill="none" stroke-linecap="round" stroke-linejoin="round">${lanes}</g>${svgLandmark(unit.theme, f, uid, T)}${items.map(i => i.svg).join('')}`,
-        over: gates
-    };
-}
-
-function buildLearnMapSvg(unit, layout, road, seed, groundBelow) {
-    const theme = LEARN_THEMES[unit.theme];
-    const uid = `learn-u${unit.id}`;
-    const { width: W, height: H } = layout;
-    // Gold studs mark the road as far as the learner has reached: up to the
-    // current checkpoint, or the whole road once the unit is finished.
-    const roadPath = [road.lead, ...road.segs, road.exit].join(' ');
-    const reached = unit.current >= 0 ? unit.current + 1 : unit.done;
-    const progressPath = unit.done >= road.segs.length ? roadPath
-        : reached > 0 ? [road.lead, ...road.segs.slice(0, reached)].join(' ') : '';
-
-    const defs = `
-        <defs>
-            <linearGradient id="ground-${uid}" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="${theme.ground[0]}"/>
-                <stop offset="0.6" stop-color="${theme.ground[1]}"/>
-                <stop offset="1" stop-color="${groundBelow || theme.ground[2]}"/>
-            </linearGradient>
-            <radialGradient id="pond-${uid}" cx="0.36" cy="0.3" r="0.82">
-                <stop offset="0" stop-color="${theme.waterLight}"/>
-                <stop offset="0.58" stop-color="${theme.water}"/>
-                <stop offset="1" stop-color="#5c8b88"/>
-            </radialGradient>
-            <linearGradient id="gold-${uid}" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#f6d985"/>
-                <stop offset="0.5" stop-color="#e7b74c"/>
-                <stop offset="1" stop-color="#c8932f"/>
-            </linearGradient>
-            <pattern id="grain-${uid}" width="46" height="46" patternUnits="userSpaceOnUse">
-                <circle cx="6" cy="8" r="1.25" fill="#fffdf4" opacity=".34"/>
-                <circle cx="27" cy="22" r="1.05" fill="#425339" opacity=".16"/>
-                <circle cx="38" cy="41" r="0.95" fill="#fffdf4" opacity=".28"/>
-                <path d="M 12 33 h 6 M 34 6 h 5" stroke="#425339" stroke-width="1" stroke-linecap="round" opacity=".1"/>
-            </pattern>
-        </defs>`;
-
-    const scene = buildLearnScene(unit, road, layout, seed, uid, theme);
-
-    const roadSvg = `
-        <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-            <path d="${roadPath}" stroke="#24321f" stroke-width="96" opacity=".2" transform="translate(4 9)"/>
-            <path d="${roadPath}" stroke="#e9e1ce" stroke-width="100"/>
-            <path d="${roadPath}" stroke="#c6bca4" stroke-width="91"/>
-            <path d="${roadPath}" stroke="#4d5551" stroke-width="82"/>
-            <path d="${roadPath}" stroke="#69726d" stroke-width="74"/>
-            <path d="${roadPath}" stroke="#7b8680" stroke-width="34" opacity=".24"/>
-            <path d="${roadPath}" stroke="#dad2bf" stroke-width="4.4" stroke-dasharray="0.1 24" opacity=".9"/>
-            ${progressPath ? `<path d="${progressPath}" stroke="#f3c869" stroke-width="6.2" stroke-dasharray="0.1 24"/>` : ''}
-        </g>`;
-
-    return `<svg class="map-art" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-        ${defs}
-        <rect width="${W}" height="${H}" fill="url(#ground-${uid})"/>
-        ${scene.under}
-        ${roadSvg}
-        ${scene.over}
-        <rect width="${W}" height="${H}" fill="url(#grain-${uid})"/>
-    </svg>`;
-}
-
-let learnFit = '';
-let learnResizeTimer = 0;
-
-window.addEventListener('resize', () => {
-    clearTimeout(learnResizeTimer);
-    learnResizeTimer = setTimeout(() => initLearnPage(), 140);
-});
-
-function initLearnPage(reshuffle = false) {
-    const root = document.getElementById('learn-units');
-    const hero = document.getElementById('learn-hero');
-    // Nothing to measure while another page is showing; showPage() calls back.
-    if (!root || !hero || !root.offsetWidth) return;
-
-    const roadPlan = linkLearnPlans(getLearnRoadPlan(reshuffle));
-    const shuffleBtn = document.getElementById('learn-shuffle');
-    if (shuffleBtn) shuffleBtn.onclick = () => initLearnPage(true);
-
-    // ── Journey overview ──────────────────────────
-    const totalCheckpoints = LEARN_UNITS.reduce((n, u) => n + u.checkpoints.length, 0);
-    const doneCheckpoints = LEARN_UNITS.reduce((n, u) => n + Math.min(u.done, u.checkpoints.length), 0);
-    const percent = totalCheckpoints ? Math.round((doneCheckpoints / totalCheckpoints) * 100) : 0;
-
-    const progressText = document.getElementById('learn-progress-text');
-    const progressPct = document.getElementById('learn-progress-pct');
-    const progressFill = document.getElementById('learn-progress-fill');
-    const progressBar = document.getElementById('learn-progress');
-    if (progressText) progressText.textContent = `${doneCheckpoints} of ${totalCheckpoints} checkpoints complete`;
-    if (progressPct) progressPct.textContent = `${percent}%`;
-    if (progressFill) progressFill.style.width = `${(doneCheckpoints / totalCheckpoints) * 100}%`;
-    if (progressBar) progressBar.setAttribute('aria-valuenow', String(percent));
-
-    // ── Kyoto road maps ───────────────────────────
-    const pageWidth = root.offsetWidth;
-    const fit = `${pageWidth}x${hero.offsetHeight}`;
-    if (fit === learnFit && !reshuffle) return;
-    // Checkpoints pop in on the first drawing only, not on every resize.
-    root.classList.toggle('is-refit', learnFit !== '' && !reshuffle);
-    learnFit = fit;
-
-    const base = getLearnLayout(pageWidth);
-    const units = px => px / base.scale;
-    const heroBox = root.getBoundingClientRect();
-    const heroRects = [...hero.children].map(el => {
-        const b = el.getBoundingClientRect();
-        return { x: units(b.left - heroBox.left) - 12, y: 0, w: units(b.width) + 24, h: units(b.bottom - heroBox.top) + 14 };
+    dialog.addEventListener('click', ev => {
+        const finish = ev.target.closest('[data-finish]');
+        if (finish) finishLearnLevel(Number(finish.dataset.finish));
+        else if (ev.target === dialog || ev.target.closest('[data-close]')) dialog.close();
     });
-    const gateWidth = Math.min(pageWidth - 28, 470);
-    const gateHeight = 142;
-
-    let endX = pageWidth / 2;
-    root.innerHTML = LEARN_UNITS.map((unit, u) => {
-        const plan = roadPlan[u % roadPlan.length];
-        const heroUnits = units(hero.offsetHeight);
-        const top = Math.round(u === 0
-            ? heroUnits + units(gateHeight) + 70
-            : Math.max(base.wide ? 400 : 310, units(gateHeight) + 176));
-        const layout = { ...base, top, height: top + base.baseHeight };
-        const road = getLearnRoad(plan, layout, top);
-        const previous = u > 0 ? getLearnRoad(roadPlan[(u - 1) % roadPlan.length], layout, -base.baseHeight) : null;
-        road.lead = getLearnLead(road, previous, heroUnits + 34);
-
-        endX = parseFloat(road.exit.match(/(-?[\d.]+) -?[\d.]+$/)[1]) * base.scale;
-
-        // The district gate stands over the road, just above checkpoint 1.
-        const gateX = Math.min(pageWidth - gateWidth / 2 - 14, Math.max(gateWidth / 2 + 14, parseFloat(road.start.slice(2)) * base.scale));
-        const gateFoot = top - 26;
-        layout.reserved = [
-            { x: units(gateX - gateWidth / 2) - 8, y: gateFoot - units(gateHeight), w: units(gateWidth) + 16, h: units(gateHeight) + 8 },
-            { x: layout.width - units(66), y: top, w: units(66), h: units(66) },
-            ...(u === 0 ? heroRects : [])
-        ];
-        const stopsHtml = unit.checkpoints.map((checkpoint, i) => {
-            let status = 'locked';
-            if (i < unit.done) status = 'done';
-            else if (i === unit.current) status = 'current';
-
-            const statusText = status === 'done' ? 'completed'
-                : status === 'current' ? 'up next — start here'
-                : 'locked';
-            const [x, y, side] = road.stops[i];
-            const style = [
-                `--x:${((x / layout.width) * 100).toFixed(3)}`,
-                `--y:${((y / layout.height) * 100).toFixed(3)}`,
-                `--i:${i}`
-            ].join(';');
-
-            let badge = '';
-            if (status === 'done') badge = `<span class="node-badge" aria-hidden="true"><i class='bx bx-check'></i></span>`;
-            else if (status === 'locked') badge = `<span class="node-badge" aria-hidden="true"><i class='bx bx-lock-keyhole'></i></span>`;
-
-            const callout = status === 'current'
-                ? `<span class="stop-callout" aria-hidden="true">Start here</span>` : '';
-            const ring = status === 'current' ? `<span class="node-ring" aria-hidden="true"></span>` : '';
-            // The panda waits at the current checkpoint, on the side without the sign.
-            const panda = status === 'current'
-                ? `<img class="road-panda${side === 'left' ? ' is-right' : ''}" src="mascot/panda-wave.svg" alt="">` : '';
-            const disabled = status === 'locked' ? ' disabled' : '';
-            const label = `Checkpoint ${i + 1}: ${checkpoint.name}`;
-            const aria = `${label} — ${statusText}`;
-
-            return `
-                    <div class="road-stop is-${status} label-${side}" style="${style}">
-                        ${callout}
-                        ${panda}
-                        <span class="node-base" aria-hidden="true"></span>
-                        <button type="button" class="stop-node"${disabled} title="${aria}" aria-label="${aria}">
-                            ${ring}
-                            <span class="stop-index" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
-                            <span class="stop-glyph">${checkpoint.glyph}</span>
-                            ${badge}
-                        </button>
-                        <span class="stop-plaque">
-                            <span class="stop-kicker">Checkpoint ${i + 1}</span>
-                            <span class="stop-name">${checkpoint.name}</span>
-                        </span>
-                    </div>`;
-        }).join('');
-
-        const completed = Math.min(unit.done, unit.checkpoints.length);
-        const pillIcon = unit.current >= 0 ? 'bx-play-circle' : 'bx-lock-keyhole';
-
-        return `
-                <article class="road-map" data-theme="${unit.theme}" aria-labelledby="unit-title-${unit.id}">
-                    <div class="map-scene" style="aspect-ratio:${layout.width} / ${layout.height}" role="group" aria-label="Unit ${unit.number}, ${unit.title}: a top-to-bottom Kyoto road through ${unit.district} with five checkpoints.">
-                        ${buildLearnMapSvg(unit, layout, road, plan.seed, LEARN_UNITS[u + 1] ? LEARN_THEMES[LEARN_UNITS[u + 1].theme].ground[0] : '')}
-                        <span class="map-compass" style="top:calc(${(top / layout.height * 100).toFixed(3)}% + 12px)" aria-hidden="true"><span>北</span></span>
-                        <header class="map-gate" style="left:${gateX.toFixed(1)}px;top:${(gateFoot / layout.height * 100).toFixed(3)}%;width:${gateWidth}px">
-                            <div class="gate-board">
-                                <span class="unit-badge" aria-hidden="true"><small>Unit</small>${unit.number}</span>
-                                <div class="unit-title">
-                                    <h2 id="unit-title-${unit.id}">${unit.title}<span class="unit-jp" lang="ja">${unit.jp}</span></h2>
-                                    <p><span class="map-district"><span lang="ja">${unit.districtJp}</span> · ${unit.district}</span></p>
-                                </div>
-                                <span class="unit-pill"><i class='bx ${pillIcon}'></i>${completed} / ${unit.checkpoints.length}</span>
-                            </div>
-                        </header>
-                        ${stopsHtml}
-                    </div>
-                </article>`;
-    }).join('');
-
-    // ── End of the road: the panda is back in Japan ──
-    const endWidth = Math.min(pageWidth - 28, 620);
-    const endLeft = Math.min(pageWidth - endWidth - 14, Math.max(14, endX - endWidth / 2));
-    root.insertAdjacentHTML('beforeend', `
-                <section class="road-end" style="background:${LEARN_THEMES[LEARN_UNITS[LEARN_UNITS.length - 1].theme].ground[2]}" aria-labelledby="road-end-title">
-                    <div class="road-end-card" style="width:${endWidth}px;margin-left:${endLeft.toFixed(1)}px">
-                        <div class="panda-scene panda-scene--goal"><img src="mascot/panda-home.svg" width="392" height="384" alt="The panda in Japan with a suitcase, saying tadaima, I'm home"></div>
-                        <div class="road-end-text">
-                            <span class="road-end-label">Last stop</span>
-                            <h2 id="road-end-title"><span lang="ja">ただいま！</span> I'm home!</h2>
-                            <p>Finish all ${totalCheckpoints} checkpoints and the panda is ready to go back to Japan and talk with everyone.</p>
-                        </div>
-                    </div>
-                </section>`);
+    learnNarrow.addEventListener('change', initLearnPage);
+    initLearnPage();
 }
 
 // =============================================
@@ -3977,7 +3117,7 @@ function initKanjiPage() {
 
 document.addEventListener('DOMContentLoaded', () => {
     initKanjiPage();
-    initLearnPage();
+    setupLearnPage();
     initLettersPage();
     initVocabPage();
     initGamesPage();
