@@ -2418,9 +2418,9 @@ function vocabPhraseCardHtml(phrase) {
     const learned = vocabLearned.phrases.has(phrase.id);
     const id = escapeHtml(phrase.id);
     return `
-        <article class="phrase-card${learned ? ' is-learned' : ''}">
+        <article class="phrase-card${learned ? ' is-learned' : ''}" data-cat-theme="${phrase.catId}">
             <div class="phrase-card-top">
-                <span class="phrase-cat-tag" data-cat-theme="${phrase.catId}"><i class='bx ${phrase.catIcon}'></i>${escapeHtml(phrase.catName)}</span>
+                <span class="phrase-cat-tag"><i class='bx ${phrase.catIcon}'></i>${escapeHtml(phrase.catName)}</span>
                 <button type="button" class="learn-toggle" data-kind="phrase" data-id="${id}" aria-pressed="${learned}" title="${learned ? 'Mark as not learned' : 'Mark as learned'}">
                     <i class='bx bx-check'></i><span>${learned ? 'Learned' : 'Learn'}</span>
                 </button>
@@ -2674,7 +2674,8 @@ function initVocabPage() {
 //  GAMES — GAME SHELF (entries with a "page" are playable)
 // =============================================
 
-// Placeholder cover art for each game (inline SVG, themed by the card colour).
+// Placeholder cover art for each game (inline SVG on a solid colour band).
+// currentColor is cream; class="ink" is the band colour, for marks on cream shapes.
 // Swap any entry for a real <img> later without touching the card layout.
 const GAME_ART = {
     'typing-test': `
@@ -2684,35 +2685,35 @@ const GAME_ART = {
             <rect x="202" y="22" width="3" height="27" rx="1.5" fill="currentColor" opacity="0.6"/>
             <rect x="62" y="58" width="196" height="60" rx="12" fill="#fff" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.5"/>
             ${[0, 1].map(row => Array.from({ length: 8 }, (_, i) =>
-                `<rect x="${72 + i * 22.3}" y="${66 + row * 17}" width="19" height="13" rx="3.5" fill="currentColor" opacity="${(i * 3 + row * 5) % 7 === 0 ? 0.85 : 0.15}"/>`).join('')).join('')}
-            <rect x="110" y="101" width="100" height="10" rx="4" fill="currentColor" opacity="0.28"/>
+                `<rect x="${72 + i * 22.3}" y="${66 + row * 17}" width="19" height="13" rx="3.5" class="ink" fill="currentColor" opacity="${(i * 3 + row * 5) % 7 === 0 ? 0.85 : 0.15}"/>`).join('')).join('')}
+            <rect x="110" y="101" width="100" height="10" rx="4" class="ink" fill="currentColor" opacity="0.28"/>
         </svg>`,
     'kana-match': `
         <svg viewBox="0 0 320 126" preserveAspectRatio="xMidYMid slice" focusable="false">
             <circle cx="290" cy="16" r="34" fill="currentColor" opacity="0.07"/>
             <circle cx="24" cy="114" r="26" fill="currentColor" opacity="0.06"/>
             <rect x="28" y="34" width="50" height="62" rx="11" fill="#fff" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.5"/>
-            <text x="53" y="77" text-anchor="middle" font-size="30" font-weight="700" fill="currentColor">あ</text>
+            <text x="53" y="77" text-anchor="middle" font-size="30" font-weight="700" class="ink" fill="currentColor">あ</text>
             <rect x="102" y="34" width="50" height="62" rx="11" fill="#fff" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.5"/>
             <text x="127" y="76" text-anchor="middle" font-size="26" font-weight="700" fill="#201d18">A</text>
-            <rect x="176" y="34" width="50" height="62" rx="11" fill="currentColor" opacity="0.15"/>
+            <rect x="176" y="34" width="50" height="62" rx="11" fill="currentColor" opacity="0.28"/>
             <circle cx="201" cy="65" r="7" fill="currentColor" opacity="0.55"/>
-            <rect x="250" y="34" width="50" height="62" rx="11" fill="currentColor" opacity="0.15"/>
+            <rect x="250" y="34" width="50" height="62" rx="11" fill="currentColor" opacity="0.28"/>
             <circle cx="275" cy="65" r="7" fill="currentColor" opacity="0.55"/>
-            <circle cx="90" cy="32" r="11" fill="currentColor"/>
-            <path d="M85 32.5 l3.4 3.6 l6.6 -7.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="90" cy="32" r="11" class="cut" fill="currentColor"/>
+            <path d="M85 32.5 l3.4 3.6 l6.6 -7.2" class="ink" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>`,
     'katakana-flash': `
         <svg viewBox="0 0 320 126" preserveAspectRatio="xMidYMid slice" focusable="false">
             <circle cx="44" cy="20" r="30" fill="currentColor" opacity="0.07"/>
             <g transform="rotate(-9 128 64)">
-                <rect x="76" y="30" width="108" height="72" rx="12" fill="currentColor" opacity="0.16"/>
+                <rect x="76" y="30" width="108" height="72" rx="12" fill="currentColor" opacity="0.25"/>
             </g>
             <g transform="rotate(5 130 66)">
-                <rect x="86" y="34" width="108" height="72" rx="12" fill="#fff" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.5"/>
+                <rect x="86" y="34" width="108" height="72" rx="12" fill="currentColor" opacity="0.5"/>
             </g>
             <rect x="102" y="26" width="114" height="76" rx="13" fill="#fff" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.5"/>
-            <text x="159" y="76" text-anchor="middle" font-size="40" font-weight="700" fill="currentColor">カ</text>
+            <text x="159" y="76" text-anchor="middle" font-size="40" font-weight="700" class="ink" fill="currentColor">カ</text>
             <text x="159" y="94" text-anchor="middle" font-size="10" font-weight="700" fill="#988f80" letter-spacing="1.6">KA</text>
             <g stroke="currentColor" stroke-width="3.5" stroke-linecap="round" opacity="0.55">
                 <line x1="16" y1="46" x2="50" y2="46"/>
@@ -2729,15 +2730,15 @@ const GAME_ART = {
         <svg viewBox="0 0 320 126" preserveAspectRatio="xMidYMid slice" focusable="false">
             <circle cx="284" cy="106" r="34" fill="currentColor" opacity="0.07"/>
             <circle cx="84" cy="64" r="40" fill="#fff" stroke="currentColor" stroke-opacity="0.3" stroke-width="1.5"/>
-            <circle cx="84" cy="64" r="29" fill="currentColor" opacity="0.12"/>
-            <text x="84" y="77" text-anchor="middle" font-size="34" font-weight="700" fill="currentColor">ぬ</text>
+            <circle cx="84" cy="64" r="29" class="ink" fill="currentColor" opacity="0.12"/>
+            <text x="84" y="77" text-anchor="middle" font-size="34" font-weight="700" class="ink" fill="currentColor">ぬ</text>
             <path d="M118 32 A 36 36 0 0 1 133 57" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
             <path d="M124 20 A 50 50 0 0 1 144 51" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity="0.3"/>
-            <rect x="162" y="38" width="132" height="14" rx="7" fill="currentColor" opacity="0.14"/>
+            <rect x="162" y="38" width="132" height="14" rx="7" fill="currentColor" opacity="0.3"/>
             <rect x="162" y="38" width="78" height="14" rx="7" fill="currentColor"/>
             <circle cx="170" cy="80" r="8" fill="none" stroke="currentColor" stroke-width="2.2"/>
             <path d="M170 75.5 v4.5 l3 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-            <text x="187" y="86" font-size="18" font-weight="700" fill="#201d18">0:07</text>
+            <text x="187" y="86" font-size="18" font-weight="700" fill="currentColor">0:07</text>
             <g fill="currentColor">
                 <circle cx="258" cy="80" r="2.8" opacity="0.3"/>
                 <circle cx="271" cy="80" r="2.8" opacity="0.5"/>
@@ -2748,70 +2749,69 @@ const GAME_ART = {
         <svg viewBox="0 0 320 126" preserveAspectRatio="xMidYMid slice" focusable="false">
             <circle cx="36" cy="104" r="30" fill="currentColor" opacity="0.07"/>
             <rect x="42" y="24" width="92" height="82" rx="14" fill="#fff" stroke="currentColor" stroke-opacity="0.42" stroke-width="1.5"/>
-            <text x="88" y="84" text-anchor="middle" font-size="46" font-weight="700" fill="currentColor">漢</text>
+            <text x="88" y="84" text-anchor="middle" font-size="46" font-weight="700" class="ink" fill="currentColor">漢</text>
             <line x1="142" y1="62" x2="162" y2="62" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="0.1 8" opacity="0.7"/>
             <rect x="166" y="44" width="118" height="36" rx="18" fill="currentColor"/>
-            <text x="225" y="67" text-anchor="middle" font-size="14" font-weight="600" fill="#fff">meaning</text>
-            <rect x="180" y="92" width="92" height="7" rx="3.5" fill="currentColor" opacity="0.22"/>
-            <rect x="196" y="105" width="60" height="7" rx="3.5" fill="currentColor" opacity="0.14"/>
+            <text x="225" y="67" text-anchor="middle" font-size="14" font-weight="700" class="ink" fill="currentColor">meaning</text>
+            <rect x="180" y="92" width="92" height="7" rx="3.5" fill="currentColor" opacity="0.45"/>
+            <rect x="196" y="105" width="60" height="7" rx="3.5" fill="currentColor" opacity="0.3"/>
             <path d="M288 86 l2.8 8.2 l8.2 2.8 l-8.2 2.8 l-2.8 8.2 l-2.8 -8.2 l-8.2 -2.8 l8.2 -2.8 z" fill="currentColor" opacity="0.75"/>
         </svg>`,
     'radical-hunt': `
         <svg viewBox="0 0 320 126" preserveAspectRatio="xMidYMid slice" focusable="false">
             <circle cx="290" cy="18" r="30" fill="currentColor" opacity="0.07"/>
-            <text x="74" y="78" text-anchor="middle" font-size="36" font-weight="600" fill="#655d50">語</text>
-            <text x="154" y="78" text-anchor="middle" font-size="38" font-weight="700" fill="#201d18">読</text>
-            <text x="234" y="78" text-anchor="middle" font-size="36" font-weight="600" fill="#655d50">話</text>
-            <rect x="130" y="46" width="19" height="40" rx="7" fill="currentColor" opacity="0.22"/>
-            <circle cx="141" cy="64" r="25" fill="currentColor" fill-opacity="0.08" stroke="currentColor" stroke-width="3.5"/>
-            <line x1="159" y1="82" x2="176" y2="99" stroke="currentColor" stroke-width="6.5" stroke-linecap="round"/>
+            <text x="74" y="78" text-anchor="middle" font-size="36" font-weight="600" fill="currentColor" opacity="0.75">語</text>
+            <text x="234" y="78" text-anchor="middle" font-size="36" font-weight="600" fill="currentColor" opacity="0.75">話</text>
+            <line x1="170" y1="80" x2="188" y2="98" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>
+            <circle cx="154" cy="64" r="32" fill="currentColor"/>
+            <text x="154" y="78" text-anchor="middle" font-size="38" font-weight="700" class="ink" fill="currentColor">読</text>
             <path d="M284 50 v14 M277 57 h14" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
         </svg>`,
     'word-builder': `
         <svg viewBox="0 0 320 126" preserveAspectRatio="xMidYMid slice" focusable="false">
             <circle cx="262" cy="63" r="36" fill="#fff" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.5"/>
-            <path d="M240 48 l-2 -16 l14 9 z" fill="currentColor"/>
-            <path d="M284 48 l2 -16 l-14 9 z" fill="currentColor"/>
+            <path d="M230 54 l1 -34 l25 13 z" fill="currentColor"/>
+            <path d="M294 54 l-1 -34 l-25 13 z" fill="currentColor"/>
             <circle cx="250" cy="60" r="2.6" fill="#201d18"/>
             <circle cx="274" cy="60" r="2.6" fill="#201d18"/>
             <path d="M258 69 l4 3 l4 -3" fill="none" stroke="#201d18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-            <g stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.75">
+            <g class="ink" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.75">
                 <line x1="232" y1="68" x2="244" y2="69"/>
                 <line x1="230" y1="76" x2="244" y2="74"/>
                 <line x1="292" y1="68" x2="280" y2="69"/>
                 <line x1="294" y1="76" x2="280" y2="74"/>
             </g>
             <rect x="26" y="38" width="48" height="56" rx="10" fill="#fff" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.5"/>
-            <text x="50" y="75" text-anchor="middle" font-size="27" font-weight="700" fill="currentColor">ね</text>
+            <text x="50" y="75" text-anchor="middle" font-size="27" font-weight="700" class="ink" fill="currentColor">ね</text>
             <rect x="82" y="38" width="48" height="56" rx="10" fill="#fff" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.5"/>
-            <text x="106" y="75" text-anchor="middle" font-size="27" font-weight="700" fill="currentColor">こ</text>
+            <text x="106" y="75" text-anchor="middle" font-size="27" font-weight="700" class="ink" fill="currentColor">こ</text>
             <rect x="138" y="38" width="48" height="56" rx="10" fill="currentColor" opacity="0.1"/>
             <rect x="138" y="38" width="48" height="56" rx="10" fill="none" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.8" stroke-dasharray="5 5"/>
-            <text x="162" y="74" text-anchor="middle" font-size="24" font-weight="700" fill="currentColor" opacity="0.5">?</text>
+            <text x="162" y="74" text-anchor="middle" font-size="24" font-weight="700" fill="currentColor" opacity="0.8">?</text>
             <path d="M194 66 h18 m-5 -5 l5 5 l-5 5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
         </svg>`,
     'memory-flip': `
         <svg viewBox="0 0 320 126" preserveAspectRatio="xMidYMid slice" focusable="false">
             <circle cx="26" cy="22" r="26" fill="currentColor" opacity="0.07"/>
-            <rect x="30" y="30" width="52" height="68" rx="10" fill="currentColor"/>
-            <circle cx="56" cy="64" r="10" fill="#fff" opacity="0.26"/>
-            <rect x="94" y="30" width="52" height="68" rx="10" fill="currentColor"/>
-            <circle cx="120" cy="64" r="10" fill="#fff" opacity="0.26"/>
+            <rect x="30" y="30" width="52" height="68" rx="10" fill="currentColor" opacity="0.3"/>
+            <circle cx="56" cy="64" r="10" fill="currentColor" opacity="0.6"/>
+            <rect x="94" y="30" width="52" height="68" rx="10" fill="currentColor" opacity="0.3"/>
+            <circle cx="120" cy="64" r="10" fill="currentColor" opacity="0.6"/>
             <rect x="160" y="26" width="52" height="68" rx="10" fill="#fff" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.5"/>
-            <text x="186" y="73" text-anchor="middle" font-size="27" font-weight="700" fill="currentColor">絵</text>
-            <rect x="226" y="30" width="52" height="68" rx="10" fill="currentColor"/>
-            <circle cx="252" cy="64" r="10" fill="#fff" opacity="0.26"/>
+            <text x="186" y="73" text-anchor="middle" font-size="27" font-weight="700" class="ink" fill="currentColor">絵</text>
+            <rect x="226" y="30" width="52" height="68" rx="10" fill="currentColor" opacity="0.3"/>
+            <circle cx="252" cy="64" r="10" fill="currentColor" opacity="0.6"/>
             <path d="M284 104 l2.6 7.6 l7.6 2.6 l-7.6 2.6 l-2.6 7.6 l-2.6 -7.6 l-7.6 -2.6 l7.6 -2.6 z" fill="currentColor" opacity="0.7"/>
         </svg>`,
     'number-ninja': `
         <svg viewBox="0 0 320 126" preserveAspectRatio="xMidYMid slice" focusable="false">
             <circle cx="296" cy="106" r="30" fill="currentColor" opacity="0.07"/>
             <text x="68" y="84" text-anchor="middle" font-size="56" font-weight="700" fill="currentColor">三</text>
-            <text x="68" y="105" text-anchor="middle" font-size="10" font-weight="700" letter-spacing="1.4" fill="#988f80">THREE</text>
+            <text x="68" y="105" text-anchor="middle" font-size="10" font-weight="700" letter-spacing="1.4" fill="currentColor">THREE</text>
             <rect x="136" y="42" width="148" height="44" rx="13" fill="#fff" stroke="currentColor" stroke-opacity="0.42" stroke-width="1.5"/>
             <text x="210" y="70" text-anchor="middle" font-size="21" font-weight="700" fill="#201d18">¥1,280</text>
             <circle cx="262" cy="101" r="11" fill="#fff" stroke="currentColor" stroke-width="2.4"/>
-            <path d="M262 95 v6 l4 2.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M262 95 v6 l4 2.6" class="ink" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
             <path d="M124 16 l3 9 l9 3 l-9 3 l-3 9 l-3 -9 l-9 -3 l9 -3 z" fill="currentColor" opacity="0.75"/>
             <g fill="currentColor">
                 <circle cx="158" cy="101" r="2.6" opacity="0.3"/>
@@ -2822,13 +2822,13 @@ const GAME_ART = {
     'sentence-scramble': `
         <svg viewBox="0 0 320 126" preserveAspectRatio="xMidYMid slice" focusable="false">
             <circle cx="300" cy="24" r="30" fill="currentColor" opacity="0.07"/>
-            <g fill="currentColor" opacity="0.13">
+            <g fill="currentColor" opacity="0.22">
                 <rect x="28" y="22" width="46" height="28" rx="8"/>
                 <rect x="80" y="22" width="46" height="28" rx="8"/>
                 <rect x="132" y="22" width="30" height="28" rx="8"/>
                 <rect x="168" y="22" width="36" height="28" rx="8"/>
             </g>
-            <g font-size="14" font-weight="600" fill="#655d50" text-anchor="middle">
+            <g font-size="14" font-weight="600" fill="currentColor" text-anchor="middle">
                 <text x="51" y="41">です</text>
                 <text x="103" y="41">学生</text>
                 <text x="147" y="41">は</text>
@@ -2841,19 +2841,19 @@ const GAME_ART = {
                 <rect x="120" y="74" width="52" height="30" rx="8"/>
                 <rect x="178" y="74" width="50" height="30" rx="8"/>
             </g>
-            <g font-size="14" font-weight="700" fill="#fff" text-anchor="middle">
+            <g font-size="14" font-weight="700" class="ink" fill="currentColor" text-anchor="middle">
                 <text x="53" y="94">私</text>
                 <text x="97" y="94">は</text>
                 <text x="146" y="94">学生</text>
                 <text x="203" y="94">です</text>
             </g>
             <circle cx="264" cy="89" r="14" fill="currentColor"/>
-            <path d="M257.5 89.5 l4.4 4.6 l8 -8.8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M257.5 89.5 l4.4 4.6 l8 -8.8" class="ink" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>`,
     'phrase-puzzle': `
         <svg viewBox="0 0 320 126" preserveAspectRatio="xMidYMid slice" focusable="false">
             <circle cx="18" cy="20" r="26" fill="currentColor" opacity="0.07"/>
-            <g fill="currentColor" stroke="#fdf9f3" stroke-width="2.5" stroke-linejoin="round">
+            <g class="cut" fill="currentColor" stroke-width="2.5" stroke-linejoin="round">
                 <rect x="24" y="46" width="58" height="48" rx="11"/>
                 <circle cx="82" cy="70" r="8.5"/>
                 <rect x="90" y="40" width="58" height="48" rx="11"/>
@@ -2862,7 +2862,7 @@ const GAME_ART = {
                 <circle cx="214" cy="58" r="8.5"/>
                 <rect x="222" y="28" width="58" height="48" rx="11"/>
             </g>
-            <g font-size="22" font-weight="700" fill="#fff" text-anchor="middle">
+            <g font-size="22" font-weight="700" class="ink" fill="currentColor" text-anchor="middle">
                 <text x="53" y="77">お</text>
                 <text x="119" y="71">は</text>
                 <text x="185" y="65">よ</text>
@@ -2870,14 +2870,14 @@ const GAME_ART = {
             </g>
             <path d="M20 16 l2.8 8.2 l8.2 2.8 l-8.2 2.8 l-2.8 8.2 l-2.8 -8.2 l-8.2 -2.8 l8.2 -2.8 z" fill="currentColor" opacity="0.7"/>
             <circle cx="288" cy="94" r="11" fill="currentColor"/>
-            <path d="M283 94.5 l3.4 3.6 l6.6 -7.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M283 94.5 l3.4 3.6 l6.6 -7.2" class="ink" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>`,
     'listening-bee': `
         <svg viewBox="0 0 320 126" preserveAspectRatio="xMidYMid slice" focusable="false">
             <circle cx="42" cy="106" r="28" fill="currentColor" opacity="0.07"/>
             <rect x="24" y="38" width="56" height="36" rx="11" fill="#fff" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.5"/>
             <path d="M38 73 l-4 12 l13 -11 z" fill="#fff" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.5" stroke-linejoin="round"/>
-            <g fill="currentColor">
+            <g class="ink" fill="currentColor">
                 <rect x="37" y="55" width="4.5" height="9" rx="2.2"/>
                 <rect x="46" y="48" width="4.5" height="16" rx="2.2"/>
                 <rect x="55" y="52" width="4.5" height="12" rx="2.2"/>
@@ -2886,12 +2886,11 @@ const GAME_ART = {
             <path d="M102 72 A 42 42 0 0 1 186 72" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
             <rect x="90" y="64" width="24" height="42" rx="11" fill="currentColor"/>
             <rect x="174" y="64" width="24" height="42" rx="11" fill="currentColor"/>
-            <rect x="97" y="72" width="8" height="26" rx="4" fill="#fff" opacity="0.35"/>
-            <rect x="183" y="72" width="8" height="26" rx="4" fill="#fff" opacity="0.35"/>
+            <rect x="97" y="72" width="8" height="26" rx="4" class="ink" fill="currentColor" opacity="0.45"/>
+            <rect x="183" y="72" width="8" height="26" rx="4" class="ink" fill="currentColor" opacity="0.45"/>
             <path d="M213 68 A 24 24 0 0 1 213 102" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity="0.8"/>
             <path d="M223 58 A 38 38 0 0 1 223 112" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity="0.52"/>
             <path d="M233 48 A 52 52 0 0 1 233 122" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity="0.3"/>
-            <path d="M56 24 l3.2 9.8 l9.8 3.2 l-9.8 3.2 l-3.2 9.8 l-3.2 -9.8 l-9.8 -3.2 l9.8 -3.2 z" fill="currentColor" opacity="0.7"/>
         </svg>`,
     'kana-dictation': `
         <svg viewBox="0 0 320 126" preserveAspectRatio="xMidYMid slice" focusable="false">
@@ -2905,11 +2904,11 @@ const GAME_ART = {
                 <line x1="102" y1="76" x2="216" y2="76"/>
                 <line x1="102" y1="98" x2="216" y2="98"/>
             </g>
-            <text x="126" y="80" text-anchor="middle" font-size="32" font-weight="700" fill="currentColor">き</text>
-            <rect x="150" y="50" width="3" height="30" rx="1.5" fill="currentColor" opacity="0.8"/>
+            <text x="126" y="80" text-anchor="middle" font-size="32" font-weight="700" class="ink" fill="currentColor">き</text>
+            <rect x="150" y="50" width="3" height="30" rx="1.5" class="ink" fill="currentColor" opacity="0.8"/>
             <g transform="rotate(36 204 68)">
                 <rect x="197" y="24" width="14" height="11" rx="3.5" fill="#201d18" opacity="0.5"/>
-                <rect x="197" y="33" width="14" height="52" fill="currentColor"/>
+                <rect x="197" y="33" width="14" height="52" class="ink" fill="currentColor"/>
                 <rect x="197" y="33" width="4.5" height="52" fill="#fff" opacity="0.28"/>
                 <polygon points="197,85 211,85 204,103" fill="#efd2a0"/>
                 <polygon points="200.5,96 207.5,96 204,103" fill="#201d18"/>
@@ -3020,10 +3019,9 @@ function gameCardHtml(game) {
         <article class="game-card" data-theme="${escapeHtml(game.theme)}">
             <div class="game-art">
                 ${GAME_ART[game.id] || ''}
-                <span class="game-level">${escapeHtml(game.level)}</span>
             </div>
             <div class="game-body">
-                <h3 class="game-title">${escapeHtml(game.title)}</h3>
+                <div class="game-head"><h3 class="game-title">${escapeHtml(game.title)}</h3><span class="game-level">${escapeHtml(game.level)}</span></div>
                 <p class="game-jp"><span lang="ja">${escapeHtml(game.jp)}</span><span class="game-roma">${escapeHtml(game.roma)}</span></p>
                 <p class="game-desc">${escapeHtml(game.desc)}</p>
                 <div class="game-card-foot">

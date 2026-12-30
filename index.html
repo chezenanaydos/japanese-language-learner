@@ -158,63 +158,80 @@
                 <!-- News / Highlights Grid -->
                 <div class="home-grid">
                     <article class="news-card featured">
-                        <div class="card-badge">New</div>
-                        <div class="card-jp-char">あ</div>
-                        <h2>Start with Hiragana</h2>
-                        <p>Master the 46 foundational characters of Hiragana — the starting point for every Japanese
-                            learner.</p>
-                        <a href="#" class="card-btn"
-                            onclick="showPage('letters', document.getElementById('nav-letters'))">Begin Lesson →</a>
+                        <div class="news-band">
+                            <div class="news-kana" lang="ja" aria-hidden="true">
+                                <span class="news-glyph">あ</span><span>い</span><span>う</span><span>え</span><span>お</span>
+                            </div>
+                            <h2>Start with Hiragana <span class="card-badge">New</span></h2>
+                        </div>
+                        <div class="news-body">
+                            <p>Master the 46 foundational characters of Hiragana — the starting point for every Japanese
+                                learner.</p>
+                            <a href="#" class="card-btn"
+                                onclick="showPage('letters', document.getElementById('nav-letters'))">Begin Lesson →</a>
+                        </div>
                     </article>
 
-                    <article class="news-card">
-                        <div class="card-jp-char small">話</div>
-                        <h3>Daily Phrases</h3>
-                        <p>Essential greetings and phrases to start speaking Japanese right away.</p>
-                        <a href="#" class="card-btn"
-                            onclick="showVocabTab('words'); showPage('vocab', document.getElementById('nav-vocabulary'))">Explore Phrases →</a>
+                    <article class="news-card news-card--phrases">
+                        <div class="news-band">
+                            <span class="news-glyph" lang="ja" aria-hidden="true">話</span>
+                            <h3>Daily Phrases</h3>
+                        </div>
+                        <div class="news-body">
+                            <p>Essential greetings and phrases to start speaking Japanese right away.</p>
+                            <a href="#" class="card-btn"
+                                onclick="showVocabTab('words'); showPage('vocab', document.getElementById('nav-vocabulary'))">Explore Phrases →</a>
+                        </div>
                     </article>
 
-                    <article class="news-card">
-                        <div class="card-jp-char small">あ</div>
-                        <h3>Try Japanese!</h3>
-                        <p>Type with a kana keyboard and watch the meaning appear as you go.</p>
-                        <a href="#" class="card-btn" onclick="showPage('try', document.getElementById('nav-try'))">Try
-                            it →</a>
+                    <article class="news-card news-card--try">
+                        <div class="news-band">
+                            <span class="news-glyph" lang="ja" aria-hidden="true">か</span>
+                            <h3>Try Japanese!</h3>
+                        </div>
+                        <div class="news-body">
+                            <p>Type with a kana keyboard and watch the meaning appear as you go.</p>
+                            <a href="#" class="card-btn" onclick="showPage('try', document.getElementById('nav-try'))">Try
+                                it →</a>
+                        </div>
                     </article>
 
                     <article class="news-card wide">
-                        <div class="tip-icon">💡</div>
-                        <h3>Tip of the Day</h3>
-                        <p>In Japanese, the verb always comes at the <strong>end</strong> of the sentence. For example:
-                        </p>
-                        <div class="ruby-row">
-                            <ruby class="inline-ruby">私<rp>(</rp>
-                                <rt>watashi</rt>
-                                <rp>)</rp>
-                            </ruby>
-                            <ruby class="inline-ruby">は<rp>(</rp>
-                                <rt>wa</rt>
-                                <rp>)</rp>
-                            </ruby>
-                            <ruby class="inline-ruby">日本語<rp>(</rp>
-                                <rt>nihongo</rt>
-                                <rp>)</rp>
-                            </ruby>
-                            <ruby class="inline-ruby">を<rp>(</rp>
-                                <rt>wo</rt>
-                                <rp>)</rp>
-                            </ruby>
-                            <ruby class="inline-ruby">勉強<rp>(</rp>
-                                <rt>benkyo</rt>
-                                <rp>)</rp>
-                            </ruby>
-                            <ruby class="inline-ruby">します<rp>(</rp>
-                                <rt>shimasu</rt>
-                                <rp>)</rp>
-                            </ruby>
+                        <div class="news-band">
+                            <span class="news-glyph" lang="ja" aria-hidden="true">文</span>
+                            <h3>Tip of the Day</h3>
                         </div>
-                        <p class="tip-translation">"I study Japanese."</p>
+                        <div class="news-body">
+                            <p>In Japanese, the verb always comes at the <strong>end</strong> of the sentence. For example:
+                            </p>
+                            <div class="ruby-row">
+                                <ruby class="inline-ruby">私<rp>(</rp>
+                                    <rt>watashi</rt>
+                                    <rp>)</rp>
+                                </ruby>
+                                <ruby class="inline-ruby">は<rp>(</rp>
+                                    <rt>wa</rt>
+                                    <rp>)</rp>
+                                </ruby>
+                                <ruby class="inline-ruby">日本語<rp>(</rp>
+                                    <rt>nihongo</rt>
+                                    <rp>)</rp>
+                                </ruby>
+                                <ruby class="inline-ruby">を<rp>(</rp>
+                                    <rt>wo</rt>
+                                    <rp>)</rp>
+                                </ruby>
+                                <ruby class="inline-ruby">勉強<rp>(</rp>
+                                    <rt>benkyo</rt>
+                                    <rp>)</rp>
+                                </ruby>
+                                <ruby class="inline-ruby">します<rp>(</rp>
+                                    <rt>shimasu</rt>
+                                    <rp>)</rp>
+                                </ruby>
+                            </div>
+                            <p class="tip-translation">"I study Japanese."</p>
+                        </div>
                     </article>
                 </div>
             </section>
@@ -520,7 +537,7 @@
 
                 <!-- Kanji -->
                 <div class="vocab-panel" id="vocab-panel-kanji" role="tabpanel" aria-labelledby="vocab-tab-kanji" hidden>
-                <div class="vocab-search-panel">
+                <div class="vocab-search-panel is-kanji">
                     <div class="vocab-search-row">
                         <div class="vocab-search-box">
                             <i class='bx bx-search'></i>
@@ -547,7 +564,7 @@
                 <section class="vocab-section" aria-labelledby="kanji-list-title">
                     <div class="vocab-section-head">
                         <div class="vocab-section-title">
-                            <span class="vocab-section-icon"><i class='bx bx-brush'></i></span>
+                            <span class="vocab-section-icon is-kanji"><i class='bx bx-brush'></i></span>
                             <div>
                                 <h2 id="kanji-list-title">First Kanji <span lang="ja">はじめての漢字</span></h2>
                                 <p>Beginner characters with their readings, stroke count and everyday words.</p>
