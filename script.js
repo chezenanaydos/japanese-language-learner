@@ -1291,6 +1291,7 @@ function initLearnPage(reshuffle = false) {
     const gateWidth = Math.min(pageWidth - 28, 470);
     const gateHeight = 142;
 
+    let endX = pageWidth / 2;
     root.innerHTML = LEARN_UNITS.map((unit, u) => {
         const plan = roadPlan[u % roadPlan.length];
         const heroUnits = units(hero.offsetHeight);
@@ -1301,6 +1302,8 @@ function initLearnPage(reshuffle = false) {
         const road = getLearnRoad(plan, layout, top);
         const previous = u > 0 ? getLearnRoad(roadPlan[(u - 1) % roadPlan.length], layout, -base.baseHeight) : null;
         road.lead = getLearnLead(road, previous, heroUnits + 34);
+
+        endX = parseFloat(road.exit.match(/(-?[\d.]+) -?[\d.]+$/)[1]) * base.scale;
 
         // The district gate stands over the road, just above checkpoint 1.
         const gateX = Math.min(pageWidth - gateWidth / 2 - 14, Math.max(gateWidth / 2 + 14, parseFloat(road.start.slice(2)) * base.scale));
@@ -1332,6 +1335,9 @@ function initLearnPage(reshuffle = false) {
             const callout = status === 'current'
                 ? `<span class="stop-callout" aria-hidden="true">Start here</span>` : '';
             const ring = status === 'current' ? `<span class="node-ring" aria-hidden="true"></span>` : '';
+            // The panda waits at the current checkpoint, on the side without the sign.
+            const panda = status === 'current'
+                ? `<img class="road-panda${side === 'left' ? ' is-right' : ''}" src="mascot/panda-wave.svg" alt="">` : '';
             const disabled = status === 'locked' ? ' disabled' : '';
             const label = `Checkpoint ${i + 1}: ${checkpoint.name}`;
             const aria = `${label} — ${statusText}`;
@@ -1339,6 +1345,7 @@ function initLearnPage(reshuffle = false) {
             return `
                     <div class="road-stop is-${status} label-${side}" style="${style}">
                         ${callout}
+                        ${panda}
                         <span class="node-base" aria-hidden="true"></span>
                         <button type="button" class="stop-node"${disabled} title="${aria}" aria-label="${aria}">
                             ${ring}
@@ -1375,6 +1382,21 @@ function initLearnPage(reshuffle = false) {
                     </div>
                 </article>`;
     }).join('');
+
+    // ── End of the road: the panda is back in Japan ──
+    const endWidth = Math.min(pageWidth - 28, 620);
+    const endLeft = Math.min(pageWidth - endWidth - 14, Math.max(14, endX - endWidth / 2));
+    root.insertAdjacentHTML('beforeend', `
+                <section class="road-end" style="background:${LEARN_THEMES[LEARN_UNITS[LEARN_UNITS.length - 1].theme].ground[2]}" aria-labelledby="road-end-title">
+                    <div class="road-end-card" style="width:${endWidth}px;margin-left:${endLeft.toFixed(1)}px">
+                        <div class="panda-scene panda-scene--goal"><img src="mascot/panda-home.svg" width="392" height="384" alt="The panda in Japan with a suitcase, saying tadaima, I'm home"></div>
+                        <div class="road-end-text">
+                            <span class="road-end-label">Last stop</span>
+                            <h2 id="road-end-title"><span lang="ja">ただいま！</span> I'm home!</h2>
+                            <p>Finish all ${totalCheckpoints} checkpoints and the panda is ready to go back to Japan and talk with everyone.</p>
+                        </div>
+                    </div>
+                </section>`);
 }
 
 // =============================================
@@ -2387,7 +2409,7 @@ function vocabEmptyHtml(hasQuery, kind) {
 
     return `
         <div class="vocab-empty${isWord ? '' : ' is-compact'}">
-            <span class="vocab-empty-icon"><i class='bx ${isWord ? 'bx-search-alt' : 'bx-note'}'></i></span>
+            <img class="empty-panda" src="mascot/panda-think.svg" width="96" height="96" alt="">
             <h3>${title}</h3>
             <p>${body}</p>
             <button type="button" class="vocab-empty-reset">Show all ${isWord ? 'words' : 'phrases'}</button>
@@ -3059,7 +3081,7 @@ function renderGames() {
 
     grid.innerHTML = `
         <div class="games-empty">
-            <span class="games-empty-icon"><i class='bx bx-joystick'></i></span>
+            <img class="empty-panda" src="mascot/panda-think.svg" width="96" height="96" alt="">
             <h3>No games found</h3>
             <p>Nothing matches “${escapeHtml(trimmed)}”. Try a skill like “kana”, “kanji” or “listening”.</p>
             <button type="button" class="games-empty-reset">Show all games</button>
@@ -3888,7 +3910,7 @@ function renderKanjiPage() {
 
     grid.innerHTML = shown.length ? shown.map(kanjiCardHtml).join('') : `
         <div class="vocab-empty">
-            <span class="vocab-empty-icon"><i class='bx bx-search'></i></span>
+            <img class="empty-panda" src="mascot/panda-think.svg" width="96" height="96" alt="">
             <h3>${kanjiState.learnedOnly && !kanjiState.query ? 'No learned kanji here yet' : 'No kanji found'}</h3>
             <p>${kanjiState.learnedOnly && !kanjiState.query ? 'Tap Learn on a card and it will be kept here.' : 'Try an English meaning like “water”, a reading like “mizu”, or the kanji itself.'}</p>
             <button type="button" class="vocab-empty-reset" id="kanji-reset">Show all kanji</button>
@@ -4212,6 +4234,13 @@ function initTypingPage() {
         document.getElementById('tt-res-count').textContent = String(state.completedCount);
         document.getElementById('tt-res-cat').textContent = `${state.category} · ${state.limit} · ${keyboardLabel()}`;
         document.getElementById('tt-res-streak').textContent = String(state.bestStreak);
+
+        // The panda cheers a good round and studies along after a rough one.
+        const goodRound = state.completedCount > 0 && acc >= 80;
+        document.getElementById('tt-panda').src = `mascot/panda-${goodRound ? 'cheer' : 'study'}.svg`;
+        document.getElementById('tt-panda-says').innerHTML = goodRound
+            ? '<span lang="ja">よくできました！</span> Well done!'
+            : '<span lang="ja">もう一回！</span> One more time!';
 
         arena.hidden = true;
         if (resultsCard) resultsCard.hidden = false;
