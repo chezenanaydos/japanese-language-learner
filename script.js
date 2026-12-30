@@ -12,6 +12,7 @@ function showPage(pageId, linkEl) {
 
     // Reset letter panel when navigating away
     if (pageId !== 'letters') closePanel(true);
+    else requestAnimationFrame(updateLetterPeeks);
 
     // The Learn trails live off-screen until shown, so centre the active
     // lesson once the page is actually visible.
@@ -375,166 +376,194 @@ const DATA = {
 
 let activeCategory = null;
 
-/** Called when the user clicks one of the four big cards */
-function selectCategory(category, cardEl) {
-    const isSame = activeCategory === category;
-
-    if (isSame) {
-        // Toggle off → restore grid view
-        activeCategory = null;
+/**
+ * Press a card to expand that same card in place; press it again (or its
+ * Collapse pill) to fold it back. Everything stays inside #letters-grid,
+ * so there is no separate panel or tab bar swap.
+ */
+function toggleLetterCard(category, cardEl) {
+    if (activeCategory === category) {
         closePanel();
         return;
     }
-
-    activeCategory = category;
-
-    // Switch from grid to compact tab header
-    document.getElementById('letters-grid').classList.add('hidden');
-    document.getElementById('letters-tab-header').classList.add('visible');
-
-    // Highlight the matching tab
-    _setActiveTab(category);
-
-    // Fill & show the panel
-    _openPanel(category);
+    openLetterCard(category, cardEl);
 }
 
-/** Called when the user clicks one of the compact header tabs */
-function selectCategoryTab(category, tabEl) {
-    if (activeCategory === category) return; // already showing
+function openLetterCard(category, cardEl) {
+    const grid = document.getElementById('letters-grid');
+    if (!grid || !cardEl) return;
+
     activeCategory = category;
-    _setActiveTab(category);
-    _openPanel(category);
-}
+    grid.classList.add('is-expanded');
 
-/** Shared logic: fill and show the letter panel */
-function _openPanel(category) {
-    const panel = document.getElementById('letter-panel');
-    const d     = DATA[category];
+    const cards = [...grid.querySelectorAll('.letter-card')];
+    let railIndex = 0;
 
-    panel.style.setProperty('--cat-color', d.color);
-    panel.style.setProperty('--cat-bg',    d.bg);
+    cards.forEach(card => {
+        const isActive = card === cardEl;
+        card.classList.toggle('is-expanded', isActive);
+        card.classList.remove('rail-1', 'rail-2', 'rail-3');
+        card.setAttribute('aria-expanded', String(isActive));
 
-    document.getElementById('panel-glyph').textContent    = d.glyph;
-    document.getElementById('panel-name').textContent     = d.label;
-    document.getElementById('panel-subtitle').textContent = d.subtitle;
+        const full = card.querySelector('.kana-full, .kanji-full, .phrases-full');
+        if (full) full.setAttribute('aria-hidden', String(!isActive));
 
-    const body = document.getElementById('panel-body');
-    body.innerHTML = renderContent(d);
+        if (!isActive) {
+            railIndex += 1;
+            card.classList.add('rail-' + railIndex);
+        }
+    });
 
-    panel.classList.add('visible');
-
+    // On tablet / phone the open card jumps to the top of the grid, so make
+    // sure it is actually on screen after the reflow.
     setTimeout(() => {
-        panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }, 60);
+        const r = cardEl.getBoundingClientRect();
+        if (r.top < 80 || r.bottom > window.innerHeight + 20) {
+            cardEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }, 80);
+
+    requestAnimationFrame(updateLetterPeeks);
 }
 
-/** Mark the correct tab as active, clear the rest */
-function _setActiveTab(category) {
-    document.querySelectorAll('.letters-tab').forEach(t => t.classList.remove('tab-active'));
-    const tab = document.getElementById('tab-' + category);
-    if (tab) tab.classList.add('tab-active');
-}
-
+/** Fold the open card back into the four-card landing grid. */
 function closePanel(silent = false) {
-    const panel = document.getElementById('letter-panel');
-    panel.classList.remove('visible');
+    const grid = document.getElementById('letters-grid');
+    if (!grid) return;
 
-    // Restore the full grid view
-    document.getElementById('letters-grid').classList.remove('hidden');
-    document.getElementById('letters-tab-header').classList.remove('visible');
-    document.querySelectorAll('.letters-tab').forEach(t => t.classList.remove('tab-active'));
+    const previous = grid.querySelector('.letter-card.is-expanded');
 
-    document.querySelectorAll('.letter-card').forEach(c => c.classList.remove('selected'));
+    grid.classList.remove('is-expanded');
+    grid.querySelectorAll('.letter-card').forEach(card => {
+        card.classList.remove('is-expanded', 'rail-1', 'rail-2', 'rail-3');
+        card.setAttribute('aria-expanded', 'false');
+        const full = card.querySelector('.kana-full, .kanji-full, .phrases-full');
+        if (full) full.setAttribute('aria-hidden', 'true');
+    });
     activeCategory = null;
-}
 
-// =============================================
-//  CONTENT RENDERERS
-// =============================================
-
-function renderContent(data) {
-    if (data.type === 'syllabary') return renderSyllabary(data);
-    if (data.type === 'kanji')     return renderKanji(data);
-    if (data.type === 'phrases')   return renderPhrases(data);
-    return '';
-}
-
-/** Renders the gojuuon grid (5 columns × 10 rows + extra) */
-function renderSyllabary(data) {
-    let html = '';
-
-    // Column headers
-    html += `<div class="syllabary-col-headers">`;
-    ['a','i','u','e','o'].forEach(v => {
-        html += `<div class="col-header">${v}</div>`;
-    });
-    html += `</div>`;
-
-    // Rows
-    html += `<div class="char-rows">`;
-    data.rows.forEach(row => {
-        html += `<div class="char-row">`;
-        row.forEach(cell => {
-            if (cell) {
-                html += `<div class="char-cell"><span class="char">${cell.c}</span><span class="roma">${cell.r}</span></div>`;
-            } else {
-                html += `<div class="char-cell empty"></div>`;
-            }
-        });
-        html += `</div>`;
-    });
-    html += `</div>`;
-
-    // Extra (ん / ン)
-    if (data.extra && data.extra.length) {
-        html += `<div class="char-rows" style="margin-top:8px;">`;
-        html += `<div class="char-row">`;
-        data.extra.forEach(cell => {
-            html += `<div class="char-cell extra"><span class="char">${cell.c}</span><span class="roma">${cell.r}</span></div>`;
-        });
-        html += `</div></div>`;
+    if (previous && !silent) {
+        const r = previous.getBoundingClientRect();
+        if (r.top < 80 || r.bottom > window.innerHeight) {
+            previous.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
     }
 
+    requestAnimationFrame(updateLetterPeeks);
+}
+
+// =============================================
+//  LETTERS LANDING — KANA PREVIEWS
+// =============================================
+
+/** Arrange a kana chart for the compact landing preview (10 rows × 5 columns). */
+function kanaPeekRows(kana) {
+    const rows = kana.rows.map(row => row.slice());
+    const extra = (kana.extra || [])[0];
+    if (extra && rows.length) {
+        // Tuck ん / ン into the last row after を, like a printed gojūon chart.
+        const last = rows[rows.length - 1];
+        const kept = last.filter(Boolean);
+        rows[rows.length - 1] = [kept[0] || null, null, null, kept[1] || null, extra];
+    }
+    return rows;
+}
+
+/** Build the cells of a kana preview grid from the same DATA used by the full chart. */
+function renderKanaPeek(kana) {
+    let html = '';
+    kanaPeekRows(kana).forEach(row => {
+        row.forEach(cell => {
+            html += cell
+                ? `<span class="kana-tile"><b>${cell.c}</b><i>${cell.r}</i></span>`
+                : `<span class="kana-tile is-blank"></span>`;
+        });
+    });
     return html;
 }
 
-/** Renders the N5 kanji grid */
-function renderKanji(data) {
-    let html = `<div class="kanji-grid">`;
-    data.chars.forEach(k => {
-        html += `
-            <div class="kanji-cell">
-                <span class="char">${k.c}</span>
-                <span class="reading">${k.r}</span>
-                <span class="meaning">${k.m}</span>
-            </div>`;
+/** Show the fade + "Show all 46" chip only when the preview is cut off. */
+function updateLetterPeeks() {
+    document.querySelectorAll('#letters-grid .kana-peek').forEach(peek => {
+        const grid = peek.querySelector('.kana-peek-grid');
+        const head = peek.querySelector('.kana-peek-head');
+        if (!grid || !grid.children.length) return;
+
+        const styles = getComputedStyle(grid);
+        const rowHeight = parseFloat(styles.gridAutoRows) || 34;
+        const rowGap = parseFloat(styles.rowGap) || 0;
+        const rowCount = Math.ceil(grid.children.length / 5);
+        const needed = (head ? head.offsetHeight + 5 : 0) + rowCount * rowHeight + (rowCount - 1) * rowGap;
+
+        peek.classList.toggle('is-clipped', needed > peek.clientHeight + 1);
     });
-    html += `</div>`;
-    return html;
 }
 
-/** Renders the phrase list as a clean table */
-function renderPhrases(data) {
-    let html = `
-        <div class="phrase-header">
-            <span>Japanese</span>
-            <span>Romanization</span>
-            <span>English</span>
-        </div>
-        <div class="phrase-list">`;
+/** Full 46-kana chart for the expanded card: two 5 x 5 blocks of large tiles. */
+function renderKanaFull(kana) {
+    const rows = kanaPeekRows(kana);
+    const head = '<div class="kana-peek-head"><span>a</span><span>i</span><span>u</span><span>e</span><span>o</span></div>';
 
-    data.list.forEach(p => {
-        html += `
-            <div class="phrase-row">
-                <span class="phrase-jp">${p.jp}</span>
-                <span class="phrase-roma">${p.roma}</span>
-                <span class="phrase-en">${p.en}</span>
-            </div>`;
+    const block = list => `<div class="kana-full-block">${head}<div class="kana-full-grid">${
+        list.map(row => row.map(cell => cell
+            ? `<span class="kana-tile"><b>${cell.c}</b><i>${cell.r}</i></span>`
+            : `<span class="kana-tile is-blank"></span>`).join('')).join('')
+    }</div></div>`;
+
+    return `<div class="kana-full-blocks">${block(rows.slice(0, 5))}${block(rows.slice(5))}</div>`;
+}
+
+/** All 40 N5 kanji, shown inside the expanded Kanji card. */
+function renderKanjiFull(data) {
+    return `<div class="kanji-grid">${data.chars.map(k => `
+        <div class="kanji-cell">
+            <span class="char">${k.c}</span>
+            <span class="reading">${k.r}</span>
+            <span class="meaning">${k.m}</span>
+        </div>`).join('')}</div>`;
+}
+
+/** All 20 phrases as tiles, shown inside the expanded Phrases card. */
+function renderPhrasesFull(data) {
+    return `<div class="phrases-grid">${data.list.map(p => `
+        <div class="phrase-tile">
+            <span class="pt-jp">${p.jp}</span>
+            <span class="pt-roma">${p.roma}</span>
+            <span class="pt-en">${p.en}</span>
+        </div>`).join('')}</div>`;
+}
+
+function initLettersPage() {
+    [['hiragana', 'peek-hiragana', 'full-hiragana'], ['katakana', 'peek-katakana', 'full-katakana']].forEach(([key, peekId, fullId]) => {
+        const peek = document.getElementById(peekId);
+        if (peek) peek.innerHTML = renderKanaPeek(DATA[key]);
+        const full = document.getElementById(fullId);
+        if (full) full.innerHTML = renderKanaFull(DATA[key]);
     });
 
-    html += `</div>`;
-    return html;
+    const fullKanji = document.getElementById('full-kanji');
+    if (fullKanji) fullKanji.innerHTML = renderKanjiFull(DATA.kanji);
+    const fullPhrases = document.getElementById('full-phrases');
+    if (fullPhrases) fullPhrases.innerHTML = renderPhrasesFull(DATA.phrases);
+
+    const peeks = document.querySelectorAll('#letters-grid .kana-peek');
+    if (window.ResizeObserver) {
+        const observer = new ResizeObserver(() => updateLetterPeeks());
+        peeks.forEach(peek => observer.observe(peek));
+    }
+    window.addEventListener('resize', updateLetterPeeks);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(updateLetterPeeks);
+    requestAnimationFrame(updateLetterPeeks);
+
+    // Let keyboard users expand / collapse a card with Enter or Space.
+    document.querySelectorAll('#letters-grid .letter-card').forEach(card => {
+        card.addEventListener('keydown', ev => {
+            if (ev.key === 'Enter' || ev.key === ' ') {
+                ev.preventDefault();
+                card.click();
+            }
+        });
+    });
 }
 
 // =============================================
@@ -2200,7 +2229,14 @@ function initTryPage() {
     const kb = document.getElementById('kana-keyboard');
     const kbToggle = document.getElementById('kb-toggle');
 
+    // Hold-guide state must exist before the mobile auto-collapse below can cancel a press.
+    const pad = document.getElementById('flick-pad');
+    const guide = document.getElementById('flick-guide');
+    let press = null;
+    let hideTimer = null;
+
     function setKeyboardCollapsed(collapsed) {
+        if (collapsed) cancelPress(); // don't leave a hold guide floating over a hidden pad
         kb.classList.toggle('collapsed', collapsed);
         document.getElementById('page-try').classList.toggle('kb-collapsed', collapsed);
         kbToggle.textContent = collapsed ? 'Show keyboard ⌃' : 'Hide keyboard ⌄';
@@ -2210,6 +2246,7 @@ function initTryPage() {
     if (kbToggle) {
         kbToggle.addEventListener('click', () => {
             setKeyboardCollapsed(!kb.classList.contains('collapsed'));
+            window.dispatchEvent(new Event('resize')); // peeks/guide re-measure
         });
         if (window.innerWidth <= 760) setKeyboardCollapsed(true);
     }
@@ -2236,43 +2273,57 @@ function initTryPage() {
         updateTryPage();
     }
 
-    // On-screen keyboard: tap for the あ-row, flick for the other vowels
-    const pad = document.getElementById('flick-pad');
-    const guide = document.getElementById('flick-guide');
-    let press = null;
-
-    const GUIDE_SIZE = 172;
+    // On-screen keyboard: tap for the あ-row, hold + flick for the other vowels.
+    // The guide is a viewport-fixed layer OUTSIDE .kana-keyboard (its
+    // backdrop-filter would otherwise trap position:fixed). Every hold anchors
+    // the four direction letters on the held key's own centre and lets them
+    // spring outward from there.
+    const FLICK_DIRS = [
+        ['left', -1, 0],
+        ['up', 0, -1],
+        ['right', 1, 0],
+        ['down', 0, 1],
+    ];
+    const ARROW_DIRS = { ArrowLeft: 'left', ArrowUp: 'up', ArrowRight: 'right', ArrowDown: 'down' };
 
     function showGuide(key) {
         const rect = key.getBoundingClientRect();
         const cx = rect.left + rect.width / 2;
         const cy = rect.top + rect.height / 2;
-        const left = Math.max(8, Math.min(window.innerWidth - GUIDE_SIZE - 8, cx - GUIDE_SIZE / 2));
-        const top = Math.max(8, Math.min(window.innerHeight - GUIDE_SIZE - 8, cy - GUIDE_SIZE / 2));
-        guide.style.left = left + 'px';
-        guide.style.top = top + 'px';
 
-        const cells = [
-            ['center', key.dataset.center],
-            ['left', key.dataset.left],
-            ['up', key.dataset.up],
-            ['right', key.dataset.right],
-            ['down', key.dataset.down],
-        ];
-        guide.innerHTML = cells.map(([dir, ch]) =>
-            `<div class="fg-cell ${dir}${ch ? '' : ' empty'}" data-dir="${dir}">${ch || ''}</div>`
-        ).join('');
+        // Radial travel: the four petals hug the held key (inner edges line up
+        // with its sides) and stay on screen even for the edge keys on a phone.
+        const dist = Math.round(Math.min(rect.width, rect.height) * 0.5 + 22);
+
+        clearTimeout(hideTimer);
+        guide.classList.remove('show', 'is-out');
+        guide.style.left = cx + 'px';
+        guide.style.top = cy + 'px';
+        guide.style.setProperty('--key-w', rect.width + 'px');
+        guide.style.setProperty('--key-h', rect.height + 'px');
+
+        guide.innerHTML = '<span class="fg-ring"></span>' + FLICK_DIRS.map(([dir, dx, dy], i) => {
+            const ch = key.dataset[dir] || '';
+            return `<div class="fg-cell fg-${dir}${ch ? '' : ' empty'}" data-dir="${dir}" style="--tx:${dx * dist}px; --ty:${dy * dist}px; --i:${i}">${ch}</div>`;
+        }).join('');
+
+        // Force a style flush so the collapsed start state is the transition's
+        // origin, then release the four letters outward on the next frame.
+        void guide.offsetWidth;
         guide.classList.add('show');
+        requestAnimationFrame(() => requestAnimationFrame(() => guide.classList.add('is-out')));
     }
 
     function highlightDir(dir) {
         guide.querySelectorAll('.fg-cell').forEach(cell => {
-            cell.classList.toggle('active', cell.dataset.dir === (dir || 'center'));
+            cell.classList.toggle('active', cell.dataset.dir === dir);
         });
     }
 
     function hideGuide() {
-        guide.classList.remove('show');
+        clearTimeout(hideTimer);
+        guide.classList.remove('is-out'); // letters glide back to the origin and fade
+        hideTimer = setTimeout(() => guide.classList.remove('show'), 240);
     }
 
     function charForDir(key, dir) {
@@ -2299,16 +2350,29 @@ function initTryPage() {
         insertAtCursor(toInsert);
     }
 
-    function pressKey(key, ev) {
-        press = { key, x: ev.clientX, y: ev.clientY, dir: null };
+    function setPressDir(dir) {
+        if (!press || press.dir === dir) return;
+        press.dir = dir;
+        highlightDir(dir);
+    }
+
+    function startPress(key, ev) {
+        press = ev
+            ? { key, x: ev.clientX, y: ev.clientY, dir: null, keyboard: false, pointerId: ev.pointerId }
+            : { key, x: 0, y: 0, dir: null, keyboard: true, pointerId: null };
+
         key.classList.add('pressing');
         showGuide(key);
         highlightDir(null);
-        if (key.setPointerCapture) key.setPointerCapture(ev.pointerId);
+
+        if (ev) {
+            ev.preventDefault();
+            try { key.setPointerCapture(ev.pointerId); } catch (err) { /* older browsers */ }
+        }
     }
 
     function movePress(ev) {
-        if (!press) return;
+        if (!press || press.keyboard) return;
         const dx = ev.clientX - press.x;
         const dy = ev.clientY - press.y;
         let dir = null;
@@ -2317,17 +2381,28 @@ function initTryPage() {
                 ? (dx < 0 ? 'left' : 'right')
                 : (dy < 0 ? 'up' : 'down');
         }
-        if (dir !== press.dir) {
-            press.dir = dir;
-            highlightDir(dir);
+        setPressDir(dir);
+    }
+
+    function cancelPress() {
+        if (!press) return;
+        const { key, pointerId } = press;
+        press = null;
+        key.classList.remove('pressing');
+        if (pointerId != null) {
+            try { key.releasePointerCapture(pointerId); } catch (err) { /* already released */ }
         }
+        hideGuide();
     }
 
     function releasePress() {
         if (!press) return;
-        const { key, dir } = press;
+        const { key, dir, pointerId } = press;
         press = null;
         key.classList.remove('pressing');
+        if (pointerId != null) {
+            try { key.releasePointerCapture(pointerId); } catch (err) { /* already released */ }
+        }
         hideGuide();
 
         const ch = charForDir(key, dir);
@@ -2350,28 +2425,57 @@ function initTryPage() {
         pad.addEventListener('pointerdown', ev => {
             const key = ev.target.closest('.flick-key');
             if (!key) return;
+            if (ev.pointerType === 'mouse' && ev.button !== 0) return;
             ev.preventDefault();
-            pressKey(key, ev);
+            startPress(key, ev);
         });
 
         pad.addEventListener('pointermove', movePress);
-
         pad.addEventListener('pointerup', releasePress);
-
-        pad.addEventListener('pointercancel', () => {
-            if (!press) return;
-            press.key.classList.remove('pressing');
-            press = null;
-            hideGuide();
+        pad.addEventListener('pointercancel', cancelPress);
+        pad.addEventListener('lostpointercapture', ev => {
+            if (press && press.pointerId === ev.pointerId) cancelPress();
         });
 
-        // Keyboard users (Enter / Space on a focused key)
-        pad.addEventListener('click', ev => {
-            if (ev.detail !== 0) return;
+        // Physical keyboard: hold Space / Enter on a focused key to open the same
+        // origin-anchored guide, steer with the arrow keys, release to insert.
+        pad.addEventListener('keydown', ev => {
             const key = ev.target.closest('.flick-key');
-            if (key) insertKana(key.dataset.center);
+            if (!key) return;
+
+            if (ev.key === ' ' || ev.key === 'Enter') {
+                ev.preventDefault();
+                if (ev.repeat || (press && press.key === key)) return;
+                cancelPress();
+                startPress(key, null);
+                return;
+            }
+
+            if (press && press.keyboard) {
+                if (ARROW_DIRS[ev.key]) {
+                    ev.preventDefault();
+                    setPressDir(ARROW_DIRS[ev.key]);
+                } else if (ev.key === 'Escape') {
+                    ev.preventDefault();
+                    cancelPress();
+                }
+            }
+        });
+
+        pad.addEventListener('keyup', ev => {
+            if (!press || !press.keyboard) return;
+            if (ev.key === ' ' || ev.key === 'Enter') {
+                ev.preventDefault();
+                releasePress();
+            }
+        });
+
+        pad.addEventListener('focusout', () => {
+            if (press && press.keyboard) cancelPress();
         });
     }
+
+    window.addEventListener('blur', cancelPress);
 
     document.querySelector('.kb-actions').addEventListener('click', ev => {
         const key = ev.target.closest('.kb-action');
@@ -2398,6 +2502,7 @@ function initTryPage() {
     // Hiragana / Katakana switch
     document.querySelectorAll('.kb-tab').forEach(tab => {
         tab.addEventListener('click', () => {
+            cancelPress();
             keyboardScript = tab.dataset.script;
             document.querySelectorAll('.kb-tab').forEach(t => t.classList.toggle('active', t === tab));
             renderKeyboard();
@@ -2407,9 +2512,9 @@ function initTryPage() {
     // 12-key flick pad / QWERTY layout switch
     document.querySelectorAll('.kb-layout-tab').forEach(tab => {
         tab.addEventListener('click', () => {
+            cancelPress();
             keyboardLayout = tab.dataset.layout;
             document.querySelectorAll('.kb-layout-tab').forEach(t => t.classList.toggle('active', t === tab));
-            hideGuide();
             renderKeyboard();
         });
     });
@@ -2481,6 +2586,7 @@ function initTryPage() {
 
 document.addEventListener('DOMContentLoaded', () => {
     initLearnPage();
+    initLettersPage();
     initVocabPage();
     initGamesPage();
     initTryPage();
@@ -2513,6 +2619,7 @@ function initTypingPage() {
     const restartBtn = document.getElementById('tt-restart-btn');
     const againBtn = document.getElementById('tt-again-btn');
     const hintToggleBtn = document.getElementById('tt-hint-toggle');
+    const keyboardBtns = document.querySelectorAll('[data-tt-keyboard]');
 
     if (!input || !arena || !targetJpEl) return;
 
@@ -2561,6 +2668,7 @@ function initTypingPage() {
     const state = {
         category: 'hiragana',
         limit: '30s',
+        keyboard: 'english', // 'english' = romaji converts to kana, 'japanese' = kana typed directly
         showHint: true,
         queue: [],
         index: 0,
@@ -2589,6 +2697,29 @@ function initTypingPage() {
         return parseInt(state.limit, 10) || 30;
     }
 
+    function keyboardLabel() {
+        return state.keyboard === 'japanese' ? 'Japanese keyboard' : 'English keyboard';
+    }
+
+    function defaultLiveHint() {
+        return state.keyboard === 'japanese'
+            ? 'Japanese keyboard: type kana directly, e.g. か'
+            : 'Romaji auto-converts as you type';
+    }
+
+    function syncKeyboardUi() {
+        const japanese = state.keyboard === 'japanese';
+        input.placeholder = japanese
+            ? 'Type kana directly, e.g. か...'
+            : 'Start typing in romaji, e.g. ka for か...';
+        input.setAttribute('lang', japanese ? 'ja' : 'en');
+        keyboardBtns.forEach(btn => {
+            const active = btn.dataset.ttKeyboard === state.keyboard;
+            btn.classList.toggle('active', active);
+            btn.setAttribute('aria-pressed', String(active));
+        });
+    }
+
     function fillQueue(minRemaining) {
         const pool = buildPool(state.category);
         if (!pool.length) return;
@@ -2598,8 +2729,14 @@ function initTypingPage() {
     }
 
     function normalizeForMode(str) {
-        const converted = romajiToKana(str);
+        // English keyboard converts romaji as you type; Japanese keyboard input is kana already.
+        const converted = state.keyboard === 'japanese' ? str : romajiToKana(str);
         return state.category === 'katakana' ? hiraToKata(converted) : converted;
+    }
+
+    function settleTyped(typed) {
+        // Only the English keyboard has pending romaji letters ("k" before "ka").
+        return state.keyboard === 'japanese' ? typed : typed.replace(/[a-zA-Z]+$/, '');
     }
 
     function escapeHtml(s) {
@@ -2625,8 +2762,8 @@ function initTypingPage() {
         if (!current) return;
 
         // Ignore trailing incomplete ASCII letters so typing "k" before "ka" doesn't flash red
-        const settled = typedConverted.replace(/[a-zA-Z]+$/, '');
-        let hasMismatch = false;
+        const settled = settleTyped(typedConverted);
+        let hasMismatch = settled.length > 0 && !current.jp.startsWith(settled);
         let html = '';
 
         for (let i = 0; i < current.jp.length; i++) {
@@ -2701,7 +2838,7 @@ function initTypingPage() {
         document.getElementById('tt-res-acc').textContent = `${acc}%`;
         document.getElementById('tt-res-chars').textContent = `${state.completedCount} done · ${state.errorCount} typos`;
         document.getElementById('tt-res-count').textContent = String(state.completedCount);
-        document.getElementById('tt-res-cat').textContent = `${state.category} · ${state.limit}`;
+        document.getElementById('tt-res-cat').textContent = `${state.category} · ${state.limit} · ${keyboardLabel()}`;
         document.getElementById('tt-res-streak').textContent = String(state.bestStreak);
 
         arena.hidden = true;
@@ -2749,8 +2886,9 @@ function initTypingPage() {
 
         arena.hidden = false;
         if (resultsCard) resultsCard.hidden = true;
+        syncKeyboardUi();
         input.value = '';
-        if (liveKanaEl) liveKanaEl.textContent = 'Romaji auto-converts as you type';
+        if (liveKanaEl) liveKanaEl.textContent = defaultLiveHint();
 
         renderQueue();
         renderTarget('');
@@ -2785,7 +2923,7 @@ function initTypingPage() {
         state.prevTypedLen = 0;
         state.hadMistakeOnCurrent = false;
         input.value = '';
-        if (liveKanaEl) liveKanaEl.textContent = 'Romaji auto-converts as you type';
+        if (liveKanaEl) liveKanaEl.textContent = defaultLiveHint();
 
         if (!isTimedMode() && state.index >= state.queue.length) {
             updateMetrics();
@@ -2813,7 +2951,7 @@ function initTypingPage() {
             input.selectionStart = input.selectionEnd = converted.length;
         }
 
-        const settled = converted.replace(/[a-zA-Z]+$/, '');
+        const settled = settleTyped(converted);
         if (raw.length > state.prevTypedLen) {
             state.keystrokes++;
             const prefixMatches = current.jp.startsWith(settled);
@@ -2827,7 +2965,13 @@ function initTypingPage() {
         state.prevTypedLen = input.value.length;
 
         if (liveKanaEl) {
-            liveKanaEl.textContent = converted ? `Typed: ${converted}` : 'Romaji auto-converts as you type';
+            if (!converted) {
+                liveKanaEl.textContent = defaultLiveHint();
+            } else if (state.keyboard === 'japanese' && /[a-zA-Z]/.test(converted)) {
+                liveKanaEl.textContent = `Typed: ${converted} · use English keyboard for romaji`;
+            } else {
+                liveKanaEl.textContent = `Typed: ${converted}`;
+            }
         }
 
         renderTarget(converted);
@@ -2848,6 +2992,8 @@ function initTypingPage() {
         if (!state.composing) handleTypingInput();
     });
     input.addEventListener('keydown', (e) => {
+        // Let the IME handle keys while a Japanese composition is still open.
+        if (e.isComposing || state.composing || e.keyCode === 229) return;
         if (e.key === 'Tab') {
             e.preventDefault();
             if (!state.finished) advanceItem(true);
@@ -2890,6 +3036,17 @@ function initTypingPage() {
         btn.addEventListener('click', () => {
             state.limit = btn.dataset.ttLimit;
             document.querySelectorAll('[data-tt-limit]').forEach(b => b.classList.toggle('active', b === btn));
+            resetSession(true);
+        });
+    });
+
+    keyboardBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            if (state.keyboard === btn.dataset.ttKeyboard) {
+                input.focus();
+                return;
+            }
+            state.keyboard = btn.dataset.ttKeyboard;
             resetSession(true);
         });
     });

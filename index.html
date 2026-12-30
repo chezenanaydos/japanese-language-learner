@@ -238,105 +238,142 @@
                     </div>
                 </header>
 
-                <!-- Compact category tab header (shown after selection) -->
-                <div class="letters-tab-header" id="letters-tab-header">
-                    <button class="letters-tab" id="tab-hiragana" onclick="selectCategoryTab('hiragana', this)">
-                        <span class="tab-glyph">あ</span>
-                        <span class="tab-label">Hiragana</span>
-                    </button>
-                    <button class="letters-tab" id="tab-katakana" onclick="selectCategoryTab('katakana', this)">
-                        <span class="tab-glyph">ア</span>
-                        <span class="tab-label">Katakana</span>
-                    </button>
-                    <button class="letters-tab" id="tab-kanji" onclick="selectCategoryTab('kanji', this)">
-                        <span class="tab-glyph">漢</span>
-                        <span class="tab-label">Kanji</span>
-                    </button>
-                    <button class="letters-tab" id="tab-phrases" onclick="selectCategoryTab('phrases', this)">
-                        <span class="tab-glyph">話</span>
-                        <span class="tab-label">Phrases</span>
-                    </button>
-                </div>
-
                 <div class="letters-grid" id="letters-grid">
                     <!-- Hiragana Card -->
-                    <div class="letter-card" id="card-hiragana" onclick="selectCategory('hiragana', this)" role="button"
-                        tabindex="0">
-                        <div class="letter-card-glyph">あ</div>
-                        <div class="letter-card-body">
-                            <h2>Hiragana</h2>
-                            <p class="letter-card-jp">ひらがな</p>
-                            <p class="letter-card-desc">The foundational Japanese syllabary. 46 characters that
-                                represent every sound in the Japanese language.</p>
+                    <div class="letter-card letter-card--kana" id="card-hiragana" onclick="toggleLetterCard('hiragana', this)"
+                        role="button" tabindex="0" aria-expanded="false"
+                        aria-label="Hiragana, 46 characters, Beginner. Expand the full chart.">
+                        <div class="letter-card-top">
+                            <div class="letter-card-glyph" aria-hidden="true">あ</div>
+                            <div class="letter-card-body">
+                                <div class="letter-card-title">
+                                    <h2>Hiragana</h2>
+                                    <span class="letter-card-jp">ひらがな</span>
+                                </div>
+                                <p class="letter-card-desc">The foundational Japanese syllabary. 46 characters that
+                                    represent every sound in the Japanese language.</p>
+                            </div>
+                            <span class="letter-card-open" aria-hidden="true"><i class='bx bx-arrow-right'></i></span>
+                        </div>
+                        <div class="kana-peek" aria-hidden="true">
+                            <div class="kana-peek-head">
+                                <span>a</span><span>i</span><span>u</span><span>e</span><span>o</span>
+                            </div>
+                            <!-- Filled by initLettersPage() in script.js -->
+                            <div class="kana-peek-grid" id="peek-hiragana"></div>
+                            <span class="kana-peek-more">Show all 46 <i class='bx bx-arrow-right'></i></span>
+                        </div>
+                        <!-- Full chart, revealed in place when this card expands -->
+                        <div class="kana-full" id="full-hiragana" aria-hidden="true"></div>
+                        <div class="letter-card-foot">
                             <div class="letter-card-stats">
                                 <span><i class='bx bx-text-width'></i> 46 characters</span>
                                 <span><i class='bx bx-bar-chart'></i> Beginner</span>
                             </div>
+                            <span class="letter-card-cta">
+                                <span class="cta-open">Open full chart <i class='bx bx-arrow-right'></i></span>
+                                <span class="cta-close">Collapse <i class='bx bx-arrow-right'></i></span>
+                            </span>
                         </div>
                     </div>
 
                     <!-- Katakana Card -->
-                    <div class="letter-card" id="card-katakana" onclick="selectCategory('katakana', this)" role="button"
-                        tabindex="0">
-                        <div class="letter-card-glyph">ア</div>
-                        <div class="letter-card-body">
-                            <h2>Katakana</h2>
-                            <p class="letter-card-jp">カタカナ</p>
-                            <p class="letter-card-desc">Used for foreign loanwords, names, and emphasis. 46 characters
-                                mirroring the Hiragana sounds.</p>
+                    <div class="letter-card letter-card--kana" id="card-katakana" onclick="toggleLetterCard('katakana', this)"
+                        role="button" tabindex="0" aria-expanded="false"
+                        aria-label="Katakana, 46 characters, Beginner. Expand the full chart.">
+                        <div class="letter-card-top">
+                            <div class="letter-card-glyph" aria-hidden="true">ア</div>
+                            <div class="letter-card-body">
+                                <div class="letter-card-title">
+                                    <h2>Katakana</h2>
+                                    <span class="letter-card-jp">カタカナ</span>
+                                </div>
+                                <p class="letter-card-desc">Used for foreign loanwords, names, and emphasis. 46 characters
+                                    mirroring the Hiragana sounds.</p>
+                            </div>
+                            <span class="letter-card-open" aria-hidden="true"><i class='bx bx-arrow-right'></i></span>
+                        </div>
+                        <div class="kana-peek" aria-hidden="true">
+                            <div class="kana-peek-head">
+                                <span>a</span><span>i</span><span>u</span><span>e</span><span>o</span>
+                            </div>
+                            <div class="kana-peek-grid" id="peek-katakana"></div>
+                            <span class="kana-peek-more">Show all 46 <i class='bx bx-arrow-right'></i></span>
+                        </div>
+                        <!-- Full chart, revealed in place when this card expands -->
+                        <div class="kana-full" id="full-katakana" aria-hidden="true"></div>
+                        <div class="letter-card-foot">
                             <div class="letter-card-stats">
                                 <span><i class='bx bx-text-width'></i> 46 characters</span>
                                 <span><i class='bx bx-bar-chart'></i> Beginner</span>
                             </div>
+                            <span class="letter-card-cta">
+                                <span class="cta-open">Open full chart <i class='bx bx-arrow-right'></i></span>
+                                <span class="cta-close">Collapse <i class='bx bx-arrow-right'></i></span>
+                            </span>
                         </div>
                     </div>
 
                     <!-- Kanji Card -->
-                    <div class="letter-card" id="card-kanji" onclick="selectCategory('kanji', this)" role="button"
-                        tabindex="0">
-                        <div class="letter-card-glyph">漢</div>
+                    <div class="letter-card letter-card--kanji" id="card-kanji" onclick="toggleLetterCard('kanji', this)"
+                        role="button" tabindex="0" aria-expanded="false"
+                        aria-label="Kanji, 40 essential JLPT N5 kanji, Intermediate. Expand the kanji chart.">
+                        <div class="letter-card-glyph" aria-hidden="true">漢</div>
                         <div class="letter-card-body">
-                            <h2>Kanji</h2>
-                            <p class="letter-card-jp">漢字</p>
+                            <div class="letter-card-title">
+                                <h2>Kanji</h2>
+                                <span class="letter-card-jp">漢字</span>
+                            </div>
                             <p class="letter-card-desc">Chinese-origin characters used in Japanese writing. 40 essential
                                 JLPT N5 Kanji to get you started.</p>
-                            <div class="letter-card-stats">
-                                <span><i class='bx bx-text-width'></i> N5 Essentials</span>
-                                <span><i class='bx bx-bar-chart'></i> Intermediate</span>
+                            <div class="letter-card-foot">
+                                <div class="letter-card-stats">
+                                    <span><i class='bx bx-text-width'></i> N5 Essentials</span>
+                                    <span><i class='bx bx-bar-chart'></i> Intermediate</span>
+                                </div>
+                                <span class="letter-card-cta">
+                                    <span class="cta-open">Open all 40 <i class='bx bx-arrow-right'></i></span>
+                                    <span class="cta-close">Collapse <i class='bx bx-arrow-right'></i></span>
+                                </span>
                             </div>
                         </div>
+                        <span class="letter-card-open" aria-hidden="true"><i class='bx bx-arrow-right'></i></span>
+                        <!-- Full N5 grid, revealed in place when this card expands -->
+                        <div class="kanji-full" id="full-kanji" aria-hidden="true"></div>
                     </div>
 
-                    <!-- Phrases Card -->
-                    <div class="letter-card" id="card-phrases" onclick="selectCategory('phrases', this)" role="button"
-                        tabindex="0">
-                        <div class="letter-card-glyph">話</div>
-                        <div class="letter-card-body">
-                            <h2>Phrases</h2>
-                            <p class="letter-card-jp">フレーズ</p>
+                    <!-- Phrases Card: deliberately different, because it is conversation, not a writing system -->
+                    <div class="letter-card letter-card--phrases" id="card-phrases" onclick="toggleLetterCard('phrases', this)"
+                        role="button" tabindex="0" aria-expanded="false"
+                        aria-label="Phrases, 20 everyday phrases, all levels. Expand the phrase list.">
+                        <div class="phrase-card-main">
+                            <span class="phrase-card-kicker"><i class='bx bx-message-dots'></i> Phrasebook · フレーズ</span>
+                            <div class="letter-card-title">
+                                <h2>Phrases</h2>
+                                <span class="letter-card-jp">フレーズ</span>
+                            </div>
                             <p class="letter-card-desc">Common everyday phrases and greetings to start speaking Japanese
                                 in real conversations immediately.</p>
-                            <div class="letter-card-stats">
-                                <span><i class='bx bx-text-width'></i> 20 phrases</span>
-                                <span><i class='bx bx-bar-chart'></i> All levels</span>
+                            <div class="letter-card-foot">
+                                <div class="letter-card-stats">
+                                    <span><i class='bx bx-text-width'></i> 20 phrases</span>
+                                    <span><i class='bx bx-bar-chart'></i> All levels</span>
+                                </div>
+                                <span class="letter-card-cta">
+                                    <span class="cta-open">Open phrasebook <i class='bx bx-arrow-right'></i></span>
+                                    <span class="cta-close">Collapse <i class='bx bx-arrow-right'></i></span>
+                                </span>
                             </div>
                         </div>
-                    </div>
-                </div>
-
-                <!-- ===== INLINE LETTER PANEL ===== -->
-                <div class="letter-panel" id="letter-panel">
-                    <div class="letter-panel-header">
-                        <div class="panel-title">
-                            <span class="panel-glyph" id="panel-glyph"></span>
-                            <div>
-                                <h3 id="panel-name"></h3>
-                                <p id="panel-subtitle"></p>
-                            </div>
+                        <div class="phrase-card-bubbles" aria-hidden="true">
+                            <span class="chat-bubble"><b>こんにちは</b><i>Hello</i></span>
+                            <span class="chat-bubble"><b>おはよう</b><i>Good morning</i></span>
+                            <span class="chat-bubble"><b>ありがとう</b><i>Thank you</i></span>
+                            <span class="chat-bubble"><b>おいしい！</b><i>Delicious</i></span>
                         </div>
-                        <button class="panel-close" onclick="closePanel()" aria-label="Close panel">✕</button>
+                        <!-- All 20 phrases, revealed in place when this card expands -->
+                        <div class="phrases-full" id="full-phrases" aria-hidden="true"></div>
                     </div>
-                    <div class="letter-panel-body" id="panel-body"></div>
                 </div>
             </section>
 
@@ -601,7 +638,6 @@
                         <button type="button" class="kb-action" data-action="space">空白</button>
                         <button type="button" class="kb-action" data-action="clear" title="Clear everything">消去</button>
                     </div>
-                    <div class="flick-guide" id="flick-guide" aria-hidden="true"></div>
                 </div>
             </section>
 
@@ -637,6 +673,17 @@
                             <button type="button" class="tt-pill active" data-tt-limit="30s">30s</button>
                             <button type="button" class="tt-pill" data-tt-limit="60s">60s</button>
                             <button type="button" class="tt-pill" data-tt-limit="15w">15 items</button>
+                        </div>
+
+                        <div class="tt-pill-group tt-kb-group" id="tt-keyboard-group" role="group" aria-label="Keyboard type">
+                            <button type="button" class="tt-pill tt-kb-pill active" data-tt-keyboard="english" aria-pressed="true"
+                                title="Type romaji on an English keyboard: ka becomes か">
+                                <span class="tt-kb-badge" aria-hidden="true">A</span>English keyboard
+                            </button>
+                            <button type="button" class="tt-pill tt-kb-pill" data-tt-keyboard="japanese" aria-pressed="false"
+                                title="Type kana directly with a Japanese keyboard or IME: か">
+                                <span class="tt-kb-badge tt-kb-badge--jp" aria-hidden="true">あ</span>Japanese keyboard
+                            </button>
                         </div>
 
                         <button type="button" class="tt-hint-toggle active" id="tt-hint-toggle" aria-pressed="true"
@@ -735,6 +782,10 @@
 
         </main>
     </div>
+
+    <!-- Hold guide lives outside the keyboard: the keyboard's backdrop-filter would
+         otherwise become the containing block for this viewport-fixed layer. -->
+    <div class="flick-guide" id="flick-guide" aria-hidden="true"></div>
 
     <script src="script.js"></script>
 </body>
