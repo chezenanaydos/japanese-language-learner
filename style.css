@@ -97,7 +97,8 @@ ul   { list-style: none; }
    FLOATING NAVIGATION BAR
 =========================== */
 .sidebar {
-    width: min(1160px, calc(100vw - 32px));
+    --bar: min(1160px, calc(100vw - 32px));
+    width: var(--bar);
     background: var(--nav-bg);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
@@ -112,8 +113,9 @@ ul   { list-style: none; }
     padding: 10px 18px;
     position: fixed;
     top: 14px;
-    left: 50%;
-    transform: translateX(-50%);
+    /* Centred, but held by its right edge: only the left edge moves when it shrinks.
+       Measured in vw so a page without a scrollbar does not nudge it. */
+    right: calc(100% - 50vw - var(--bar) / 2 + 3px);
     height: auto;
     z-index: 100;
     overflow: visible;
@@ -1982,7 +1984,8 @@ ul   { list-style: none; }
    LEARN PAGE — THE PANDA'S TRIP
 =========================== */
 /* The map is the page: it runs edge to edge and under the floating menu. */
-.main-content:has(#page-learn.active) { padding: 0; }
+.main-content:has(#page-learn.active) { padding: 0; min-height: 0; }
+@media (min-height: 420px) { html:has(#page-learn.active) { overflow: hidden; } }
 #page-learn { position: relative; }
 
 .learn-trip {
@@ -1990,23 +1993,32 @@ ul   { list-style: none; }
     --band: #3e5f8a;
     position: relative;
     isolation: isolate;
-    min-height: 100vh;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 420px;
     overflow: clip;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: grab;
 }
 .learn-trip[data-look="unit"] { --sea: #8cc3d6; }
 .learn-trip::before { content: ""; position: absolute; inset: 0; z-index: -2; background: var(--sea); }
 .learn-trip :is(button, [data-go], [data-level]) { cursor: pointer; }
 .learn-trip button:disabled { cursor: default; }
+.learn-trip.is-dragging, .learn-trip.is-dragging * { cursor: grabbing; }
+.trip-stage button:disabled { pointer-events: none; }
+.trip-card { cursor: default; }
 .learn-trip :is(button, .spot):focus-visible,
 .level-dialog button:focus-visible { outline: 3px solid var(--text-primary); outline-offset: 3px; }
 
-.trip-stage {
-    position: relative;
-    max-width: 1400px;
-    margin: 0 auto;
-    container-type: inline-size;
-}
-.trip-art { position: absolute; z-index: -1; max-width: none; height: auto; pointer-events: none; }
+/* --u is one map unit on the screen, so things on the map grow with the zoom */
+.trip-stage { --u: 1px; position: absolute; left: 0; top: 0; z-index: 0; transform-origin: 0 0; }
+.trip-art { position: absolute; left: 0; top: 0; z-index: -1; max-width: none; transform-origin: 0 0; pointer-events: none; }
+.trip-signs { position: absolute; inset: 0; }
+.is-shifting .trip-stage { pointer-events: none; }
+.is-shifting .trip-card { animation: trip-card-in 0.45s ease-out; }
+@keyframes trip-card-in { from { opacity: 0; } }
 .trip-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .trip-lines path { fill: none; stroke: #fffdf8; stroke-width: 3.5; stroke-linecap: round; }
 .trip-lines .trip-walked { stroke: #b93a22; stroke-width: 6.5; stroke-dasharray: 0.1 24; }
@@ -2080,7 +2092,7 @@ ul   { list-style: none; }
     position: absolute;
     transform: translate(-50%, -50%);
     color: #fffdf8;
-    font-size: clamp(0.72rem, 1.45cqw, 1.2rem);
+    font-size: clamp(0.72rem, calc(var(--u) * 18.6), 1.2rem);
     font-weight: 700;
     line-height: 1.15;
     text-align: center;
@@ -2089,9 +2101,9 @@ ul   { list-style: none; }
 }
 .trip-place small { display: block; font-size: 0.7em; }
 
-.trip-panda { position: absolute; z-index: 3; width: clamp(64px, 9.6cqw, 134px); max-width: none; height: auto; transform: translate(-50%, -52%); pointer-events: none; }
-.trip-stage--japan .trip-panda { width: clamp(54px, 6.8cqw, 96px); transform: translate(-58%, -100%); }
-.trip-stage--islands .trip-panda { width: clamp(50px, 7.4cqw, 104px); }
+.trip-panda { position: absolute; z-index: 3; width: clamp(58px, calc(var(--u) * 122.9), 200px); max-width: none; height: auto; transform: translate(-50%, -52%); pointer-events: none; }
+.trip-stage--japan .trip-panda { width: clamp(54px, calc(var(--u) * 87), 96px); transform: translate(-58%, -100%); }
+.trip-stage--islands .trip-panda { width: clamp(50px, calc(var(--u) * 94.7), 104px); }
 
 /* Chapters */
 .chapter-dot {
@@ -2124,8 +2136,8 @@ ul   { list-style: none; }
     box-shadow: 0 4px 12px rgba(42, 36, 32, 0.18);
 }
 .chapter-tag.is-r { transform: translateX(-100%); }
-.chapter-tag :is(small, strong), .trip-row :is(small, strong, em), .spot-tag :is(small, strong, em) { display: block; font-style: normal; }
-.chapter-tag small, .trip-row small { font-size: 0.75rem; font-weight: 500; color: var(--text-secondary); }
+.chapter-tag :is(small, strong), .spot-tag :is(small, strong, em) { display: block; font-style: normal; }
+.chapter-tag small { font-size: 0.75rem; font-weight: 500; color: var(--text-secondary); }
 .chapter-tag strong { font-size: 0.98rem; font-weight: 700; }
 .chapter-num {
     display: grid;
@@ -2147,7 +2159,7 @@ ul   { list-style: none; }
 
 /* Islands and levels: round button with a sign beside it */
 .spot {
-    --size: clamp(46px, 6cqw, 80px);
+    --size: clamp(46px, calc(var(--u) * 76.8), 80px);
     position: absolute;
     z-index: 2;
     display: grid;
@@ -2166,8 +2178,8 @@ ul   { list-style: none; }
     line-height: 1;
     transform: translate(-50%, -50%);
 }
-.spot--level { --size: clamp(60px, 7.2cqw, 98px); }
-.spot--level.is-master { --size: clamp(68px, 8.4cqw, 114px); }
+.spot--level { --size: clamp(60px, calc(var(--u) * 92.2), 98px); }
+.spot--level.is-master { --size: clamp(68px, calc(var(--u) * 107.5), 114px); }
 .spot.is-master { background: #e8b33a; color: #fffdf8; }
 .spot.is-done { border-color: #235c3b; background: #2d754b; color: #fff; }
 .spot.is-current { z-index: 4; border-color: #8f2a17; background: #b93a22; color: #fff; }
@@ -2176,13 +2188,13 @@ ul   { list-style: none; }
     position: absolute;
     display: grid;
     place-items: center;
-    width: 27px;
-    height: 27px;
+    width: clamp(19px, calc(var(--u) * 27), 27px);
+    height: clamp(19px, calc(var(--u) * 27), 27px);
     border-radius: 50%;
     font-family: 'Inter', sans-serif;
-    font-size: 0.85rem;
+    font-size: clamp(0.66rem, calc(var(--u) * 13.6), 0.85rem);
 }
-.spot-badge { right: -12%; bottom: -12%; border: 3px solid #fffdf8; background: #7a7265; color: #fff; }
+.spot-badge { right: -14%; bottom: -14%; border: 3px solid #fffdf8; background: #7a7265; color: #fff; }
 .is-done > .spot-badge { background: #2d754b; }
 .spot-num { left: -10%; top: -10%; background: #fffdf8; color: #201d18; }
 .spot-callout {
@@ -2202,7 +2214,7 @@ ul   { list-style: none; }
 
 .spot-tag {
     position: absolute;
-    z-index: 1;
+    z-index: 4;
     padding: 9px 16px 10px;
     border-radius: 14px;
     background: var(--bg-card);
@@ -2214,50 +2226,76 @@ ul   { list-style: none; }
 .spot-tag.is-r { transform: translateX(-100%); }
 .spot-tag small { font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); }
 .spot-tag strong { font-size: 1.02rem; font-weight: 700; }
-.spot-tag strong [lang], .trip-row strong [lang] { margin-left: 4px; font-size: 0.8rem; font-weight: 500; color: var(--text-secondary); }
+.spot-tag strong [lang] { margin-left: 4px; font-size: 0.8rem; font-weight: 500; color: var(--text-secondary); }
 .spot-tag em { font-size: 0.86rem; color: var(--text-secondary); }
 .spot-tag.is-done small { color: var(--bamboo); }
 .spot-tag.is-current small { color: var(--torii); }
 
-/* Phones and tablets: the same places as a list under the map */
-.trip-list { display: none; }
+.spot-tag.is-under { --half: clamp(30px, calc(var(--u) * 46), 49px); transform: translate(-50%, calc(var(--half) + 12px)); }
+/* Level 5 is just below the master level, so its sign sits to the right */
+.spot-tag.is-under.is-master { --half: clamp(34px, calc(var(--u) * 54), 57px); transform: translate(calc(var(--half) + 10px), -4px); }
+.spot-tag.is-under.is-boat { --half: 0px; }
+
+/* Zoomed far out: only the names that matter */
+.is-far :is(.spot-num, .spot-tag em, .spot-tag small) { display: none; }
+.is-far .spot-tag { padding: 4px 9px; border-radius: 9px; }
+.is-far .spot-tag strong { font-size: 0.78rem; }
+.is-far .spot-tag strong [lang] { display: none; }
+.is-far .spot { --size: 40px; }
+.is-far .spot-badge { width: 18px; height: 18px; border-width: 2px; font-size: 0.6rem; }
+.is-far .spot-tag.is-under { --half: 20px; transform: translate(-50%, calc(var(--half) + 7px)); }
+.is-far .spot-tag.is-under.is-master { transform: translate(calc(var(--half) + 6px), -50%); }
+.is-far .spot-callout { display: none; }
+/* A whole unit on a phone: only the panda's level keeps its sign */
+.is-tiny .spot { --size: 30px; }
+.is-tiny .spot-badge, .is-tiny .spot-tag:not(.is-current, .is-boat) { display: none; }
+.is-tiny .spot-tag.is-boat { transform: translate(-85%, -64px); }
+
+.trip-tools { position: absolute; z-index: 5; right: 20px; bottom: 20px; display: flex; align-items: center; gap: 6px; }
+.trip-tools button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--bg-card);
+    color: var(--text-primary);
+    font-size: 1.3rem;
+    box-shadow: 0 3px 10px rgba(42, 36, 32, 0.18);
+}
+.trip-tools button:disabled { color: var(--text-secondary); opacity: 0.6; }
+.trip-hint { margin-right: 6px; padding: 8px 14px; border-radius: 12px; background: var(--bg-card); color: var(--text-primary); font-size: 0.84rem; font-weight: 500; box-shadow: 0 3px 10px rgba(42, 36, 32, 0.18); }
+.trip-hint::first-letter { text-transform: uppercase; }
+.trip-hint[hidden] { display: none; }
 
 @media (max-width: 999px) {
-    .learn-trip { padding: 84px 14px 32px; }
-    .trip-card { position: relative; top: auto; left: auto; width: auto; max-width: 620px; margin: 0 auto 14px; padding: 18px 20px 20px; }
-    .trip-card h1 { font-size: 1.65rem; }
-    .trip-stage { max-width: 620px; }
-    .spot-num { display: none; }
-    .spot-badge { right: -22%; bottom: -16%; width: 22px; height: 22px; border-width: 2px; font-size: 0.7rem; }
-    .trip-stage--japan .trip-lines, .trip-stage:not(.trip-stage--unit) :is(.chapter-tag, .spot-tag) { display: none; }
-    .chapter-dot { width: 28px; height: 28px; border-width: 3px; font-size: 0.82rem; font-weight: 700; }
-    .trip-stage--unit .spot-tag { padding: 6px 11px 7px; }
-    .trip-stage--unit .spot-tag strong { font-size: 0.92rem; }
-    .trip-stage--unit .spot-tag em { font-size: 0.8rem; }
-    .spot-callout { bottom: calc(100% + 14px); padding: 6px 11px; font-size: 0.8rem; }
-
-    .trip-list { display: grid; gap: 10px; max-width: 620px; margin: 14px auto 0; list-style: none; }
-    .trip-row {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        width: 100%;
-        padding: 12px 16px 12px 12px;
-        border: 0;
-        border-radius: 14px;
-        background: var(--bg-card);
-        color: var(--text-primary);
-        font-family: inherit;
-        text-align: left;
-        box-shadow: 0 2px 8px rgba(42, 36, 32, 0.12);
-    }
-    .trip-row > span:nth-child(2) { flex: 1; min-width: 0; line-height: 1.35; }
-    .trip-row strong { font-size: 1.02rem; font-weight: 700; }
-    .trip-row em { font-size: 0.86rem; color: var(--text-secondary); }
-    .trip-row > i { font-size: 1.25rem; color: var(--text-secondary); }
-    .trip-row .chapter-num { width: 44px; height: 44px; border-radius: 12px; }
-    .trip-row.is-open .chapter-num { background: #b93a22; }
+    .trip-card { top: 78px; left: 10px; right: 10px; width: auto; max-width: 620px; margin: 0 auto; padding: 14px 18px 16px; }
+    .trip-card h1 { font-size: 1.45rem; }
+    .trip-card p { font-size: 0.86rem; line-height: 1.4; }
+    .trip-back { float: right; margin: 0 -6px 0 12px; }
+    .trip-progress { clear: both; margin-top: 10px; }
+    .trip-card .trip-btn { margin-top: 12px; }
+    .trip-stamps { clear: both; margin: 10px 0 0; }
+    .trip-stamps li { width: 34px; height: 34px; }
+    .trip-stage--islands ~ .trip-tools .trip-hint { display: none; }
+    .trip-tools { right: 12px; bottom: 14px; }
 }
+@media (min-width: 641px) and (max-width: 999px) { .trip-card { top: 88px; } }
+@media (max-width: 640px) {
+    .chapter-tag { padding: 6px 10px; border-radius: 10px; }
+    .chapter-tag:not(.is-open) .chapter-num, .chapter-tag:not(.is-open) small, .trip-place small { display: none; }
+    .chapter-tag strong { font-size: 0.8rem; }
+    .chapter-dot { width: 16px; height: 16px; border-width: 3px; }
+    .chapter-tag.is-open { padding: 7px 12px 7px 7px; gap: 9px; border-radius: 13px; }
+    .chapter-tag.is-open .chapter-num { width: 34px; height: 34px; border-radius: 9px; font-size: 1.1rem; }
+    .chapter-tag.is-open strong { font-size: 0.98rem; }
+    .chapter-tag.is-open small { font-size: 0.68rem; }
+}
+/* The menu leaves room on the left here, so the card takes the corner */
+@media (min-width: 1220px) { .trip-card { top: 16px; left: 20px; } }
+/* Short screens: the map needs the room more than the story line */
+@media (max-height: 700px) { .trip-card p { display: none; } }
 
 /* A level, opened from the island */
 .level-dialog {
@@ -3281,8 +3319,9 @@ ul   { list-style: none; }
 
 @media (max-width: 700px) {
     .sidebar {
+        --bar: calc(100vw - 20px);
         top: 10px;
-        width: calc(100vw - 20px);
+        right: 10px;
         padding: 8px 12px;
         border-radius: 16px;
         gap: 10px;
@@ -3296,6 +3335,28 @@ ul   { list-style: none; }
     .letters-grid { grid-template-columns: 1fr; }
     .home-grid { grid-template-columns: 1fr; }
     .news-card.featured, .news-card.wide { grid-column: span 1; grid-row: span 1; }
+}
+
+/* ===========================
+   MENU AWAY FROM HOME
+   The logo hides and the left edge slides in to Home. The right edge
+   stays put. slideMenu() in script.js animates the change.
+=========================== */
+body:not(:has(#page-home.active)) .sidebar { width: fit-content; }
+body:not(:has(#page-home.active)) .sidebar:not(.is-sliding) .sidebar-logo { display: none; }
+/* The buttons keep to the right on every page, so they never move */
+.sidebar { justify-content: flex-end; }
+.sidebar-logo { margin-right: auto; }
+.sidebar.is-sliding .sidebar-logo { position: absolute; left: 18px; pointer-events: none; }
+.sidebar.is-sliding .sidebar-nav { flex-shrink: 0; }
+
+/* Enough room for the page title in the top left corner, beside the menu */
+@media (min-width: 1220px) {
+    .main-content:not(:has(#page-home.active, #page-learn.active)) { padding-top: 20px; }
+    .page:not(#page-home) > .page-header { min-height: 62px; }
+    .page:not(#page-home) .page-header-text { max-width: calc(50vw - 204px); }
+    .page:not(#page-home) .page-header-text p { text-wrap: balance; }
+    .page:not(#page-home) .page-header-jp { display: none; }
 }
 
 /* ===========================
@@ -4198,7 +4259,7 @@ html[data-theme="dark"] .game-card[data-theme="listening"] .game-body { --game-c
 html[data-theme="dark"] .learn-trip::before,
 html[data-theme="dark"] .trip-art { filter: brightness(0.55) saturate(1.1); }
 html[data-theme="dark"] :is(.learn-trip, .level-dialog) { --band: #34507a; }
-html[data-theme="dark"] :is(.chapter-tag.is-open, .trip-row.is-open .chapter-num) { background: #96341f; }
+html[data-theme="dark"] .chapter-tag.is-open { background: #96341f; }
 html[data-theme="dark"] :is(.trip-lines path) { stroke-opacity: 0.6; }
 html[data-theme="dark"] .trip-lines .trip-walked { stroke: #e0694d; stroke-opacity: 1; }
 html[data-theme="dark"] .letters-grid .letter-card--phrases { background: #85304d; }

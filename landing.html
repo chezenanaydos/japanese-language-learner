@@ -126,6 +126,13 @@
             gap: 10px;
         }
 
+        .brand-panda {
+            align-self: center;
+            width: 44px;
+            height: 36px;
+            flex-shrink: 0;
+        }
+
         .brand-jp {
             font-size: 1.3rem;
             font-weight: 800;
@@ -197,7 +204,8 @@
 
         /* Hero */
         .hero {
-            padding: 116px 0 48px;
+            padding: 64px 0 48px;
+            scroll-margin-top: 40px;
             display: grid;
             grid-template-columns: 0.92fr 1.08fr;
             gap: 44px;
@@ -217,14 +225,14 @@
             margin-bottom: 18px;
         }
 
-        .hero h1 {
+        .hero h2 {
             font-size: clamp(2.1rem, 4.2vw, 3.3rem);
             line-height: 1.12;
             letter-spacing: -0.03em;
             margin-bottom: 18px;
         }
 
-        .hero h1 .accent {
+        .hero h2 .accent {
             color: var(--torii);
         }
 
@@ -261,6 +269,76 @@
             font-size: 0.8rem;
             color: var(--text-muted);
         }
+
+        /* First look: the panda has just washed ashore */
+        .story {
+            --sky: #dcebee; --sun: #e98a6b; --sea: #a9d0dc; --deep: #8fc0d0; --line: #f4fafa;
+            --cliff: #8d8a7c; --grass: #7fa566; --sand: #f0dfb4; --wet: #dcc795; --grain: #cfb781;
+            --text-secondary: #3f3a30;
+            position: relative;
+            min-height: min(100vh, 960px);
+            min-height: min(100svh, 960px);
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+        }
+        .story::before { content: ''; position: absolute; inset: 0 0 45%; background: var(--sky); }
+        .story-scene { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; }
+        .s-sky { fill: var(--sky); } .s-sun { fill: var(--sun); } .s-sea { fill: var(--sea); } .s-deep { fill: var(--deep); }
+        .s-cliff { fill: var(--cliff); } .s-grass { fill: var(--grass); } .s-foam { fill: var(--line); } .s-wet { fill: var(--wet); } .s-sand { fill: var(--sand); }
+        .s-white { fill: #fffdf8; } .s-red { fill: #b93a22; } .s-lamp { fill: #f3cd62; } .s-cork { fill: #a9741c; }
+        .s-glass { fill: #6fa58c; }
+        .s-line, .s-dots { fill: none; stroke-linecap: round; stroke-width: 5; }
+        .s-line { stroke: var(--line); opacity: 0.75; } .s-dots { stroke: var(--grain); stroke-width: 7; }
+        .s-bubble { fill: #fff; }
+        .s-say { fill: #4f483b; font: 700 32px 'Inter', sans-serif; }
+        .s-mean { fill: #b93a22; font: 700 21px 'Noto Sans JP', 'Yu Gothic', sans-serif; }
+
+        .story-copy { position: relative; padding: 92px 0 clamp(130px, 26vh, 220px); }
+        .story-copy > * { max-width: 500px; }
+        .story h1 { font-size: clamp(2.1rem, 4.2vw, 3.3rem); line-height: 1.12; letter-spacing: -0.03em; margin-bottom: 18px; text-wrap: balance; }
+        .story h1 .accent { color: #a93119; }
+        .story-copy p { margin-bottom: 24px; font-size: 1.06rem; color: var(--text-secondary); }
+        .story .btn-primary { background: #b93a22; color: #fff; box-shadow: none; }
+
+        /* The places on his trip */
+        .story-route { display: grid; grid-template-columns: repeat(4, 1fr); list-style: none; }
+        .story-route li { position: relative; padding-top: 24px; font-size: 0.9rem; font-weight: 600; line-height: 1.35; color: var(--text-primary); }
+        .story-route li::before { content: ''; position: absolute; z-index: 1; top: 0; left: 0; width: 16px; height: 16px; border: 4px solid #fffdf8; border-radius: 50%; background: #3e5f8a; }
+        .story-route li:first-child::before { background: #b93a22; }
+        .story-route li:not(:last-child)::after { content: ''; position: absolute; top: 6px; left: 8px; width: 100%; height: 4px; background: #fffdf8; }
+
+        /* The panda and his things sit nearer the middle where the text leaves room */
+        @media (min-width: 641px) and (max-width: 860px), (min-width: 1200px) { .s-cast { transform: translateX(-165px); } }
+        @media (min-width: 1024px) and (max-width: 1199px) { .s-cast { transform: translateX(-45px); } }
+
+        /* Room for the wider picture when the cards are wide */
+        @media (max-width: 980px) { .features-grid .feature-card { min-height: max(372px, 43vw); } }
+        @media (max-width: 640px) { .features-grid .feature-card { min-height: max(352px, 74vw); } }
+
+        /* The rock would stand behind the text here */
+        @media (min-width: 861px) and (max-width: 1200px) { .s-rock { display: none; } }
+        @media (max-width: 860px) {
+            .story { display: block; min-height: 0; }
+            .story-scene { height: 540px; }
+            .story-copy { padding: 96px 0 322px; }
+            .story-copy > * { max-width: 560px; }
+        }
+        @media (max-width: 640px) {
+            .s-tower { display: none; }
+            .story h1 { margin-bottom: 12px; font-size: 2rem; }
+            .story-copy p { margin-bottom: 18px; font-size: 0.97rem; }
+            .story .hero-actions { margin-bottom: 20px; }
+            .story-route li { font-size: 0.84rem; }
+        }
+
+        html[data-theme="dark"] .story {
+            --sky: #1d2a3a; --sun: #f0e6c8; --sea: #23415a; --deep: #1c364c; --line: #6f93a8;
+            --cliff: #4c4f4a; --grass: #3f5c3c; --sand: #8d7f5c; --wet: #6d6349; --grain: #75694a;
+            --text-secondary: #d9d3c4;
+        }
+        html[data-theme="dark"] .story h1 .accent { color: var(--torii); }
+        html[data-theme="dark"] .story .hero-actions .btn-primary { color: #fff; }
 
         /* ============================================================
            LIVE LESSON DEMO (mirrors the app's Learn + Try pages)
@@ -315,149 +393,107 @@
             border-color: transparent;
         }
 
-        /* Mini trail */
+        /* Mini island map: the look of the app's Learn map */
         .demo-trail {
+            --sea: #b5d6e4; --wave: #93c0d3; --shore: #cde5ee; --sand: #f4e6c0; --land: #9dc07c; --tree: #6f9f58; --route: #fffdf8;
             position: relative;
-            height: 156px;
-            margin: 6px 0 10px;
-            background-image: radial-gradient(rgba(60, 45, 25, 0.06) 1px, transparent 1.3px);
-            background-size: 18px 18px;
-            background-position: 2px 4px;
-            border-radius: 14px;
+            height: 196px;
+            margin: 10px 0 16px;
+            overflow: hidden;
+            border-radius: 16px;
+            background: var(--sea);
         }
+        .trail-route { position: absolute; inset: 0; width: 100%; height: 100%; }
+        .dt-dots, .dt-done, .dt-wave { fill: none; stroke-linecap: round; }
+        .dt-dots { stroke: var(--route); stroke-width: 4.5; stroke-dasharray: 0.1 11; }
+        .dt-done { stroke: #2d754b; stroke-width: 5; transition: stroke-dashoffset 0.7s cubic-bezier(0.4, 0, 0.2, 1); }
+        .trail-waves { position: absolute; inset: 0; width: 100%; height: 100%; }
+        .dt-wave { stroke: var(--wave); stroke-width: 2.5; }
 
-        .demo-trail svg {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            overflow: visible;
-        }
-
-        .dt-base,
-        .dt-dots,
-        .dt-done {
-            fill: none;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-        }
-
-        .dt-base { stroke: #ece4d5; stroke-width: 10; }
-        .dt-dots { stroke: #cfc2ab; stroke-width: 3; stroke-dasharray: 0.1 13; }
-        .dt-done {
-            stroke: url(#demo-grad);
-            stroke-width: 10;
-            transition: stroke-dashoffset 0.7s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        .tnode {
-            position: absolute;
-            width: 46px;
-            height: 46px;
-            transform: translate(-50%, -50%);
-        }
+        .tnode { --size: 46px; position: absolute; width: var(--size); height: var(--size); transform: translate(-50%, -50%); }
+        .tnode-isle { position: absolute; left: 50%; top: 50%; width: calc(var(--size) * 3.1); transform: translate(-50%, -50%); }
+        .ti-shore, .ti-sand, .ti-trunk { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+        .ti-shore { stroke: var(--shore); stroke-width: 17; }
+        .ti-sand { stroke: var(--sand); stroke-width: 6; }
+        .ti-land { fill: var(--land); }
+        .ti-tree { fill: var(--tree); }
+        .ti-trunk { stroke: #8a6136; stroke-width: 3; }
 
         .tnode-circle {
             position: relative;
             width: 100%;
             height: 100%;
+            border: 4px solid #7a7265;
             border-radius: 50%;
             display: grid;
             place-items: center;
-            background: #ece4d5;
-            color: #b3a892;
-            transition: background 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+            background: #ebe3d3;
+            color: #5d564a;
+            box-shadow: inset 0 0 0 2px #fffdf8;
+            transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
         }
-
-        .tnode-glyph {
-            font-family: var(--jp);
-            font-weight: 700;
-            font-size: 1.05rem;
-            line-height: 1;
-        }
-
-        .tnode-glyph.is-long {
-            font-size: 0.6rem;
-            letter-spacing: -0.02em;
-        }
-
-        .tnode-glyph.bx {
-            font-family: 'boxicons' !important;
-            font-size: 1.2rem;
-            font-weight: 400;
-        }
+        .tnode-glyph { font-family: var(--jp); font-weight: 700; font-size: 0.95rem; line-height: 1; }
+        .tnode-glyph.is-long { font-size: 0.54rem; letter-spacing: -0.03em; }
+        .tnode-glyph.bx { font-family: 'boxicons' !important; font-size: 1.15rem; font-weight: 400; }
 
         .tnode-label {
             position: absolute;
             left: 50%;
-            top: calc(100% + 7px);
+            top: calc(100% + 6px);
             transform: translateX(-50%);
+            padding: 3px 8px;
+            border-radius: 8px;
+            background: #fffdf8;
             white-space: nowrap;
-            font-size: 0.7rem;
+            font-size: 0.72rem;
             font-weight: 600;
-            color: var(--text-muted);
-            line-height: 1.2;
+            color: #201d18;
+            line-height: 1.25;
         }
-
         .tnode-callout {
             display: none;
             position: absolute;
             left: 50%;
-            bottom: calc(100% + 7px);
+            bottom: calc(100% + 6px);
             transform: translateX(-50%);
             white-space: nowrap;
-            font-size: 0.64rem;
+            font-size: 0.68rem;
             font-weight: 700;
             color: #fff;
-            background: var(--torii);
+            background: #b93a22;
             padding: 3px 9px;
-            border-radius: 999px;
-            box-shadow: 0 3px 8px rgba(196, 60, 34, 0.28);
-            line-height: 1.5;
+            border-radius: 8px;
+            line-height: 1.4;
         }
-
         .tnode-badge {
             position: absolute;
-            right: -4px;
-            bottom: -4px;
-            width: 19px;
-            height: 19px;
+            right: -8px;
+            bottom: -6px;
+            width: 20px;
+            height: 20px;
             border-radius: 50%;
             display: grid;
             place-items: center;
             font-size: 11px;
-            border: 2px solid #fff;
-            background: #e8e0d0;
-            color: #a99c85;
-            transition: background 0.3s ease, color 0.3s ease;
-        }
-
-        .tnode.is-current .tnode-circle {
-            background: linear-gradient(160deg, #e05a32 0%, #c43c22 100%);
+            border: 2px solid #fffdf8;
+            background: #7a7265;
             color: #fff;
-            box-shadow: 0 5px 0 #8f2a17, 0 12px 20px rgba(196, 60, 34, 0.3);
         }
-
+        .tnode.is-current .tnode-circle { border-color: #8f2a17; background: #b93a22; color: #fff; }
         .tnode.is-current .tnode-callout { display: block; }
         .tnode.is-current .tnode-badge { display: none; }
-        .tnode.is-current .tnode-label { color: var(--torii); font-weight: 700; }
+        .tnode.is-current .tnode-label { color: #a93119; font-weight: 700; }
+        .tnode.is-done .tnode-circle { border-color: #235c3b; background: #2d754b; color: #fff; }
+        .tnode.is-done .tnode-badge { background: #2d754b; }
+        .tnode.is-done .tnode-label { color: #2d754b; }
+        .tnode.just-done .tnode-circle { animation: nodePop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
 
-        .tnode.is-done .tnode-circle {
-            background: linear-gradient(160deg, #44a371 0%, #2d754b 100%);
-            color: #fff;
-            box-shadow: 0 5px 0 #1f5737, 0 10px 16px rgba(45, 117, 75, 0.24);
-        }
-
-        .tnode.is-done .tnode-badge {
-            background: #2d754b;
-            color: #fff;
-            font-size: 12px;
-        }
-
-        .tnode.is-done .tnode-label { color: #3b7f59; }
-
-        .tnode.just-done .tnode-circle {
-            animation: nodePop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+        /* The panda walks to the next stop as the lesson goes on */
+        .trail-panda {
+            position: absolute;
+            width: 46px;
+            transform: translate(-50%, -50%);
+            transition: left 0.7s cubic-bezier(0.4, 0, 0.2, 1), top 0.7s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         @keyframes nodePop {
@@ -1093,7 +1129,10 @@
         }
 
         .feature-card {
-            background: var(--bg-card);
+            position: relative;
+            min-height: 372px;
+            overflow: hidden;
+            background: var(--scene);
             border: 1px solid var(--border);
             border-radius: var(--radius);
             padding: 22px;
@@ -1103,6 +1142,16 @@
         .feature-card:hover {
             transform: translateY(-2px);
             border-color: var(--border-hover);
+        }
+
+        /* The picture behind each feature. Its pieces slide in from the left when the card scrolls into view. */
+        .feature-card > :not(.feature-art) { position: relative; }
+        .feature-art { position: absolute; inset: 0; width: 100%; height: 100%; font-family: 'Noto Sans JP', 'Yu Gothic', sans-serif; }
+        .will-load .fa { transform: translateX(-440px); }
+        .will-load.is-loaded .fa {
+            transform: none;
+            transition: transform 0.9s cubic-bezier(0.22, 0.8, 0.3, 1);
+            transition-delay: calc(var(--d) * 90ms + var(--col, 0) * 140ms);
         }
 
         .feature-icon {
@@ -1128,8 +1177,10 @@
 
         .feature-card p {
             font-size: 0.9rem;
-            color: var(--text-secondary);
+            color: #3f3a30;
         }
+        .feature-card h3 { color: #201d18; }
+        .feature-card .feature-icon { background: #fffdf8; }
 
         /* CTA Banner */
         .cta-banner {
@@ -1164,7 +1215,6 @@
         @media (max-width: 980px) {
             .hero {
                 grid-template-columns: 1fr;
-                padding-top: 108px;
                 gap: 32px;
             }
             .hero-copy p {
@@ -1195,14 +1245,13 @@
                 grid-template-columns: 1fr;
             }
             .hero {
-                padding-top: 96px;
-                padding-bottom: 36px;
+                padding: 40px 0 36px;
                 gap: 24px;
             }
             .hero-badge {
                 margin-bottom: 14px;
             }
-            .hero h1 {
+            .hero h2 {
                 margin-bottom: 14px;
             }
             .hero-copy p {
@@ -1229,22 +1278,22 @@
         }
 
         @media (max-width: 480px) {
+            .nav-bar { gap: 8px; padding: 10px 12px; }
+            .nav-bar .btn { padding: 10px 13px; font-size: 0.84rem; white-space: nowrap; }
+            .brand { gap: 7px; }
+            .brand-panda { width: 37px; height: 30px; }
+            .brand-jp { font-size: 1.15rem; }
             .demo-card {
                 padding: 16px 15px 18px;
                 border-radius: 20px;
             }
-            .demo-trail {
-                height: 156px;
-            }
-            .tnode {
-                width: 38px;
-                height: 38px;
-            }
+            .tnode { --size: 38px; }
+            .trail-panda { width: 34px; }
             .tnode-glyph {
-                font-size: 0.94rem;
+                font-size: 0.8rem;
             }
             .tnode-glyph.is-long {
-                font-size: 0.5rem;
+                font-size: 0.44rem;
             }
             .tnode-glyph.bx {
                 font-size: 1.05rem;
@@ -1253,15 +1302,15 @@
                 width: 17px;
                 height: 17px;
                 font-size: 10px;
-                right: -3px;
-                bottom: -3px;
+                right: -6px;
+                bottom: -5px;
             }
             .tnode-label {
-                font-size: 0.63rem;
-                top: calc(100% + 7px);
+                padding: 2px 6px;
+                font-size: 0.66rem;
             }
             .tnode-callout {
-                font-size: 0.58rem;
+                font-size: 0.62rem;
                 padding: 2px 7px;
                 bottom: calc(100% + 6px);
             }
@@ -1297,6 +1346,41 @@
             }
         }
 
+        /* Features, one at a time: the section stays on screen and each scroll brings in the next card */
+        .one-by-one { height: calc(100vh - 96px + 5 * var(--step)); padding: 0; margin: 72px 0; scroll-margin-top: 88px; }
+        .one-by-one .features-pin { position: sticky; top: 88px; height: calc(100vh - 96px); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 56px; }
+        .one-by-one .section-head { text-align: left; margin: 0; max-width: 420px; }
+        .one-by-one .section-head p { margin-left: 0; }
+        .one-by-one .features-grid { display: block; position: relative; width: min(660px, 54vw, calc((100vh - 130px) * 1.14)); aspect-ratio: 1.14; }
+        .one-by-one .features-grid .feature-card { position: absolute; inset: 0; min-height: 0; padding: 30px; opacity: 0; pointer-events: none; transform: translateX(48px); transition: opacity .25s ease, transform 0s .3s; }
+        .one-by-one .features-grid .feature-card.is-active { opacity: 1; pointer-events: auto; transform: none; transition: opacity .3s ease; }
+        .one-by-one .feature-card h3 { font-size: 26px; }
+        .one-by-one .feature-card p { font-size: 17px; }
+        .one-by-one .will-load:not(.is-loaded) .fa { transition: transform 0s .3s; }
+        .feature-steps { display: none; }
+        .one-by-one .feature-steps { display: flex; align-items: center; margin: 22px 0 0 -8px; }
+        .feature-steps button { width: 28px; height: 32px; padding: 0; border: 0; background: none; cursor: pointer; }
+        .feature-steps button::before { content: ""; display: block; width: 12px; height: 12px; margin: auto; border-radius: 50%; background: #3e5f8a; opacity: .35; }
+        .feature-steps button[aria-current]::before { background: #b93a22; opacity: 1; }
+        .feature-steps button:focus-visible { outline: 3px solid #b93a22; outline-offset: -2px; border-radius: 8px; }
+        .feature-count { margin-left: 10px; font-size: 15px; font-weight: 600; color: var(--text-secondary); }
+        html[data-theme="dark"] .feature-steps button::before { background: #d3cab8; }
+        html[data-theme="dark"] .feature-steps button[aria-current]::before { background: var(--torii); }
+        @media (max-width: 980px) {
+            .one-by-one .features-pin { grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; gap: 18px; }
+            .one-by-one .section-head { text-align: center; max-width: 560px; }
+            .one-by-one .section-head p { margin-left: auto; }
+            .one-by-one .feature-steps { justify-content: center; margin: 8px 0 0; }
+            .one-by-one .features-grid { width: min(100%, 640px, calc((100vh - 330px) * 1.14)); }
+        }
+        @media (max-width: 640px) {
+            .one-by-one .section-head p { display: none; }
+            .one-by-one .features-grid { width: 100%; aspect-ratio: auto; height: max(352px, min(74vw, calc(100vh - 290px))); }
+            .one-by-one .features-grid .feature-card { padding: 22px; }
+            .one-by-one .feature-card h3 { font-size: 19px; }
+            .one-by-one .feature-card p { font-size: 15px; }
+        }
+
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
                 animation-duration: 0.001ms !important;
@@ -1323,15 +1407,21 @@
         html[data-theme="dark"] :is(.hero-copy, .section-head, footer) { --text-secondary: #d3cab8; --text-muted: #bdb3a0; }
         html[data-theme="dark"] :is(.hero-badge, .section-head .eyebrow) { color: var(--torii) !important; }
         html[data-theme="dark"] .nav-bar { background: rgba(36, 38, 31, 0.92); }
-        html[data-theme="dark"] :is(.btn-primary, .tnode-callout, .kana-tile.is-on, .kana-tile.is-on *, .mini-learned) { color: #211a14; }
-        html[data-theme="dark"] .dt-base { stroke: #44453b; }
-        html[data-theme="dark"] .dt-dots { stroke: #6a6a5e; }
+        html[data-theme="dark"] :is(.btn-primary, .kana-tile.is-on, .kana-tile.is-on *, .mini-learned) { color: #211a14; }
+        html[data-theme="dark"] .brand-panda { filter: drop-shadow(0 0 1px #f3ecdf) drop-shadow(0 0 1px #f3ecdf); }
+        html[data-theme="dark"] .feature-card { background: color-mix(in srgb, var(--scene) 30%, #101511); }
+        html[data-theme="dark"] .feature-art { filter: brightness(0.72); }
+        html[data-theme="dark"] .feature-card h3 { color: #f3ecdf; }
+        html[data-theme="dark"] .feature-card p { color: #ddd5c5; }
+        html[data-theme="dark"] .feature-card .feature-icon { background: #2a2b24; }
+        html[data-theme="dark"] .demo-trail { --sea: #23415a; --wave: #3a5f7c; --shore: #2f5470; --sand: #a89a72; --land: #4f7048; --tree: #3a5636; --route: #d9e4ea; }
     </style>
 </head>
 <body>
     <div class="nav-wrap">
         <header class="nav-bar">
             <a href="#" class="brand">
+                <img class="brand-panda" src="mascot/panda-logo.svg" alt="" width="44" height="36">
                 <span class="brand-jp">HIRAKATA</span>
                 <span class="brand-en">Learn Japanese</span>
             </a>
@@ -1343,12 +1433,72 @@
         </header>
     </div>
 
-    <main class="container">
-        <!-- ================= HERO: copy + live lesson ================= -->
-        <section class="hero">
+    <main>
+        <!-- ================= FIRST LOOK: the story ================= -->
+        <section class="story" aria-labelledby="story-title">
+            <svg class="story-scene" viewBox="0 0 1600 900" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">
+                <path class="s-sky" d="M0 0H1600V700H0z"/>
+                <circle class="s-sun" cx="1010" cy="524" r="92"/>
+                <path class="s-sea" d="M0 520H1600V800H0z"/>
+                <path class="s-deep" d="M0 610C260 596 420 626 700 612S1200 590 1600 606V800H0z"/>
+                <path class="s-line" d="M905 566h64M1040 552h110M960 648h80M826 676h64"/>
+                <!-- Yonaguni: the cape with its lighthouse, and the standing rock -->
+                <path class="s-cliff" d="M1600 372L1500 384 1462 420 1440 470 1412 498 1400 540H1600z"/>
+                <path class="s-grass" d="M1600 350C1560 352 1520 362 1488 380C1470 392 1458 408 1452 432C1480 420 1500 424 1520 412S1570 404 1600 408z"/>
+                <g class="s-tower"><path class="s-white" d="M1529 374L1535 282H1561L1567 374z"/>
+                <path class="s-red" d="M1530 282h36v-9h-36zM1536 252Q1548 236 1560 252z"/>
+                <path class="s-lamp" d="M1537 252h22v21h-22z"/></g>
+                <g class="s-rock"><path class="s-cliff" d="M838 540L846 478 858 446 870 404 886 392 898 428 910 470 916 508 930 540z"/>
+                <path class="s-grass" d="M866 416L870 404 886 392 892 410Q880 408 866 416z"/>
+                <path class="s-line" d="M816 542h132"/></g>
+                <!-- Beach -->
+                <path class="s-foam" d="M0 762C240 738 460 786 720 752S1010 668 1240 652S1500 640 1600 644V800H0z"/>
+                <path class="s-wet" d="M0 780C240 756 470 806 730 772S1020 688 1250 670S1500 658 1600 662V820H0z"/>
+                <path class="s-sand" d="M0 802C240 780 480 828 740 796S1040 712 1260 692S1500 680 1600 684V862C1340 900 1080 850 780 876S260 900 0 868z"/>
+                <path class="s-dots" d="M130 842h.1M300 850h.1M470 846h.1M640 838h.1M800 836h.1M930 806h.1M1010 840h.1M1120 850h.1M1460 852h.1M1560 836h.1M1130 742h.1M1540 716h.1M880 852h.1"/>
+                <!-- The panda and what the sea left beside him (moved together by .s-cast) -->
+                <g class="s-cast">
+                <g transform="translate(1040 800) rotate(-24)">
+                    <rect class="s-glass" x="-46" y="-17" width="74" height="34" rx="14"/><rect class="s-glass" x="22" y="-8" width="26" height="16"/>
+                    <rect class="s-cork" x="46" y="-9" width="13" height="18" rx="3"/><rect class="s-white" x="-32" y="-8" width="42" height="16" rx="3"/>
+                </g>
+                <g transform="translate(1518 786) rotate(14)">
+                    <path d="M-20 -46v-20h40v20" fill="none" stroke="#2a2420" stroke-width="8"/><rect x="-52" y="-48" width="104" height="86" rx="13" fill="#e8b23a"/>
+                    <path d="M-28 -48v86M28 -48v86" stroke="#a9741c" stroke-width="8"/>
+                </g>
+                <path class="s-sand" d="M1432 812C1470 796 1500 818 1530 822S1580 812 1600 818V850H1432z"/>
+                <g transform="translate(1158 478) scale(.86)">
+                    <ellipse cx="200" cy="388" rx="120" ry="11" fill="rgba(42,36,32,.15)" transform="rotate(0 200 388)"/><clipPath id="story-bd"><path d="M200 214C262 214 300 262 300 314C300 366 262 384 200 384S100 366 100 314C100 262 138 214 200 214z"/></clipPath><g clip-path="url(#story-bd)"><rect x="90" y="200" width="220" height="200" fill="#fffdf8"/><ellipse cx="200" cy="226" rx="130" ry="46" fill="#2a2420" transform="rotate(0 200 226)"/></g><g transform="translate(132 358) rotate(-10) scale(1)"><ellipse cx="0" cy="0" rx="38" ry="36" fill="#2a2420" transform="rotate(0 0 0)"/><ellipse cx="0" cy="9" rx="17" ry="13" fill="#f0a3b0" transform="rotate(0 0 9)"/><ellipse cx="-19" cy="-10" rx="6.5" ry="7.5" fill="#f0a3b0" transform="rotate(0 -19 -10)"/><ellipse cx="0" cy="-18" rx="6.5" ry="7.5" fill="#f0a3b0" transform="rotate(0 0 -18)"/><ellipse cx="19" cy="-10" rx="6.5" ry="7.5" fill="#f0a3b0" transform="rotate(0 19 -10)"/></g><g transform="translate(268 358) rotate(10) scale(1)"><ellipse cx="0" cy="0" rx="38" ry="36" fill="#2a2420" transform="rotate(0 0 0)"/><ellipse cx="0" cy="9" rx="17" ry="13" fill="#f0a3b0" transform="rotate(0 0 9)"/><ellipse cx="-19" cy="-10" rx="6.5" ry="7.5" fill="#f0a3b0" transform="rotate(0 -19 -10)"/><ellipse cx="0" cy="-18" rx="6.5" ry="7.5" fill="#f0a3b0" transform="rotate(0 0 -18)"/><ellipse cx="19" cy="-10" rx="6.5" ry="7.5" fill="#f0a3b0" transform="rotate(0 19 -10)"/></g><path d="M122 262Q92 296 124 318" fill="none" stroke="#2a2420" stroke-width="40" stroke-linecap="round" stroke-linejoin="round" /><path d="M280 266Q318 292 262 250" fill="none" stroke="#2a2420" stroke-width="40" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="110" cy="80" rx="36" ry="36" fill="#2a2420" transform="rotate(0 110 80)"/><ellipse cx="290" cy="80" rx="36" ry="36" fill="#2a2420" transform="rotate(0 290 80)"/><path d="M200 50C284 50 326 100 326 160C326 220 272 246 200 246S74 220 74 160C74 100 116 50 200 50z" fill="#fffdf8"/><ellipse cx="146" cy="160" rx="28" ry="33" fill="#2a2420" transform="rotate(28 146 160)"/><ellipse cx="254" cy="160" rx="28" ry="33" fill="#2a2420" transform="rotate(-28 254 160)"/><circle cx="154" cy="148" r="9.5" fill="#fffdf8"/><circle cx="252" cy="148" r="9.5" fill="#fffdf8"/><ellipse cx="200" cy="182" rx="12" ry="8" fill="#2a2420" transform="rotate(0 200 182)"/><path d="M187 196Q194 205 200 196Q206 205 213 196" fill="none" stroke="#2a2420" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="104" cy="194" rx="18" ry="11" fill="#f0a3b0" transform="rotate(0 104 194)"/><ellipse cx="296" cy="194" rx="18" ry="11" fill="#f0a3b0" transform="rotate(0 296 194)"/>
+                    <g transform="rotate(24 262 82)"><rect x="232" y="70" width="60" height="24" rx="12" fill="#e9b98f"/><rect x="250" y="70" width="24" height="24" fill="#d79c6c"/></g>
+                </g>
+                <g class="s-bubble">
+                    <path d="M1286 462L1306 502 1340 462z"/><rect x="1196" y="376" width="268" height="94" rx="24"/>
+                    <text class="s-say" x="1330" y="420" text-anchor="middle">Where am I?</text>
+                    <text class="s-mean" x="1330" y="452" text-anchor="middle" lang="ja">ここは どこ？</text>
+                </g>
+                </g>
+            </svg>
+            <div class="container story-copy">
+                <h1 id="story-title">A panda washed ashore and <span class="accent">forgot his Japanese.</span></h1>
+                <p>He woke up on Yonaguni, the island at the far west of Japan. He can't read the signs or even say hello. Learn it all again with him, and help him travel up the country.</p>
+                <div class="hero-actions">
+                    <a href="index.html#learn" class="btn btn-primary">Start the journey →</a>
+                    <a href="#first-lesson" class="btn btn-secondary">Try a lesson first</a>
+                </div>
+                <ol class="story-route" aria-label="His journey">
+                    <li>Yonaguni</li>
+                    <li>Kyushu</li>
+                    <li>Fukuoka</li>
+                    <li>Osaka</li>
+                </ol>
+            </div>
+        </section>
+
+        <div class="container">
+        <!-- ================= FIRST LESSON: copy + live lesson ================= -->
+        <section class="hero" id="first-lesson">
             <div class="hero-copy">
-                <div class="hero-badge"><span lang="ja">ようこそ</span> · Welcome to HIRAKATA</div>
-                <h1>Learn Japanese, <span class="accent">one small lesson</span> at a time.</h1>
+                <h2>Learn Japanese, <span class="accent">one small lesson</span> at a time.</h2>
                 <p>Read a kana, type a real word, then use it in a phrase. Try a real lesson right here and see exactly how HIRAKATA teaches you.</p>
                 <div class="hero-actions">
                     <a href="index.html" class="btn btn-primary">Open HIRAKATA →</a>
@@ -1356,8 +1506,8 @@
                 </div>
                 <div class="hero-stats">
                     <div class="stat">
-                        <strong>20</strong>
-                        <span>checkpoints on the Learn trail</span>
+                        <strong>6</strong>
+                        <span>levels on the first island</span>
                     </div>
                     <div class="stat">
                         <strong>162</strong>
@@ -1378,19 +1528,18 @@
                 </div>
 
                 <div class="demo-trail" aria-hidden="true">
-                    <svg viewBox="0 0 360 156" preserveAspectRatio="none" focusable="false">
-                        <defs>
-                            <linearGradient id="demo-grad" x1="0" y1="0" x2="1" y2="0">
-                                <stop offset="0" stop-color="#44a371"></stop>
-                                <stop offset="1" stop-color="#2d754b"></stop>
-                            </linearGradient>
-                        </defs>
-                        <path class="dt-base" d="M28 116 C62 116 94 64 128 64 C162 64 198 116 232 116 C266 116 298 64 332 64"></path>
-                        <path class="dt-dots" d="M28 116 C62 116 94 64 128 64 C162 64 198 116 232 116 C266 116 298 64 332 64"></path>
-                        <path class="dt-done" id="demo-path" stroke-dasharray="1000" stroke-dashoffset="1000" d="M28 116 C62 116 94 64 128 64 C162 64 198 116 232 116 C266 116 298 64 332 64"></path>
+                    <svg class="trail-waves" focusable="false"><defs><pattern id="demo-waves" width="190" height="110" patternUnits="userSpaceOnUse"><path class="dt-wave" d="M22 20q6 -6 12 0q6 6 12 0M120 78q6 -6 12 0q6 6 12 0"/></pattern></defs><rect width="100%" height="100%" fill="url(#demo-waves)"/></svg>
+                    <!-- Yonaguni, Ishigaki, Miyako and Okinawa, the same outlines as the Learn map -->
+                    <div class="tnode trail-isle" style="left:12%;top:122px"><svg class="tnode-isle" viewBox="-75 -65 150 130" focusable="false"><path class="ti-shore" d="M-52.7 29.0Q-56.8 24.0 -54.5 19.5Q-52.3 14.9 -47.7 11.5Q-43.1 8.0 -37.8 5.3Q-32.4 2.7 -28.2 -0.8Q-24.0 -4.2 -20.2 -8.8Q-16.4 -13.4 -11.4 -16.8Q-6.5 -20.2 -0.7 -22.5Q5.0 -24.8 10.3 -27.8Q15.6 -30.9 21.7 -33.2Q27.8 -35.5 34.7 -36.2Q41.6 -37.0 46.9 -34.7Q52.3 -32.4 54.5 -27.8Q56.8 -23.3 56.1 -17.9Q55.3 -12.6 52.3 -8.0Q49.2 -3.4 45.7 0.8Q42.3 5.0 37.8 8.4Q33.2 11.8 29.0 15.6Q24.8 19.5 19.5 22.2Q14.1 24.8 8.0 26.7Q1.9 28.6 -3.8 30.9Q-9.5 33.2 -16.0 34.7Q-22.5 36.2 -29.4 36.6Q-36.2 37.0 -42.3 35.5Q-48.4 33.9 -52.7 29.0z"/><path class="ti-sand" d="M-52.7 29.0Q-56.8 24.0 -54.5 19.5Q-52.3 14.9 -47.7 11.5Q-43.1 8.0 -37.8 5.3Q-32.4 2.7 -28.2 -0.8Q-24.0 -4.2 -20.2 -8.8Q-16.4 -13.4 -11.4 -16.8Q-6.5 -20.2 -0.7 -22.5Q5.0 -24.8 10.3 -27.8Q15.6 -30.9 21.7 -33.2Q27.8 -35.5 34.7 -36.2Q41.6 -37.0 46.9 -34.7Q52.3 -32.4 54.5 -27.8Q56.8 -23.3 56.1 -17.9Q55.3 -12.6 52.3 -8.0Q49.2 -3.4 45.7 0.8Q42.3 5.0 37.8 8.4Q33.2 11.8 29.0 15.6Q24.8 19.5 19.5 22.2Q14.1 24.8 8.0 26.7Q1.9 28.6 -3.8 30.9Q-9.5 33.2 -16.0 34.7Q-22.5 36.2 -29.4 36.6Q-36.2 37.0 -42.3 35.5Q-48.4 33.9 -52.7 29.0z"/><path class="ti-land" d="M-52.7 29.0Q-56.8 24.0 -54.5 19.5Q-52.3 14.9 -47.7 11.5Q-43.1 8.0 -37.8 5.3Q-32.4 2.7 -28.2 -0.8Q-24.0 -4.2 -20.2 -8.8Q-16.4 -13.4 -11.4 -16.8Q-6.5 -20.2 -0.7 -22.5Q5.0 -24.8 10.3 -27.8Q15.6 -30.9 21.7 -33.2Q27.8 -35.5 34.7 -36.2Q41.6 -37.0 46.9 -34.7Q52.3 -32.4 54.5 -27.8Q56.8 -23.3 56.1 -17.9Q55.3 -12.6 52.3 -8.0Q49.2 -3.4 45.7 0.8Q42.3 5.0 37.8 8.4Q33.2 11.8 29.0 15.6Q24.8 19.5 19.5 22.2Q14.1 24.8 8.0 26.7Q1.9 28.6 -3.8 30.9Q-9.5 33.2 -16.0 34.7Q-22.5 36.2 -29.4 36.6Q-36.2 37.0 -42.3 35.5Q-48.4 33.9 -52.7 29.0z"/><path class="ti-trunk" d="M-38 14v9"/><circle class="ti-tree" cx="-38" cy="11" r="7"/><path class="ti-trunk" d="M36 -20v9"/><circle class="ti-tree" cx="36" cy="-23" r="7"/></svg></div>
+                    <div class="tnode trail-isle" style="left:37.33%;top:68px"><svg class="tnode-isle" viewBox="-75 -65 150 130" focusable="false"><path class="ti-shore" d="M40.3 -46.7Q41.6 -45.5 42.2 -43.1Q42.7 -40.8 41.8 -39.0Q40.9 -37.1 39.6 -35.6Q38.3 -34.1 36.6 -30.7Q34.9 -27.3 29.0 -18.6Q23.1 -9.8 20.9 -1.9Q18.6 6.1 17.5 14.2Q16.4 22.3 14.4 29.4Q12.3 36.5 7.3 41.5Q2.3 46.5 -3.5 47.2Q-9.4 48.0 -15.6 46.3Q-21.7 44.6 -24.8 41.2Q-27.8 37.7 -24.3 33.2Q-20.8 28.6 -22.6 27.3Q-24.3 26.0 -25.0 23.8Q-25.6 21.7 -26.7 19.7Q-27.7 17.7 -30.5 16.8Q-33.3 15.9 -36.2 15.3Q-39.1 14.8 -40.9 13.6Q-42.7 12.4 -42.6 11.1Q-42.5 9.7 -39.7 9.0Q-36.9 8.2 -35.8 6.9Q-34.7 5.6 -32.9 2.5Q-31.2 -0.6 -30.5 -1.4Q-29.8 -2.2 -27.7 -2.5Q-25.5 -2.9 -24.8 -1.9Q-24.2 -0.9 -24.0 0.5Q-23.7 1.8 -21.4 3.8Q-19.2 5.7 -17.7 6.6Q-16.3 7.5 -14.4 7.9Q-12.5 8.2 -8.6 8.1Q-4.6 8.1 -2.8 7.6Q-1.0 7.2 0.6 6.4Q2.3 5.5 4.0 2.9Q5.8 0.2 7.1 -3.1Q8.5 -6.6 10.1 -9.5Q11.8 -12.4 14.6 -13.6Q17.3 -14.9 19.3 -16.6Q21.2 -18.2 26.7 -29.3Q32.1 -40.4 34.4 -43.6Q36.7 -46.9 37.9 -47.5Q39.0 -48.0 40.3 -46.7z"/><path class="ti-sand" d="M40.3 -46.7Q41.6 -45.5 42.2 -43.1Q42.7 -40.8 41.8 -39.0Q40.9 -37.1 39.6 -35.6Q38.3 -34.1 36.6 -30.7Q34.9 -27.3 29.0 -18.6Q23.1 -9.8 20.9 -1.9Q18.6 6.1 17.5 14.2Q16.4 22.3 14.4 29.4Q12.3 36.5 7.3 41.5Q2.3 46.5 -3.5 47.2Q-9.4 48.0 -15.6 46.3Q-21.7 44.6 -24.8 41.2Q-27.8 37.7 -24.3 33.2Q-20.8 28.6 -22.6 27.3Q-24.3 26.0 -25.0 23.8Q-25.6 21.7 -26.7 19.7Q-27.7 17.7 -30.5 16.8Q-33.3 15.9 -36.2 15.3Q-39.1 14.8 -40.9 13.6Q-42.7 12.4 -42.6 11.1Q-42.5 9.7 -39.7 9.0Q-36.9 8.2 -35.8 6.9Q-34.7 5.6 -32.9 2.5Q-31.2 -0.6 -30.5 -1.4Q-29.8 -2.2 -27.7 -2.5Q-25.5 -2.9 -24.8 -1.9Q-24.2 -0.9 -24.0 0.5Q-23.7 1.8 -21.4 3.8Q-19.2 5.7 -17.7 6.6Q-16.3 7.5 -14.4 7.9Q-12.5 8.2 -8.6 8.1Q-4.6 8.1 -2.8 7.6Q-1.0 7.2 0.6 6.4Q2.3 5.5 4.0 2.9Q5.8 0.2 7.1 -3.1Q8.5 -6.6 10.1 -9.5Q11.8 -12.4 14.6 -13.6Q17.3 -14.9 19.3 -16.6Q21.2 -18.2 26.7 -29.3Q32.1 -40.4 34.4 -43.6Q36.7 -46.9 37.9 -47.5Q39.0 -48.0 40.3 -46.7z"/><path class="ti-land" d="M40.3 -46.7Q41.6 -45.5 42.2 -43.1Q42.7 -40.8 41.8 -39.0Q40.9 -37.1 39.6 -35.6Q38.3 -34.1 36.6 -30.7Q34.9 -27.3 29.0 -18.6Q23.1 -9.8 20.9 -1.9Q18.6 6.1 17.5 14.2Q16.4 22.3 14.4 29.4Q12.3 36.5 7.3 41.5Q2.3 46.5 -3.5 47.2Q-9.4 48.0 -15.6 46.3Q-21.7 44.6 -24.8 41.2Q-27.8 37.7 -24.3 33.2Q-20.8 28.6 -22.6 27.3Q-24.3 26.0 -25.0 23.8Q-25.6 21.7 -26.7 19.7Q-27.7 17.7 -30.5 16.8Q-33.3 15.9 -36.2 15.3Q-39.1 14.8 -40.9 13.6Q-42.7 12.4 -42.6 11.1Q-42.5 9.7 -39.7 9.0Q-36.9 8.2 -35.8 6.9Q-34.7 5.6 -32.9 2.5Q-31.2 -0.6 -30.5 -1.4Q-29.8 -2.2 -27.7 -2.5Q-25.5 -2.9 -24.8 -1.9Q-24.2 -0.9 -24.0 0.5Q-23.7 1.8 -21.4 3.8Q-19.2 5.7 -17.7 6.6Q-16.3 7.5 -14.4 7.9Q-12.5 8.2 -8.6 8.1Q-4.6 8.1 -2.8 7.6Q-1.0 7.2 0.6 6.4Q2.3 5.5 4.0 2.9Q5.8 0.2 7.1 -3.1Q8.5 -6.6 10.1 -9.5Q11.8 -12.4 14.6 -13.6Q17.3 -14.9 19.3 -16.6Q21.2 -18.2 26.7 -29.3Q32.1 -40.4 34.4 -43.6Q36.7 -46.9 37.9 -47.5Q39.0 -48.0 40.3 -46.7z"/><path class="ti-trunk" d="M34 -30v9"/><circle class="ti-tree" cx="34" cy="-33" r="7"/><path class="ti-trunk" d="M-38 8v9"/><circle class="ti-tree" cx="-38" cy="5" r="7"/></svg></div>
+                    <div class="tnode trail-isle" style="left:62.67%;top:122px"><svg class="tnode-isle" viewBox="-75 -65 150 130" focusable="false"><path class="ti-shore" d="M11.7 14.7Q17.6 14.0 22.3 15.1Q27.0 16.3 32.9 19.1Q38.7 22.0 43.8 25.7Q48.7 29.3 50.9 32.8Q53.0 36.4 50.6 38.7Q48.3 41.0 42.8 42.5Q37.2 44.0 26.5 45.6Q15.8 47.2 -7.0 47.6Q-29.8 48.0 -40.9 45.7Q-52.0 43.3 -52.5 37.8Q-53.0 32.3 -51.7 28.6Q-50.5 25.0 -47.1 8.1Q-43.8 -8.8 -43.5 -19.7Q-43.3 -30.7 -44.3 -34.1Q-45.3 -37.5 -48.2 -42.7Q-51.2 -48.0 -47.3 -47.1Q-43.5 -46.2 -40.6 -44.7Q-37.7 -43.2 -36.3 -42.2Q-34.9 -41.2 -33.8 -39.9Q-32.6 -38.6 -30.5 -35.0Q-28.4 -31.4 -25.2 -23.0Q-21.9 -14.7 -19.9 -10.8Q-17.9 -6.9 -16.6 -5.0Q-15.2 -3.2 -6.6 5.3Q1.9 13.7 3.9 14.5Q5.8 15.4 11.7 14.7z"/><path class="ti-sand" d="M11.7 14.7Q17.6 14.0 22.3 15.1Q27.0 16.3 32.9 19.1Q38.7 22.0 43.8 25.7Q48.7 29.3 50.9 32.8Q53.0 36.4 50.6 38.7Q48.3 41.0 42.8 42.5Q37.2 44.0 26.5 45.6Q15.8 47.2 -7.0 47.6Q-29.8 48.0 -40.9 45.7Q-52.0 43.3 -52.5 37.8Q-53.0 32.3 -51.7 28.6Q-50.5 25.0 -47.1 8.1Q-43.8 -8.8 -43.5 -19.7Q-43.3 -30.7 -44.3 -34.1Q-45.3 -37.5 -48.2 -42.7Q-51.2 -48.0 -47.3 -47.1Q-43.5 -46.2 -40.6 -44.7Q-37.7 -43.2 -36.3 -42.2Q-34.9 -41.2 -33.8 -39.9Q-32.6 -38.6 -30.5 -35.0Q-28.4 -31.4 -25.2 -23.0Q-21.9 -14.7 -19.9 -10.8Q-17.9 -6.9 -16.6 -5.0Q-15.2 -3.2 -6.6 5.3Q1.9 13.7 3.9 14.5Q5.8 15.4 11.7 14.7z"/><path class="ti-land" d="M11.7 14.7Q17.6 14.0 22.3 15.1Q27.0 16.3 32.9 19.1Q38.7 22.0 43.8 25.7Q48.7 29.3 50.9 32.8Q53.0 36.4 50.6 38.7Q48.3 41.0 42.8 42.5Q37.2 44.0 26.5 45.6Q15.8 47.2 -7.0 47.6Q-29.8 48.0 -40.9 45.7Q-52.0 43.3 -52.5 37.8Q-53.0 32.3 -51.7 28.6Q-50.5 25.0 -47.1 8.1Q-43.8 -8.8 -43.5 -19.7Q-43.3 -30.7 -44.3 -34.1Q-45.3 -37.5 -48.2 -42.7Q-51.2 -48.0 -47.3 -47.1Q-43.5 -46.2 -40.6 -44.7Q-37.7 -43.2 -36.3 -42.2Q-34.9 -41.2 -33.8 -39.9Q-32.6 -38.6 -30.5 -35.0Q-28.4 -31.4 -25.2 -23.0Q-21.9 -14.7 -19.9 -10.8Q-17.9 -6.9 -16.6 -5.0Q-15.2 -3.2 -6.6 5.3Q1.9 13.7 3.9 14.5Q5.8 15.4 11.7 14.7z"/><path class="ti-trunk" d="M34 26v9"/><circle class="ti-tree" cx="34" cy="23" r="7"/><path class="ti-trunk" d="M-32 -24v9"/><circle class="ti-tree" cx="-32" cy="-27" r="7"/></svg></div>
+                    <div class="tnode trail-isle" style="left:88%;top:68px"><svg class="tnode-isle" viewBox="-75 -65 150 130" focusable="false"><path class="ti-shore" d="M40.6 -41.5Q41.0 -40.4 40.5 -39.8Q40.1 -39.1 40.1 -38.7Q40.1 -38.3 40.5 -37.2Q41.0 -36.2 40.1 -35.0Q39.3 -33.8 38.5 -32.2Q37.7 -30.6 37.6 -29.3Q37.5 -27.9 36.8 -28.0Q36.2 -28.0 34.3 -24.8Q32.4 -21.7 31.2 -20.4Q30.0 -19.2 28.4 -18.7Q26.9 -18.2 24.3 -18.0Q21.7 -17.9 20.9 -17.6Q20.1 -17.3 19.1 -16.2Q18.2 -15.1 17.6 -13.8Q17.0 -12.4 17.8 -11.9Q18.6 -11.4 18.5 -10.8Q18.5 -10.2 18.1 -9.6Q17.7 -8.9 14.9 -8.2Q12.1 -7.4 11.0 -7.5Q9.9 -7.6 9.0 -8.0Q8.1 -8.5 6.9 -7.0Q5.8 -5.5 2.8 -2.3Q-0.3 0.9 -1.0 1.3Q-1.7 1.7 -2.4 1.8Q-3.1 1.9 -3.7 2.2Q-4.2 2.4 -4.4 3.4Q-4.6 4.4 -5.0 4.6Q-5.4 4.9 -9.5 4.9Q-13.6 4.9 -14.7 5.3Q-15.8 5.7 -16.5 6.8Q-17.3 7.8 -17.0 8.3Q-16.8 8.8 -15.5 9.5Q-14.2 10.2 -13.4 13.8Q-12.7 17.3 -12.1 18.2Q-11.4 19.0 -10.2 20.0Q-9.0 21.0 -8.4 21.9Q-7.8 22.8 -8.8 23.1Q-9.9 23.4 -13.5 22.2Q-17.0 20.9 -17.8 21.4Q-18.5 21.9 -21.5 27.3Q-24.4 32.7 -24.8 33.8Q-25.2 34.9 -25.4 36.1Q-25.5 37.3 -25.1 38.1Q-24.7 39.0 -22.7 38.7Q-20.6 38.4 -19.8 38.6Q-19.1 38.7 -19.6 40.1Q-20.2 41.4 -21.1 43.1Q-22.2 44.8 -23.4 46.0Q-24.6 47.2 -25.9 46.9Q-27.1 46.7 -27.8 47.3Q-28.6 48.0 -29.6 49.6Q-30.5 51.3 -31.4 51.7Q-32.3 52.0 -35.7 52.0Q-39.1 52.0 -38.8 49.6Q-38.5 47.2 -39.7 42.6Q-41.0 38.1 -40.8 36.6Q-40.7 35.1 -39.5 35.3Q-38.3 35.4 -37.2 34.2Q-36.1 33.1 -35.2 31.4Q-34.4 29.7 -33.9 28.4Q-33.4 27.1 -32.4 27.3Q-31.3 27.4 -30.6 26.4Q-29.8 25.4 -29.2 23.4Q-28.6 21.4 -29.8 15.8Q-31.1 10.2 -31.0 8.7Q-30.9 7.2 -30.3 6.5Q-29.8 5.9 -26.9 5.8Q-24.0 5.7 -22.6 5.3Q-21.2 4.9 -19.7 2.2Q-18.2 -0.4 -16.3 -1.5Q-14.3 -2.6 -12.1 -3.3Q-9.8 -4.0 -7.8 -5.1Q-5.7 -6.1 -4.4 -8.1Q-3.1 -10.2 -3.0 -11.4Q-2.8 -12.5 -3.2 -13.4Q-3.6 -14.2 -4.5 -14.7Q-5.4 -15.2 -8.1 -15.6Q-10.8 -16.1 -11.3 -16.8Q-11.8 -17.5 -11.8 -19.7Q-11.8 -21.8 -12.2 -24.5Q-12.7 -27.1 -7.6 -27.3Q-2.6 -27.5 -1.3 -27.2Q0.1 -26.9 0.9 -26.1Q1.7 -25.3 1.6 -24.7Q1.5 -24.2 0.9 -23.0Q0.2 -21.7 0.6 -20.9Q1.0 -20.0 1.5 -19.7Q2.0 -19.4 2.7 -19.4Q3.3 -19.4 5.8 -20.0Q8.3 -20.7 11.4 -22.6Q14.5 -24.5 14.1 -25.6Q13.6 -26.7 14.1 -27.5Q14.5 -28.3 16.9 -30.1Q19.3 -31.9 19.6 -32.3Q19.9 -32.7 20.2 -34.0Q20.4 -35.3 21.3 -35.6Q22.1 -36.0 22.8 -37.1Q23.5 -38.3 25.7 -39.6Q27.9 -41.0 28.4 -41.8Q28.9 -42.6 29.2 -43.8Q29.4 -45.0 30.3 -47.1Q31.2 -49.2 31.3 -50.6Q31.3 -52.0 35.8 -47.3Q40.2 -42.6 40.6 -41.5z"/><path class="ti-sand" d="M40.6 -41.5Q41.0 -40.4 40.5 -39.8Q40.1 -39.1 40.1 -38.7Q40.1 -38.3 40.5 -37.2Q41.0 -36.2 40.1 -35.0Q39.3 -33.8 38.5 -32.2Q37.7 -30.6 37.6 -29.3Q37.5 -27.9 36.8 -28.0Q36.2 -28.0 34.3 -24.8Q32.4 -21.7 31.2 -20.4Q30.0 -19.2 28.4 -18.7Q26.9 -18.2 24.3 -18.0Q21.7 -17.9 20.9 -17.6Q20.1 -17.3 19.1 -16.2Q18.2 -15.1 17.6 -13.8Q17.0 -12.4 17.8 -11.9Q18.6 -11.4 18.5 -10.8Q18.5 -10.2 18.1 -9.6Q17.7 -8.9 14.9 -8.2Q12.1 -7.4 11.0 -7.5Q9.9 -7.6 9.0 -8.0Q8.1 -8.5 6.9 -7.0Q5.8 -5.5 2.8 -2.3Q-0.3 0.9 -1.0 1.3Q-1.7 1.7 -2.4 1.8Q-3.1 1.9 -3.7 2.2Q-4.2 2.4 -4.4 3.4Q-4.6 4.4 -5.0 4.6Q-5.4 4.9 -9.5 4.9Q-13.6 4.9 -14.7 5.3Q-15.8 5.7 -16.5 6.8Q-17.3 7.8 -17.0 8.3Q-16.8 8.8 -15.5 9.5Q-14.2 10.2 -13.4 13.8Q-12.7 17.3 -12.1 18.2Q-11.4 19.0 -10.2 20.0Q-9.0 21.0 -8.4 21.9Q-7.8 22.8 -8.8 23.1Q-9.9 23.4 -13.5 22.2Q-17.0 20.9 -17.8 21.4Q-18.5 21.9 -21.5 27.3Q-24.4 32.7 -24.8 33.8Q-25.2 34.9 -25.4 36.1Q-25.5 37.3 -25.1 38.1Q-24.7 39.0 -22.7 38.7Q-20.6 38.4 -19.8 38.6Q-19.1 38.7 -19.6 40.1Q-20.2 41.4 -21.1 43.1Q-22.2 44.8 -23.4 46.0Q-24.6 47.2 -25.9 46.9Q-27.1 46.7 -27.8 47.3Q-28.6 48.0 -29.6 49.6Q-30.5 51.3 -31.4 51.7Q-32.3 52.0 -35.7 52.0Q-39.1 52.0 -38.8 49.6Q-38.5 47.2 -39.7 42.6Q-41.0 38.1 -40.8 36.6Q-40.7 35.1 -39.5 35.3Q-38.3 35.4 -37.2 34.2Q-36.1 33.1 -35.2 31.4Q-34.4 29.7 -33.9 28.4Q-33.4 27.1 -32.4 27.3Q-31.3 27.4 -30.6 26.4Q-29.8 25.4 -29.2 23.4Q-28.6 21.4 -29.8 15.8Q-31.1 10.2 -31.0 8.7Q-30.9 7.2 -30.3 6.5Q-29.8 5.9 -26.9 5.8Q-24.0 5.7 -22.6 5.3Q-21.2 4.9 -19.7 2.2Q-18.2 -0.4 -16.3 -1.5Q-14.3 -2.6 -12.1 -3.3Q-9.8 -4.0 -7.8 -5.1Q-5.7 -6.1 -4.4 -8.1Q-3.1 -10.2 -3.0 -11.4Q-2.8 -12.5 -3.2 -13.4Q-3.6 -14.2 -4.5 -14.7Q-5.4 -15.2 -8.1 -15.6Q-10.8 -16.1 -11.3 -16.8Q-11.8 -17.5 -11.8 -19.7Q-11.8 -21.8 -12.2 -24.5Q-12.7 -27.1 -7.6 -27.3Q-2.6 -27.5 -1.3 -27.2Q0.1 -26.9 0.9 -26.1Q1.7 -25.3 1.6 -24.7Q1.5 -24.2 0.9 -23.0Q0.2 -21.7 0.6 -20.9Q1.0 -20.0 1.5 -19.7Q2.0 -19.4 2.7 -19.4Q3.3 -19.4 5.8 -20.0Q8.3 -20.7 11.4 -22.6Q14.5 -24.5 14.1 -25.6Q13.6 -26.7 14.1 -27.5Q14.5 -28.3 16.9 -30.1Q19.3 -31.9 19.6 -32.3Q19.9 -32.7 20.2 -34.0Q20.4 -35.3 21.3 -35.6Q22.1 -36.0 22.8 -37.1Q23.5 -38.3 25.7 -39.6Q27.9 -41.0 28.4 -41.8Q28.9 -42.6 29.2 -43.8Q29.4 -45.0 30.3 -47.1Q31.2 -49.2 31.3 -50.6Q31.3 -52.0 35.8 -47.3Q40.2 -42.6 40.6 -41.5z"/><path class="ti-land" d="M40.6 -41.5Q41.0 -40.4 40.5 -39.8Q40.1 -39.1 40.1 -38.7Q40.1 -38.3 40.5 -37.2Q41.0 -36.2 40.1 -35.0Q39.3 -33.8 38.5 -32.2Q37.7 -30.6 37.6 -29.3Q37.5 -27.9 36.8 -28.0Q36.2 -28.0 34.3 -24.8Q32.4 -21.7 31.2 -20.4Q30.0 -19.2 28.4 -18.7Q26.9 -18.2 24.3 -18.0Q21.7 -17.9 20.9 -17.6Q20.1 -17.3 19.1 -16.2Q18.2 -15.1 17.6 -13.8Q17.0 -12.4 17.8 -11.9Q18.6 -11.4 18.5 -10.8Q18.5 -10.2 18.1 -9.6Q17.7 -8.9 14.9 -8.2Q12.1 -7.4 11.0 -7.5Q9.9 -7.6 9.0 -8.0Q8.1 -8.5 6.9 -7.0Q5.8 -5.5 2.8 -2.3Q-0.3 0.9 -1.0 1.3Q-1.7 1.7 -2.4 1.8Q-3.1 1.9 -3.7 2.2Q-4.2 2.4 -4.4 3.4Q-4.6 4.4 -5.0 4.6Q-5.4 4.9 -9.5 4.9Q-13.6 4.9 -14.7 5.3Q-15.8 5.7 -16.5 6.8Q-17.3 7.8 -17.0 8.3Q-16.8 8.8 -15.5 9.5Q-14.2 10.2 -13.4 13.8Q-12.7 17.3 -12.1 18.2Q-11.4 19.0 -10.2 20.0Q-9.0 21.0 -8.4 21.9Q-7.8 22.8 -8.8 23.1Q-9.9 23.4 -13.5 22.2Q-17.0 20.9 -17.8 21.4Q-18.5 21.9 -21.5 27.3Q-24.4 32.7 -24.8 33.8Q-25.2 34.9 -25.4 36.1Q-25.5 37.3 -25.1 38.1Q-24.7 39.0 -22.7 38.7Q-20.6 38.4 -19.8 38.6Q-19.1 38.7 -19.6 40.1Q-20.2 41.4 -21.1 43.1Q-22.2 44.8 -23.4 46.0Q-24.6 47.2 -25.9 46.9Q-27.1 46.7 -27.8 47.3Q-28.6 48.0 -29.6 49.6Q-30.5 51.3 -31.4 51.7Q-32.3 52.0 -35.7 52.0Q-39.1 52.0 -38.8 49.6Q-38.5 47.2 -39.7 42.6Q-41.0 38.1 -40.8 36.6Q-40.7 35.1 -39.5 35.3Q-38.3 35.4 -37.2 34.2Q-36.1 33.1 -35.2 31.4Q-34.4 29.7 -33.9 28.4Q-33.4 27.1 -32.4 27.3Q-31.3 27.4 -30.6 26.4Q-29.8 25.4 -29.2 23.4Q-28.6 21.4 -29.8 15.8Q-31.1 10.2 -31.0 8.7Q-30.9 7.2 -30.3 6.5Q-29.8 5.9 -26.9 5.8Q-24.0 5.7 -22.6 5.3Q-21.2 4.9 -19.7 2.2Q-18.2 -0.4 -16.3 -1.5Q-14.3 -2.6 -12.1 -3.3Q-9.8 -4.0 -7.8 -5.1Q-5.7 -6.1 -4.4 -8.1Q-3.1 -10.2 -3.0 -11.4Q-2.8 -12.5 -3.2 -13.4Q-3.6 -14.2 -4.5 -14.7Q-5.4 -15.2 -8.1 -15.6Q-10.8 -16.1 -11.3 -16.8Q-11.8 -17.5 -11.8 -19.7Q-11.8 -21.8 -12.2 -24.5Q-12.7 -27.1 -7.6 -27.3Q-2.6 -27.5 -1.3 -27.2Q0.1 -26.9 0.9 -26.1Q1.7 -25.3 1.6 -24.7Q1.5 -24.2 0.9 -23.0Q0.2 -21.7 0.6 -20.9Q1.0 -20.0 1.5 -19.7Q2.0 -19.4 2.7 -19.4Q3.3 -19.4 5.8 -20.0Q8.3 -20.7 11.4 -22.6Q14.5 -24.5 14.1 -25.6Q13.6 -26.7 14.1 -27.5Q14.5 -28.3 16.9 -30.1Q19.3 -31.9 19.6 -32.3Q19.9 -32.7 20.2 -34.0Q20.4 -35.3 21.3 -35.6Q22.1 -36.0 22.8 -37.1Q23.5 -38.3 25.7 -39.6Q27.9 -41.0 28.4 -41.8Q28.9 -42.6 29.2 -43.8Q29.4 -45.0 30.3 -47.1Q31.2 -49.2 31.3 -50.6Q31.3 -52.0 35.8 -47.3Q40.2 -42.6 40.6 -41.5z"/><path class="ti-trunk" d="M32 -30v9"/><circle class="ti-tree" cx="32" cy="-33" r="7"/><path class="ti-trunk" d="M-34 30v9"/><circle class="ti-tree" cx="-34" cy="27" r="7"/></svg></div>
+                    <svg class="trail-route" focusable="false">
+                        <path class="dt-dots"></path>
+                        <path class="dt-done" id="demo-path"></path>
                     </svg>
 
-                    <div class="tnode is-current" data-node="0" style="left:7.78%;top:74.36%">
+                    <div class="tnode is-current" data-node="0" style="left:12%;top:122px">
                         <span class="tnode-callout">Start here</span>
                         <span class="tnode-circle">
                             <span class="tnode-glyph" lang="ja">た</span>
@@ -1399,7 +1548,7 @@
                         <span class="tnode-label">Read it</span>
                     </div>
 
-                    <div class="tnode is-locked" data-node="1" style="left:35.56%;top:41.03%">
+                    <div class="tnode is-locked" data-node="1" style="left:37.33%;top:68px">
                         <span class="tnode-callout">Start here</span>
                         <span class="tnode-circle">
                             <span class="tnode-glyph" lang="ja">ねこ</span>
@@ -1408,7 +1557,7 @@
                         <span class="tnode-label">Type it</span>
                     </div>
 
-                    <div class="tnode is-locked" data-node="2" style="left:64.44%;top:74.36%">
+                    <div class="tnode is-locked" data-node="2" style="left:62.67%;top:122px">
                         <span class="tnode-callout">Start here</span>
                         <span class="tnode-circle">
                             <span class="tnode-glyph is-long" lang="ja">おはよう</span>
@@ -1417,13 +1566,15 @@
                         <span class="tnode-label">Use it</span>
                     </div>
 
-                    <div class="tnode is-locked" data-node="3" style="left:92.22%;top:41.03%">
+                    <div class="tnode is-locked" data-node="3" style="left:88%;top:68px">
                         <span class="tnode-circle">
                             <span class="tnode-glyph bx bx-trophy"></span>
                             <span class="tnode-badge"><i class='bx bx-lock-keyhole'></i></span>
                         </span>
                         <span class="tnode-label">Finish</span>
                     </div>
+
+                    <img class="trail-panda" id="demo-panda" src="mascot/panda-wave.svg" alt="">
                 </div>
 
                 <!-- Step 1: Read it -->
@@ -1562,42 +1713,51 @@
 
         <!-- ================= FEATURES ================= -->
         <section class="section" id="features">
+            <div class="features-pin">
             <div class="section-head">
                 <span class="eyebrow">Inside the app</span>
                 <h2>Everything you need to start</h2>
                 <p>From your first kana stroke to typing full sentences, all in one calm workspace.</p>
+                <div class="feature-steps"></div>
             </div>
             <div class="features-grid">
-                <article class="feature-card">
+                <article class="feature-card" style="--scene:#b5d6e4">
+                    <svg class="feature-art" viewBox="0 0 400 380" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><g transform="translate(12 22.8) scale(.94)"><g class="fa" style="--d:0"><path d="M40 222q7 -7 14 0q7 7 14 0" fill="none" stroke="#93c0d3" stroke-width="3" stroke-linecap="round"/><path d="M330 214q7 -7 14 0q7 7 14 0" fill="none" stroke="#93c0d3" stroke-width="3" stroke-linecap="round"/><path d="M180 362q7 -7 14 0q7 7 14 0" fill="none" stroke="#93c0d3" stroke-width="3" stroke-linecap="round"/><path d="M250 235q7 -7 14 0q7 7 14 0" fill="none" stroke="#93c0d3" stroke-width="3" stroke-linecap="round"/></g><g class="fa" style="--d:1"><path d="M34 322C30 296 70 276 104 282C140 288 150 312 132 332C108 352 44 352 34 322z" fill="none" stroke="#cde5ee" stroke-width="26" stroke-linejoin="round"/><path d="M34 322C30 296 70 276 104 282C140 288 150 312 132 332C108 352 44 352 34 322z" fill="#9dc07c" stroke="#f4e6c0" stroke-width="9" stroke-linejoin="round"/><g transform="translate(64 318) scale(0.8)"><path d="M0 0v-26" stroke="#8a6136" stroke-width="6" stroke-linecap="round"/><circle cy="-38" r="20" fill="#6f9f58"/></g></g><g class="fa" style="--d:2"><path d="M196 300C190 276 214 262 238 270C262 278 262 304 246 316C226 328 202 322 196 300z" fill="none" stroke="#cde5ee" stroke-width="26" stroke-linejoin="round"/><path d="M196 300C190 276 214 262 238 270C262 278 262 304 246 316C226 328 202 322 196 300z" fill="#9dc07c" stroke="#f4e6c0" stroke-width="9" stroke-linejoin="round"/><g transform="translate(222 304) scale(0.7)"><path d="M0 0v-26" stroke="#8a6136" stroke-width="6" stroke-linecap="round"/><circle cy="-38" r="20" fill="#6f9f58"/></g></g><g class="fa" style="--d:3"><path d="M298 262C300 232 334 216 356 224C384 236 380 262 362 280C340 300 300 292 298 262z" fill="none" stroke="#cde5ee" stroke-width="26" stroke-linejoin="round"/><path d="M298 262C300 232 334 216 356 224C384 236 380 262 362 280C340 300 300 292 298 262z" fill="#9dc07c" stroke="#f4e6c0" stroke-width="9" stroke-linejoin="round"/><g transform="translate(350 268) scale(0.8)"><path d="M0 0v-26" stroke="#8a6136" stroke-width="6" stroke-linecap="round"/><circle cy="-38" r="20" fill="#6f9f58"/></g><path d="M144 306Q170 284 184 294M270 288Q286 270 292 268" fill="none" stroke="#fffdf8" stroke-width="5" stroke-dasharray="0.1 12" stroke-linecap="round"/></g><g class="fa" style="--d:4"><image href="mascot/panda-wave.svg" x="72" y="250" height="82" width="82"/></g><g class="fa" style="--d:5"><g transform="translate(-20 16)"><path d="M296 332h60l-12 20h-38z" fill="#b93a22"/><path d="M324 328v-36l24 30z" fill="#fffdf8"/><path d="M324 332v-42" stroke="#8a6136" stroke-width="4"/></g></g></g></svg>
                     <div class="feature-icon icon-torii"><i class='bx bx-route'></i></div>
                     <h3>Guided Learn Path</h3>
-                    <p>Follow a winding road through Kyoto, with 20 checkpoints across 4 districts.</p>
+                    <p>Travel up the map of Japan with the panda. The first island, Yonaguni, is open with 6 levels.</p>
                 </article>
-                <article class="feature-card">
+                <article class="feature-card" style="--scene:#dfeacb">
+                    <svg class="feature-art" viewBox="0 0 400 380" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><g class="fa" style="--d:0"><path d="M-20 300C60 236 160 262 230 284S360 244 420 268V380H-20z" fill="#c3d8a4"/></g><g class="fa" style="--d:1"><path d="M-20 334C80 306 200 330 420 312V380H-20z" fill="#9dc07c"/></g><g class="fa" style="--d:2"><g transform="translate(62 318) rotate(0)"><rect x="-27" y="-27" width="54" height="54" rx="12" fill="#b93a22" /><text x="0" y="12" font-size="32" font-weight="700" fill="#fff" text-anchor="middle" lang="ja">あ</text></g><g transform="translate(124 318) rotate(0)"><rect x="-27" y="-27" width="54" height="54" rx="12" fill="#fffdf8" /><text x="0" y="12" font-size="32" font-weight="700" fill="#201d18" text-anchor="middle" lang="ja">い</text></g><g transform="translate(94 263) rotate(0)"><rect x="-27" y="-27" width="54" height="54" rx="12" fill="#3e5f8a" /><text x="0" y="12" font-size="32" font-weight="700" fill="#fff" text-anchor="middle" lang="ja">う</text></g></g><g class="fa" style="--d:3"><g transform="translate(262 318) rotate(0)"><rect x="-27" y="-27" width="54" height="54" rx="12" fill="#2d754b" /><text x="0" y="12" font-size="32" font-weight="700" fill="#fff" text-anchor="middle" lang="ja">ア</text></g><g transform="translate(324 318) rotate(0)"><rect x="-27" y="-27" width="54" height="54" rx="12" fill="#fffdf8" /><text x="0" y="12" font-size="32" font-weight="700" fill="#201d18" text-anchor="middle" lang="ja">イ</text></g><g transform="translate(294 263) rotate(0)"><rect x="-27" y="-27" width="54" height="54" rx="12" fill="#e8b23a" /><text x="0" y="12" font-size="32" font-weight="700" fill="#201d18" text-anchor="middle" lang="ja">ウ</text></g></g><g class="fa" style="--d:4"><image href="mascot/panda-hello.svg" x="150" y="264" height="90" width="90"/></g></svg>
                     <div class="feature-icon icon-bamboo"><i class='bx bx-translate'></i></div>
                     <h3>Hiragana &amp; Katakana</h3>
                     <p>Browse all 46 Hiragana and 46 Katakana characters with clear romaji and pronunciation.</p>
                 </article>
-                <article class="feature-card">
+                <article class="feature-card" style="--scene:#f6e3c5">
+                    <svg class="feature-art" viewBox="0 0 400 380" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><g class="fa" style="--d:0"><rect x="-20" y="340" width="440" height="50" rx="0" fill="#c99a63" /><rect x="-20" y="340" width="440" height="7" rx="0" fill="#b3854f" /></g><g class="fa" style="--d:1"><rect x="222" y="196" width="130" height="170" rx="16" fill="#2a2420" /><rect x="228" y="204" width="118" height="154" rx="10" fill="#d9d2c4" /><rect x="234" y="210" width="106" height="30" rx="7" fill="#fffdf8" /><text x="287" y="231" font-size="17" font-weight="700" fill="#201d18" text-anchor="middle" lang="ja">ねこ</text></g><g class="fa" style="--d:2"><rect x="233" y="248" width="34" height="30" rx="7" fill="#fffdf8" /><text x="250" y="269" font-size="16" font-weight="700" fill="#201d18" text-anchor="middle" lang="ja">あ</text><rect x="271" y="248" width="34" height="30" rx="7" fill="#fffdf8" /><text x="288" y="269" font-size="16" font-weight="700" fill="#201d18" text-anchor="middle" lang="ja">か</text><rect x="309" y="248" width="34" height="30" rx="7" fill="#fffdf8" /><text x="326" y="269" font-size="16" font-weight="700" fill="#201d18" text-anchor="middle" lang="ja">さ</text><rect x="233" y="284" width="34" height="30" rx="7" fill="#fffdf8" /><text x="250" y="305" font-size="16" font-weight="700" fill="#201d18" text-anchor="middle" lang="ja">た</text><rect x="271" y="284" width="34" height="30" rx="7" fill="#b93a22" /><text x="288" y="305" font-size="16" font-weight="700" fill="#fff" text-anchor="middle" lang="ja">な</text><rect x="309" y="284" width="34" height="30" rx="7" fill="#fffdf8" /><text x="326" y="305" font-size="16" font-weight="700" fill="#201d18" text-anchor="middle" lang="ja">は</text><rect x="233" y="320" width="34" height="30" rx="7" fill="#fffdf8" /><text x="250" y="341" font-size="16" font-weight="700" fill="#201d18" text-anchor="middle" lang="ja">ま</text><rect x="271" y="320" width="34" height="30" rx="7" fill="#fffdf8" /><text x="288" y="341" font-size="16" font-weight="700" fill="#201d18" text-anchor="middle" lang="ja">や</text><rect x="309" y="320" width="34" height="30" rx="7" fill="#fffdf8" /><text x="326" y="341" font-size="16" font-weight="700" fill="#201d18" text-anchor="middle" lang="ja">ら</text></g><g class="fa" style="--d:3"><image href="mascot/panda-study.svg" x="62" y="222" height="128" width="128"/></g><g class="fa" style="--d:4"><path d="M168 214h40a12 12 0 0 1 12 12v0a12 12 0 0 1 -12 12h-28l-14 12 3 -14a12 12 0 0 1 -1 -22z" fill="#fffdf8"/><text x="192" y="232" font-size="14" font-weight="700" fill="#b93a22" text-anchor="middle" lang="ja">neko</text></g></svg>
                     <div class="feature-icon icon-maple"><i class='bx bx-edit-alt'></i></div>
                     <h3>Try Japanese! Keyboard</h3>
                     <p>Type with a real 12-key Japanese flick pad or a QWERTY layout. Kana Keys type Japanese letters; Romaji Typing converts as you go.</p>
                 </article>
-                <article class="feature-card">
+                <article class="feature-card" style="--scene:#f3dde0">
+                    <svg class="feature-art" viewBox="0 0 400 380" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><g transform="translate(12 22.8) scale(.94)"><g class="fa" style="--d:0"><rect x="-20" y="344" width="440" height="46" rx="0" fill="#c99a63" /><rect x="-20" y="344" width="440" height="7" rx="0" fill="#b3854f" /></g><g class="fa" style="--d:1"><rect x="28" y="250" width="24" height="94" rx="4" fill="#3e5f8a" /><rect x="55" y="264" width="20" height="80" rx="4" fill="#2d754b" /><rect x="78" y="242" width="26" height="102" rx="4" fill="#b93a22" /><rect x="28" y="268" width="24" height="7" rx="0" fill="#fffdf8" /><rect x="78" y="262" width="26" height="7" rx="0" fill="#fffdf8" /></g><g class="fa" style="--d:2"><path d="M132 246Q184 230 232 250V344Q184 326 132 340z" fill="#fffdf8"/><path d="M332 246Q280 230 232 250V344Q280 326 332 340z" fill="#f7f0e2"/><path d="M132 340Q184 326 232 344Q280 326 332 340" fill="none" stroke="#b93a22" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M232 250v92" stroke="#dccfb6" stroke-width="3"/></g><g class="fa" style="--d:3"><text x="182" y="284" font-size="30" font-weight="700" fill="#201d18" text-anchor="middle" lang="ja">ねこ</text><text x="182" y="312" font-size="17" font-weight="600" fill="#6a6152" text-anchor="middle" lang="ja">cat</text><text x="282" y="284" font-size="30" font-weight="700" fill="#201d18" text-anchor="middle" lang="ja">いぬ</text><text x="282" y="312" font-size="17" font-weight="600" fill="#6a6152" text-anchor="middle" lang="ja">dog</text></g><g class="fa" style="--d:4"><g transform="translate(-9 0)"><ellipse cx="366" cy="322" rx="7" ry="13" fill="#e79bb1" transform="rotate(20 366 322)"/><path d="M366 344v-26" stroke="#6f9f58" stroke-width="4"/><ellipse cx="366" cy="292" rx="8" ry="12" fill="#e79bb1" transform="rotate(0 366 304)"/><ellipse cx="366" cy="292" rx="8" ry="12" fill="#e79bb1" transform="rotate(72 366 304)"/><ellipse cx="366" cy="292" rx="8" ry="12" fill="#e79bb1" transform="rotate(144 366 304)"/><ellipse cx="366" cy="292" rx="8" ry="12" fill="#e79bb1" transform="rotate(216 366 304)"/><ellipse cx="366" cy="292" rx="8" ry="12" fill="#e79bb1" transform="rotate(288 366 304)"/><circle cx="366" cy="304" r="6" fill="#f3cd62"/></g></g></g></svg>
                     <div class="feature-icon icon-sakura"><i class='bx bx-book-open'></i></div>
                     <h3>Dictionary &amp; Phrases</h3>
                     <p>Search 162 words and 70 useful travel and daily phrases in English, romaji or Japanese, then mark what you have learned.</p>
                 </article>
-                <article class="feature-card">
+                <article class="feature-card" style="--scene:#cfdcec">
+                    <svg class="feature-art" viewBox="0 0 400 380" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><g transform="translate(12 22.8) scale(.94)"><g class="fa" style="--d:0"><rect x="-20" y="344" width="440" height="46" rx="0" fill="#7f98b8" /></g><g class="fa" style="--d:1"><rect x="196" y="206" width="150" height="150" rx="16" fill="#b93a22" /><rect x="208" y="218" width="126" height="78" rx="9" fill="#201d18" /><text x="271" y="252" font-size="24" font-weight="700" fill="#fffdf8" text-anchor="middle" lang="ja">さくら</text><text x="271" y="280" font-size="16" font-weight="600" fill="#f3cd62" text-anchor="middle" lang="ja">sakura</text></g><g class="fa" style="--d:2"><path d="M232 326v-22" stroke="#2a2420" stroke-width="6" stroke-linecap="round"/><circle cx="232" cy="302" r="9" fill="#f3cd62"/><rect x="218" y="324" width="28" height="8" rx="4" fill="#8f2a17" /><circle cx="286" cy="322" r="11" fill="#fffdf8"/><circle cx="316" cy="322" r="11" fill="#3e5f8a"/></g><g class="fa" style="--d:3"><image href="mascot/panda-cheer.svg" x="58" y="232" height="126" width="126"/></g><g class="fa" style="--d:4"><g transform="translate(77 58) scale(.78)"><circle cx="372" cy="262" r="20" fill="#fffdf8" stroke="#2a2420" stroke-width="5"/><path d="M372 262v-11M372 262l8 5M372 240v-8" stroke="#2a2420" stroke-width="4" stroke-linecap="round"/></g></g></g></svg>
                     <div class="feature-icon icon-torii"><i class='bx bx-joystick'></i></div>
                     <h3>Practice Games</h3>
                     <p>Play the Typing Test to train your speed and accuracy, and preview 12 more games for kana, kanji, words and listening.</p>
                 </article>
-                <article class="feature-card">
+                <article class="feature-card" style="--scene:#d8e8ec">
+                    <svg class="feature-art" viewBox="0 0 400 380" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><g class="fa" style="--d:0"><circle cx="332" cy="226" r="30" fill="#e98a6b"/></g><g class="fa" style="--d:1"><path d="M20 344L112 216H148L240 344z" fill="#6f8fb3"/><path d="M112 216H148L170 247L150 240L132 254L114 240L90 247z" fill="#fffdf8"/></g><g class="fa" style="--d:2"><path d="M-20 332C90 308 210 340 420 316V390H-20z" fill="#9dc07c"/><path d="M250 390C262 360 320 350 300 322L326 320C356 352 300 364 316 390z" fill="#8fc0d0"/></g><g class="fa" style="--d:3"><g transform="translate(236 340) scale(1.2)"><path d="M0 0v-26" stroke="#8a6136" stroke-width="6" stroke-linecap="round"/><circle cy="-38" r="20" fill="#6f9f58"/></g><g transform="translate(356 340) scale(1)"><path d="M0 0v-26" stroke="#8a6136" stroke-width="6" stroke-linecap="round"/><circle cy="-38" r="20" fill="#6f9f58"/></g></g><g class="fa" style="--d:4"><g transform="translate(130 300)"><rect x="-19" y="-29" width="38" height="38" rx="9" fill="#fffdf8" /><text x="0" y="-1" font-size="25" font-weight="700" fill="#b93a22" text-anchor="middle" lang="ja">山</text></g><g transform="translate(236 364)"><rect x="-19" y="-29" width="38" height="38" rx="9" fill="#fffdf8" /><text x="0" y="-1" font-size="25" font-weight="700" fill="#b93a22" text-anchor="middle" lang="ja">木</text></g><g transform="translate(312 362)"><rect x="-19" y="-29" width="38" height="38" rx="9" fill="#fffdf8" /><text x="0" y="-1" font-size="25" font-weight="700" fill="#b93a22" text-anchor="middle" lang="ja">川</text></g></g></svg>
                     <div class="feature-icon icon-bamboo"><i class='bx bx-brush'></i></div>
                     <h3>First Kanji</h3>
                     <p>Explore 40 beginner kanji inside Vocabulary, with their readings, stroke count and everyday words.</p>
                 </article>
+            </div>
             </div>
         </section>
 
@@ -1609,6 +1769,7 @@
                 <a href="index.html" class="btn btn-primary">Start Learning Now →</a>
             </div>
         </section>
+        </div>
     </main>
 
     <footer>
@@ -1732,23 +1893,24 @@
             if (!card) return;
 
             const TOTAL = 3;
-            const TRAIL_H = 156;
+            const TRAIL_H = 196;
             const countEl = document.getElementById('demo-count');
             const panels = Array.prototype.slice.call(card.querySelectorAll('.demo-panel'));
-            const nodes = Array.prototype.slice.call(card.querySelectorAll('.tnode'));
+            const nodes = Array.prototype.slice.call(card.querySelectorAll('.tnode[data-node]'));
             const trail = card.querySelector('.demo-trail');
-            const trailSvg = trail.querySelector('svg');
+            const trailSvg = trail.querySelector('.trail-route');
             const trailPaths = Array.prototype.slice.call(trailSvg.querySelectorAll('path'));
             const path = document.getElementById('demo-path');
+            const panda = document.getElementById('demo-panda');
             let pathLen = 0;
 
             let finished = 0;
 
-            /* Draw the winding trail in real pixels so the green progress line
+            /* Draw the boat route in real pixels so the green progress line
                lands exactly on each node at every screen width. */
             function buildTrailPath(w) {
-                const fx = [28 / 360, 128 / 360, 232 / 360, 332 / 360];
-                const ys = [116, 64, 116, 64];
+                const fx = [0.12, 0.3733, 0.6267, 0.88];
+                const ys = [122, 68, 122, 68];
                 const pts = fx.map(function (f, i) { return { x: f * w, y: ys[i] }; });
                 let d = 'M' + pts[0].x.toFixed(2) + ' ' + pts[0].y;
                 for (let i = 1; i < pts.length; i++) {
@@ -1772,6 +1934,7 @@
                 path.style.transition = 'none';
                 path.style.strokeDasharray = pathLen;
                 path.style.strokeDashoffset = pathLen * (1 - Math.min(finished, TOTAL) / TOTAL);
+                placePanda();
                 void path.getBoundingClientRect();
                 path.style.transition = '';
             }
@@ -1780,6 +1943,17 @@
                 new ResizeObserver(layoutTrail).observe(trail);
             } else {
                 window.addEventListener('resize', layoutTrail);
+            }
+
+            /* Stand the panda beside the current stop, or beside the trophy at the end. */
+            function placePanda() {
+                const node = nodes[Math.min(finished, TOTAL)];
+                const side = finished >= TOTAL ? -1 : 1;
+                const gap = node.offsetWidth * 0.98;
+                panda.style.left = 'calc(' + node.style.left + ' + ' + (side * gap) + 'px)';
+                panda.style.top = node.style.top;
+                const pose = 'mascot/panda-' + (finished >= TOTAL ? 'cheer' : 'wave') + '.svg';
+                if (panda.getAttribute('src') !== pose) panda.setAttribute('src', pose);
             }
 
             function showPanel(name) {
@@ -1822,6 +1996,7 @@
 
                 const p = Math.min(finished, TOTAL) / TOTAL;
                 path.style.strokeDashoffset = pathLen * (1 - p);
+                placePanda();
             }
 
             /* --- Step 2 pieces --- */
@@ -1987,6 +2162,88 @@
             // Initial paint: trail laid out, first node current
             layoutTrail();
             updateTrail();
+        })();
+
+        /* Features: one card at a time. Each scroll brings in the next, and its picture slides in from the left. */
+        (function () {
+            const section = document.getElementById('features');
+            const pin = section.querySelector('.features-pin');
+            const cards = Array.prototype.slice.call(section.querySelectorAll('.feature-card'));
+            const steps = section.querySelector('.feature-steps');
+            if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+            const LAST = cards.length - 1;
+            const PAUSE = 650;      // shortest time between two cards
+            let step = 300;
+            let active = -1;
+            let lockedUntil = 0;
+            let lastWheel = 0;
+            let lastSize = 0;
+            let wasPinned = false;
+
+            const dots = cards.map(function (card, i) {
+                const dot = document.createElement('button');
+                dot.type = 'button';
+                dot.setAttribute('aria-label', card.querySelector('h3').textContent);
+                dot.addEventListener('click', function () { goTo(i); });
+                steps.appendChild(dot);
+                card.classList.add('will-load');
+                return dot;
+            });
+            const count = document.createElement('span');
+            count.className = 'feature-count';
+            steps.appendChild(count);
+            section.classList.add('one-by-one');
+
+            function start() { return section.getBoundingClientRect().top + window.scrollY - 88; }
+            function goTo(i) { window.scrollTo({ top: Math.round(start() + i * step), behavior: 'instant' }); update(); }
+            function measure() {
+                step = Math.max(300, Math.round(window.innerHeight * 0.45));
+                section.style.setProperty('--step', step + 'px');
+                update();
+            }
+            function update() {
+                const i = Math.max(0, Math.min(LAST, Math.round((window.scrollY - start()) / step)));
+                if (i !== active) {
+                    active = i;
+                    cards.forEach(function (card, n) {
+                        card.classList.toggle('is-active', n === i);
+                        if (n !== i) card.classList.remove('is-loaded');
+                        if (n === i) dots[n].setAttribute('aria-current', 'step');
+                        else dots[n].removeAttribute('aria-current');
+                    });
+                    count.textContent = (i + 1) + ' of ' + cards.length;
+                }
+                const box = pin.getBoundingClientRect();
+                if (box.top < window.innerHeight * 0.55 && box.bottom > 0) cards[i].classList.add('is-loaded');
+            }
+
+            /* One wheel or trackpad swipe moves one card, however hard it was. Before the first and after the last, the page scrolls as normal. */
+            window.addEventListener('wheel', function (e) {
+                if (e.ctrlKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+                const now = performance.now();
+                const size = Math.abs(e.deltaY);
+                const newSwipe = now - lastWheel > 120 || size > lastSize * 1.3 || (size >= 100 && size === lastSize);
+                lastWheel = now;
+                lastSize = size;
+
+                const at = window.scrollY - start();
+                const pinned = at >= -2 && at <= LAST * step + 2;
+                if (pinned && !wasPinned) lockedUntil = now + PAUSE;
+                wasPinned = pinned;
+                if (!pinned) return;
+
+                const next = active + (e.deltaY > 0 ? 1 : -1);
+                if (now < lockedUntil || !newSwipe) { e.preventDefault(); return; }
+                if (next < 0 || next > LAST) return;
+                e.preventDefault();
+                lockedUntil = now + PAUSE;
+                goTo(next);
+            }, { passive: false });
+
+            window.addEventListener('scroll', update, { passive: true });
+            window.addEventListener('resize', measure);
+            measure();
         })();
     </script>
 </body>
