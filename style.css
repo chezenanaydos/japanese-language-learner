@@ -2153,6 +2153,8 @@ html[data-theme="dark"] .logo-panda { filter: drop-shadow(0 0 1px #f3ecdf) drop-
     font-size: 1.1rem;
     font-weight: 700;
 }
+.chapter-tag.is-preview .chapter-num { background: var(--band); }
+.chapter-tag.is-preview:hover { filter: brightness(0.95); }
 .chapter-tag.is-open { padding: 11px 22px 11px 11px; gap: 14px; border-radius: 18px; background: #b93a22; color: #fff; }
 .chapter-tag.is-open:hover { background: #a83119; }
 .chapter-tag.is-open small { color: #fff; }
@@ -4184,6 +4186,13 @@ body:not(:has(#page-home.active)) .sidebar:not(.is-sliding) .sidebar-logo { disp
 .reset-confirm[hidden], .reset-btn[hidden] { display: none; }
 .reset-note { margin-top: 8px; font-size: 0.78rem; color: var(--bamboo); }
 .reset-note:empty { display: none; }
+
+/* Report a problem */
+.report summary { margin-top: 0; list-style: none; text-align: center; }
+.report summary::-webkit-details-marker { display: none; }
+.report div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.report a { text-align: center; text-decoration: none; }
+.report p { margin-top: 8px; font-size: 0.74rem; line-height: 1.45; color: var(--text-secondary); }
 
 .account-menu :focus-visible { outline: 3px solid var(--torii); outline-offset: 2px; }
 

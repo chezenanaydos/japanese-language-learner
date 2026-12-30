@@ -147,19 +147,6 @@
             text-transform: uppercase;
         }
 
-        .nav-links {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-            font-size: 0.9rem;
-            font-weight: 500;
-            color: var(--text-secondary);
-        }
-
-        .nav-links a:hover {
-            color: var(--text-primary);
-        }
-
         .btn {
             display: inline-flex;
             align-items: center;
@@ -1176,32 +1163,53 @@
 
         /* CTA Banner */
         .cta-banner {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 22px;
-            padding: 40px 32px;
+            padding: 24px 0;
             text-align: center;
-            box-shadow: 0 12px 32px rgba(45, 35, 20, 0.06);
         }
 
         .cta-banner h2 {
             font-size: 1.85rem;
             letter-spacing: -0.02em;
-            margin-bottom: 10px;
-        }
-
-        .cta-banner p {
-            color: var(--text-secondary);
-            max-width: 520px;
-            margin: 0 auto 22px;
+            margin-bottom: 20px;
         }
 
         /* Footer */
         footer {
-            padding: 36px 0 48px;
-            text-align: center;
-            color: var(--text-muted);
+            padding: 40px 0 36px;
+            border-top: 1px solid var(--border-hover);
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+        .footer-top {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr 1.4fr 1fr;
+            gap: 32px;
+        }
+        .footer-top h2 {
+            margin-bottom: 8px;
+            color: var(--text-primary);
+            font-size: 0.92rem;
+        }
+        .footer-top ul { list-style: none; }
+        .footer-top li a { display: inline-block; padding: 4px 0; overflow-wrap: anywhere; }
+        footer a:hover { color: var(--text-primary); text-decoration: underline; }
+        footer a:focus-visible { outline: 3px solid var(--torii); outline-offset: 3px; border-radius: 4px; }
+        .footer-top p { max-width: 280px; margin-top: 10px; }
+        .footer-end {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 4px 24px;
+            margin-top: 30px;
+            padding-top: 18px;
+            border-top: 1px solid var(--border-hover);
             font-size: 0.85rem;
+        }
+        .footer-end a { text-decoration: underline; }
+        @media (max-width: 860px) {
+            .footer-top { grid-template-columns: 1fr 1fr; gap: 26px 20px; }
+            .footer-about, .footer-contact { grid-column: 1 / -1; }
         }
 
         @media (max-width: 980px) {
@@ -1224,9 +1232,6 @@
         }
 
         @media (max-width: 640px) {
-            .nav-links {
-                display: none;
-            }
             .brand-en {
                 display: none;
             }
@@ -1366,10 +1371,6 @@
                 <span class="brand-jp">PADAIMA</span>
                 <span class="brand-en">Learn Japanese</span>
             </a>
-            <nav class="nav-links">
-                <a href="#how-it-works">How you learn</a>
-                <a href="#features">Features</a>
-            </nav>
             <a href="index.html" class="btn btn-primary">Start Learning →</a>
         </header>
     </div>
@@ -1763,7 +1764,6 @@
         <section class="section">
             <div class="cta-banner">
                 <h2>Ready to begin?</h2>
-                <p>Open PADAIMA and start with <span class="jp" lang="ja">あ</span>, or jump to the next lesson on your trail. Your first one takes a couple of minutes.</p>
                 <a href="index.html" class="btn btn-primary">Start Learning Now →</a>
             </div>
         </section>
@@ -1772,7 +1772,43 @@
 
     <footer>
         <div class="container">
-            PADAIMA · Learn Japanese Naturally
+            <div class="footer-top">
+                <div class="footer-about">
+                    <a href="#" class="brand">
+                        <img class="brand-panda" src="mascot/panda-logo.svg" alt="" width="44" height="36">
+                        <span class="brand-jp">PADAIMA</span>
+                    </a>
+                    <p>Learn Japanese with Pada.</p>
+                </div>
+                <nav aria-labelledby="footer-explore">
+                    <h2 id="footer-explore">Explore</h2>
+                    <ul>
+                        <li><a href="index.html">Start learning</a></li>
+                        <li><a href="index.html#learn">Pada's map</a></li>
+                        <li><a href="#first-lesson">Try a lesson</a></li>
+                    </ul>
+                </nav>
+                <div class="footer-contact">
+                    <h2>Contact</h2>
+                    <ul>
+                        <li><a href="mailto:chezenanaydos@gmail.com">chezenanaydos@gmail.com</a></li>
+                        <li><a href="https://github.com/chezenanaydos" target="_blank" rel="noopener">github.com/chezenanaydos</a></li>
+                        <li><a href="https://github.com/chezenanaydos/japanese-language-learner/issues" target="_blank" rel="noopener">Report a problem</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h2>Credits</h2>
+                    <ul>
+                        <li><a href="https://fonts.google.com/specimen/Inter" target="_blank" rel="noopener">Inter</a> and <a href="https://fonts.google.com/noto/specimen/Noto+Sans+JP" target="_blank" rel="noopener">Noto Sans JP</a></li>
+                        <li><a href="https://boxicons.com" target="_blank" rel="noopener">Boxicons</a></li>
+                        <li><a href="https://www.naturalearthdata.com" target="_blank" rel="noopener">Natural Earth maps</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-end">
+                <span>© 2026 Chezen Anaydos. All rights reserved.</span>
+                <a href="https://github.com/chezenanaydos/japanese-language-learner/blob/main/LICENSE" target="_blank" rel="noopener">License</a>
+            </div>
         </div>
     </footer>
 
