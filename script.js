@@ -3495,7 +3495,31 @@ function initKanjiPage() {
     renderKanjiPage();
 }
 
+/** Home: the Hiragana card goes from あいうえお to かきくけこ and on, one tile after another. */
+function initHomeKana() {
+    const row = document.getElementById('home-kana');
+    if (!row || !row.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const rows = ['あいうえお', 'かきくけこ', 'さしすせそ', 'たちつてと', 'なにぬねの', 'はひふへほ', 'まみむめも', 'らりるれろ'];
+    const tiles = [...row.children];
+    let at = 0;
+    setInterval(() => {
+        // Wait while the page is out of sight or someone is looking at a row
+        if (document.hidden || !row.offsetParent || row.matches(':hover')) return;
+        at = (at + 1) % rows.length;
+        const next = [...rows[at]];
+        tiles.forEach((tile, i) => {
+            const out = tile.animate([{ transform: 'none' }, { transform: 'rotateX(90deg)' }], { duration: 170, delay: i * 80, easing: 'ease-in', fill: 'forwards' });
+            out.onfinish = () => {
+                tile.textContent = next[i];
+                tile.animate([{ transform: 'rotateX(-90deg)' }, { transform: 'none' }], { duration: 220, easing: 'ease-out' });
+                out.cancel();
+            };
+        });
+    }, 2600);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+    initHomeKana();
     initKanjiPage();
     setupLearnPage();
     initLettersPage();

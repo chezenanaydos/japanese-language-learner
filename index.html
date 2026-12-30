@@ -38,6 +38,7 @@
         <!-- ===== LEFT SIDEBAR NAV ===== -->
         <aside class="sidebar" id="sidebar">
             <div class="sidebar-logo">
+                <img class="logo-panda" src="mascot/panda-logo.svg" alt="" width="44" height="36">
                 <span class="logo-jp">PADAIMA</span>
                 <span class="logo-en">Learn Japanese</span>
             </div>
@@ -141,41 +142,41 @@
 
             <!-- ===== HOME PAGE ===== -->
             <section class="page active" id="page-home">
-                <header class="page-header">
-                    <div class="page-header-text">
-                        <h1>Welcome Back <span class="accent">✦</span></h1>
-                        <p>Continue your Japanese learning journey.</p>
-                    </div>
-                    <div class="page-header-jp">
-                        <ruby>
-                            ようこそ
-                            <rp>(</rp>
-                            <rt>Yokoso</rt>
-                            <rp>)</rp>
-                        </ruby>
-                    </div>
-                </header>
+                <div class="home-top">
+                    <header class="page-header">
+                        <div class="page-header-text">
+                            <h1>Welcome Back <span class="accent">✦</span></h1>
+                            <p>Continue your Japanese learning journey.</p>
+                        </div>
+                        <div class="page-header-jp">
+                            <ruby>
+                                ようこそ
+                                <rp>(</rp>
+                                <rt>Yokoso</rt>
+                                <rp>)</rp>
+                            </ruby>
+                        </div>
+                    </header>
 
-                <!-- News / Highlights Grid -->
-                <div class="home-grid">
-                    <!-- The panda's story: he learns Japanese so he can go back -->
+                    <!-- Pada's story: he washed ashore and learns Japanese again -->
                     <article class="panda-story">
                         <div class="panda-scene"><img src="mascot/panda-hello.svg" width="370" height="388"
                                 alt="Pada the panda waving and saying konnichiwa, hello"></div>
                         <div class="panda-story-text">
-                            <h2>Pada is learning Japanese too</h2>
-                            <p>The last pandas left Japan in January 2026. Pada wants to go back, so he's studying with
-                                you until he can chat with everyone there.</p>
+                            <h2>Help Pada get back home</h2>
+                            <p>He washed ashore on Yonaguni and can't read a single sign. Learn it all again with him, one
+                                island at a time, and travel up Japan together.</p>
                             <a href="#" class="card-btn"
                                 onclick="showPage('learn', document.getElementById('nav-learn'))">Join Pada's trip →</a>
                         </div>
-                        <div class="panda-scene panda-scene--goal"><img src="mascot/panda-home.svg" width="392" height="384"
-                                alt="Pada's goal: back in Japan with a suitcase, saying tadaima, I'm home"></div>
                     </article>
+                </div>
 
+                <!-- News / Highlights Grid -->
+                <div class="home-grid">
                     <article class="news-card featured">
                         <div class="news-band">
-                            <div class="news-kana" lang="ja" aria-hidden="true">
+                            <div class="news-kana" id="home-kana" lang="ja" aria-hidden="true">
                                 <span class="news-glyph">あ</span><span>い</span><span>う</span><span>え</span><span>お</span>
                             </div>
                             <h2>Start with Hiragana <span class="card-badge">New</span></h2>
