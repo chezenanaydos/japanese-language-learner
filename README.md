@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="mascot/panda-hello.svg" alt="Pada the panda waving hello" width="180">
+  <img src="mascot/panda-hello.svg" alt="The PADAIMA panda waving hello" width="180">
 </p>
 
 # PADAIMA
