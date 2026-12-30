@@ -599,9 +599,42 @@ ul   { list-style: none; }
     min-width: 0;
     min-height: 0;
     padding: 18px 20px 14px;
-    background:
-        linear-gradient(180deg, var(--cat-tint, rgba(var(--ink), 0.03)) 0%, rgba(255, 255, 255, 0) 38%),
-        var(--bg-card);
+}
+
+/* Solid colour blocks: a header band on the kana cards, a side panel on Kanji */
+#card-hiragana { --band: #b93a22; }
+#card-katakana { --band: #2d754b; }
+#card-kanji    { --band: #96600f; }
+
+:is(.letter-card--kana, .letter-card--kanji) .letter-card-glyph {
+    background: var(--band);
+    color: #ffffff;
+}
+
+.letter-card--kana { --pad-y: 18px; --pad-x: 20px; }
+.letter-card--kana.is-expanded { --pad-y: 20px; --pad-x: 24px; }
+
+/* Not in the narrow side list, where the cards stay plain */
+:is(.letters-grid:not(.is-expanded) .letter-card--kana, .letter-card--kana.is-expanded) .letter-card-top {
+    --cat: #ffffff;
+    --text-primary: #ffffff;
+    --text-secondary: rgba(255, 255, 255, 0.92);
+    flex-shrink: 0;
+    margin: calc(var(--pad-y) * -1) calc(var(--pad-x) * -1) 0;
+    padding: 16px var(--pad-x);
+    background: var(--band);
+}
+:is(.letters-grid:not(.is-expanded) .letter-card--kana, .letter-card--kana.is-expanded) .letter-card-glyph {
+    background: #fffdf8;
+    color: var(--band);
+}
+.letter-card--kana .letter-card-open {
+    background: transparent;
+    border-color: rgba(255, 255, 255, 0.6);
+}
+.letter-card--kana:hover .letter-card-open {
+    background: #ffffff;
+    color: var(--band);
 }
 
 .letter-card--kana:hover {
@@ -611,7 +644,6 @@ ul   { list-style: none; }
 #card-hiragana {
     --cat: var(--torii);
     --cat-soft: var(--torii-soft);
-    --cat-tint: rgba(196, 60, 34, 0.085);
     --cat-border: rgba(196, 60, 34, 0.38);
     --cat-tile: rgba(196, 60, 34, 0.045);
     --cat-tile-hover: rgba(196, 60, 34, 0.11);
@@ -620,7 +652,6 @@ ul   { list-style: none; }
 #card-katakana {
     --cat: var(--bamboo);
     --cat-soft: var(--bamboo-soft);
-    --cat-tint: rgba(45, 117, 75, 0.085);
     --cat-border: rgba(45, 117, 75, 0.38);
     --cat-tile: rgba(45, 117, 75, 0.045);
     --cat-tile-hover: rgba(45, 117, 75, 0.11);
@@ -655,10 +686,13 @@ ul   { list-style: none; }
 .kana-peek-grid {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    grid-auto-rows: 34px;
+    grid-auto-rows: minmax(34px, 1fr);
     gap: 5px;
-    align-content: start;
+    flex: 1 1 auto;
+    min-height: 0;
 }
+
+.kana-tile[hidden] { display: none; }
 
 .kana-tile {
     display: flex;
@@ -698,57 +732,6 @@ ul   { list-style: none; }
     border-color: var(--cat-border, transparent);
 }
 
-/* Fade + "Show all 46" chip only appear when the preview is cut off */
-.kana-peek::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 48px;
-    background: linear-gradient(to bottom, rgba(255, 255, 255, 0) 0%, var(--bg-card) 92%);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity var(--transition);
-}
-
-.kana-peek.is-clipped::after {
-    opacity: 1;
-}
-
-/* When every row fits (tall screens), sit the chart in the middle of the card. */
-.kana-peek:not(.is-clipped) {
-    justify-content: center;
-}
-
-.kana-peek-more {
-    position: absolute;
-    right: 4px;
-    bottom: 4px;
-    z-index: 2;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 6px 11px;
-    border-radius: 20px;
-    background: var(--bg-card);
-    border: 1px solid var(--cat-border, var(--border));
-    color: var(--cat);
-    font-size: 0.68rem;
-    font-weight: 700;
-    white-space: nowrap;
-    box-shadow: 0 4px 12px rgba(60, 45, 25, 0.09);
-    opacity: 0;
-    transform: translateY(4px);
-    pointer-events: none;
-    transition: opacity var(--transition), transform var(--transition);
-}
-
-.kana-peek.is-clipped .kana-peek-more {
-    opacity: 1;
-    transform: translateY(0);
-}
-
 /* ── Kanji card (compact, existing content only) ── */
 .letter-card--kanji {
     grid-column: span 4;
@@ -758,9 +741,6 @@ ul   { list-style: none; }
     --cat: var(--maple);
     --cat-soft: var(--maple-soft);
     --cat-border: rgba(181, 115, 20, 0.42);
-    background:
-        linear-gradient(110deg, rgba(181, 115, 20, 0.10) 0%, rgba(255, 255, 255, 0) 46%),
-        var(--bg-card);
 }
 
 .letter-card--kanji:hover {
@@ -772,9 +752,16 @@ ul   { list-style: none; }
     height: 76px;
     font-size: 2.65rem;
     border-radius: 18px;
-    background: var(--bg-card);
-    border: 1px solid rgba(181, 115, 20, 0.18);
-    box-shadow: 0 6px 16px rgba(181, 115, 20, 0.12);
+}
+
+.letters-grid:not(.is-expanded) .letter-card--kanji .letter-card-glyph {
+    align-self: stretch;
+    width: 112px;
+    height: auto;
+    margin: -18px 0 -18px -20px;
+    border-radius: 0;
+    font-size: 3.4rem;
+    transform: none;
 }
 
 .letter-card--kanji .letter-card-body {
@@ -987,7 +974,10 @@ ul   { list-style: none; }
         border-radius: 16px;
     }
 
-    .letter-card--kana {
+    .letter-card--kana,
+    .letter-card--kana.is-expanded {
+        --pad-y: 16px;
+        --pad-x: 14px;
         padding: 16px 14px 14px;
     }
 
@@ -1014,6 +1004,12 @@ ul   { list-style: none; }
         height: 60px;
         font-size: 2.1rem;
         border-radius: 14px;
+    }
+
+    .letters-grid:not(.is-expanded) .letter-card--kanji .letter-card-glyph {
+        width: 82px;
+        margin: -16px 0 -16px -14px;
+        font-size: 2.6rem;
     }
 
     .letter-card--kanji .letter-card-open {
@@ -1103,9 +1099,6 @@ ul   { list-style: none; }
     cursor: default;
     overflow: auto;
     border-color: var(--cat-border, var(--border-hover));
-    background:
-        linear-gradient(180deg, var(--cat-tint, rgba(var(--ink), 0.03)) 0%, rgba(255, 255, 255, 0) 34%),
-        var(--bg-card);
     box-shadow: 0 16px 40px rgba(60, 45, 25, 0.10);
 }
 
@@ -1209,7 +1202,7 @@ ul   { list-style: none; }
     display: flex;
     flex: 1 1 auto;
     min-height: 0;
-    margin-top: 12px;
+    margin-top: 12px; margin-bottom: 12px;
     animation: letterReveal 0.28s ease both;
 }
 
@@ -1282,7 +1275,7 @@ ul   { list-style: none; }
     display: block;
     flex: 1 1 auto;
     min-height: 0;
-    margin-top: 12px;
+    margin-top: 12px; margin-bottom: 12px;
     animation: letterReveal 0.28s ease both;
 }
 
@@ -4630,6 +4623,9 @@ html[data-theme="dark"] .road-map[data-theme="bamboo"] :is(.unit-jp, .unit-pill,
 html[data-theme="dark"] .is-done .stop-kicker { color: var(--bamboo); }
 html[data-theme="dark"] .road-map[data-theme="maple"] :is(.unit-jp, .unit-pill, .map-district, .stop-kicker) { color: var(--maple); }
 html[data-theme="dark"] .road-map[data-theme="sakura"] :is(.unit-jp, .unit-pill, .map-district, .stop-kicker) { color: var(--sakura); }
+html[data-theme="dark"] #card-hiragana { --band: #96341f; }
+html[data-theme="dark"] #card-katakana { --band: #28603f; }
+html[data-theme="dark"] #card-kanji { --band: #7d510f; }
 html[data-theme="dark"] .map-compass { background: #2d2a22; color: #d3cab8; }
 html[data-theme="dark"] :is(.stop-plaque, .is-current .stop-plaque) { background: rgba(43, 41, 33, 0.95); }
 html[data-theme="dark"] .is-locked .stop-plaque { background: rgba(37, 38, 32, 0.95); }

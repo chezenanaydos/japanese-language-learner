@@ -1622,20 +1622,18 @@ function renderKanaPeek(kana) {
     return html;
 }
 
-/** Show the fade + "Show all 46" chip only when the preview is cut off. */
+/** Show as many whole rows as the card has room for, so no row is cut in half. */
 function updateLetterPeeks() {
+    const minRow = 34;
     document.querySelectorAll('#letters-grid .kana-peek').forEach(peek => {
         const grid = peek.querySelector('.kana-peek-grid');
         const head = peek.querySelector('.kana-peek-head');
-        if (!grid || !grid.children.length) return;
+        if (!grid || !grid.children.length || !peek.clientHeight) return;
 
-        const styles = getComputedStyle(grid);
-        const rowHeight = parseFloat(styles.gridAutoRows) || 34;
-        const rowGap = parseFloat(styles.rowGap) || 0;
-        const rowCount = Math.ceil(grid.children.length / 5);
-        const needed = (head ? head.offsetHeight + 5 : 0) + rowCount * rowHeight + (rowCount - 1) * rowGap;
-
-        peek.classList.toggle('is-clipped', needed > peek.clientHeight + 1);
+        const gap = parseFloat(getComputedStyle(grid).rowGap) || 0;
+        const room = peek.clientHeight - (head ? head.offsetHeight + 5 : 0);
+        const rows = Math.max(1, Math.floor((room + gap) / (minRow + gap)));
+        [...grid.children].forEach((tile, i) => { tile.hidden = i >= rows * 5; });
     });
 }
 
