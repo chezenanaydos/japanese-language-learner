@@ -7,6 +7,15 @@
     <title>HIRAKATA</title>
     <meta name="description"
         content="A comprehensive Japanese language learning platform covering Hiragana, Katakana, Kanji, and more.">
+    <script>
+        // Saved light/dark mode, applied before the page is drawn
+        (function () {
+            var mode = 'light';
+            try { mode = (JSON.parse(localStorage.getItem('hirakata-prefs-v1')) || {}).mode; } catch (e) { }
+            var dark = mode === 'dark' || (mode === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+            document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        })();
+    </script>
     <link rel="stylesheet" href="style.css">
 
     <!-- Google Fonts -->
@@ -65,21 +74,9 @@
                         </a>
                     </li>
                     <li>
-                        <a href="#" class="nav-link" id="nav-kanji" title="Kanji" onclick="showPage('kanji', this); return false;">
-                            <i class='bx bx-brush'></i>
-                            <span>Kanji</span>
-                        </a>
-                    </li>
-                    <li>
                         <a href="#" class="nav-link" id="nav-try" title="Try Japanese!" onclick="showPage('try', this)">
                             <i class='bx bx-edit-alt'></i>
                             <span>Try Japanese!</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="#" class="nav-link" id="nav-typing" title="Typing Test" onclick="showPage('typing', this); return false;">
-                            <i class='bx bx-keyboard'></i>
-                            <span>Typing Test</span>
                         </a>
                     </li>
                 </ul>
@@ -93,6 +90,48 @@
                     <rp>)</rp>
                 </ruby>
                 <p>Keep going!</p>
+            </div>
+
+            <!-- ===== ACCOUNT BUTTON & MENU (settings are kept in this browser) ===== -->
+            <div class="account" id="account">
+                <button type="button" class="account-btn" id="account-btn" aria-label="Your menu: volume, mode and settings"
+                    aria-expanded="false" aria-controls="account-menu" title="Volume, mode and settings"><i class='bx bx-user'></i></button>
+                <div class="account-menu" id="account-menu" role="dialog" aria-label="Volume, mode and settings" hidden>
+                    <div class="account-head">
+                        <i class='bx bx-user' aria-hidden="true"></i>
+                        <div><strong>Guest learner</strong><span>Progress is saved in this browser</span></div>
+                    </div>
+
+                    <section class="account-section" aria-labelledby="menu-volume">
+                        <h2 id="menu-volume">Volume</h2>
+                        <div class="volume-row">
+                            <button type="button" class="volume-mute" id="volume-mute" aria-pressed="false" aria-label="Mute sounds"><i class='bx bx-volume-full'></i></button>
+                            <input type="range" id="volume-range" min="0" max="100" step="5" aria-labelledby="menu-volume">
+                            <output id="volume-value" for="volume-range"></output>
+                        </div>
+                    </section>
+
+                    <section class="account-section" aria-labelledby="menu-mode">
+                        <h2 id="menu-mode">Mode</h2>
+                        <div class="mode-group" role="group" aria-labelledby="menu-mode">
+                            <button type="button" class="mode-btn" data-mode="light"><i class='bx bx-sun'></i>Light</button>
+                            <button type="button" class="mode-btn" data-mode="dark"><i class='bx bx-moon'></i>Dark</button>
+                            <button type="button" class="mode-btn" data-mode="auto"><i class='bx bx-desktop'></i>Match device</button>
+                        </div>
+                    </section>
+
+                    <section class="account-section" aria-labelledby="menu-settings">
+                        <h2 id="menu-settings">Settings</h2>
+                        <label class="setting-row"><span>Show romaji<small>In words, phrases and kanji</small></span><input type="checkbox" role="switch" id="set-romaji"></label>
+                        <label class="setting-row"><span>Less motion<small>Turns off moving effects</small></span><input type="checkbox" role="switch" id="set-motion"></label>
+                        <button type="button" class="reset-btn" id="reset-open">Reset learned items</button>
+                        <div class="reset-confirm" id="reset-confirm" hidden>
+                            <p id="reset-text"></p>
+                            <div><button type="button" class="reset-btn" id="reset-no">Keep them</button><button type="button" class="reset-btn is-yes" id="reset-yes">Reset</button></div>
+                        </div>
+                        <p class="reset-note" id="reset-note" role="status"></p>
+                    </section>
+                </div>
             </div>
         </aside>
 
@@ -133,7 +172,7 @@
                         <h3>Daily Phrases</h3>
                         <p>Essential greetings and phrases to start speaking Japanese right away.</p>
                         <a href="#" class="card-btn"
-                            onclick="showPage('vocab', document.getElementById('nav-vocabulary'))">Explore Phrases →</a>
+                            onclick="showVocabTab('words'); showPage('vocab', document.getElementById('nav-vocabulary'))">Explore Phrases →</a>
                     </article>
 
                     <article class="news-card">
@@ -386,7 +425,7 @@
                 <header class="page-header">
                     <div class="page-header-text">
                         <h1>Vocabulary <span class="accent">語彙</span></h1>
-                        <p>Look up words in English or Japanese, and pick up everyday sentences worth keeping.</p>
+                        <p>Look up words, keep useful sentences and learn your first kanji.</p>
                     </div>
                     <div class="page-header-jp">
                         <ruby>
@@ -398,6 +437,14 @@
                     </div>
                 </header>
 
+                <div class="vocab-tabs" role="tablist" aria-label="Vocabulary sections">
+                    <button type="button" class="vocab-tab" role="tab" id="vocab-tab-words" data-tab="words"
+                        aria-controls="vocab-panel-words" aria-selected="true"><i class='bx bx-book-open'></i>Words &amp; phrases</button>
+                    <button type="button" class="vocab-tab" role="tab" id="vocab-tab-kanji" data-tab="kanji"
+                        aria-controls="vocab-panel-kanji" aria-selected="false" tabindex="-1"><i class='bx bx-brush'></i>Kanji</button>
+                </div>
+
+                <div class="vocab-panel" id="vocab-panel-words" role="tabpanel" aria-labelledby="vocab-tab-words">
                 <!-- Search + filters -->
                 <div class="vocab-search-panel">
                     <div class="vocab-search-row">
@@ -471,6 +518,49 @@
                     <div class="vocab-more-wrap"><button type="button" class="vocab-more" id="vocab-phrases-more"
                             hidden></button></div>
                 </section>
+                </div>
+
+                <!-- Kanji -->
+                <div class="vocab-panel" id="vocab-panel-kanji" role="tabpanel" aria-labelledby="vocab-tab-kanji" hidden>
+                <div class="vocab-search-panel">
+                    <div class="vocab-search-row">
+                        <div class="vocab-search-box">
+                            <i class='bx bx-search'></i>
+                            <input id="kanji-search" class="vocab-search-input" type="search"
+                                placeholder="Search a meaning, reading or 漢字…" aria-label="Search kanji"
+                                autocomplete="off" spellcheck="false" enterkeyhint="search">
+                            <button type="button" class="vocab-clear" id="kanji-clear" aria-label="Clear search"
+                                title="Clear search" hidden><i class='bx bx-x'></i></button>
+                        </div>
+                    </div>
+                    <div class="vocab-search-foot">
+                        <p class="kanji-hint">Kanji carry meaning, and most have two kinds of reading. <b>On</b> is the
+                            Chinese-style sound, often used in longer words. <b>Kun</b> is the native Japanese sound,
+                            often used when the kanji stands alone.</p>
+                        <button type="button" class="vocab-learned-filter" id="kanji-learned-filter"
+                            aria-pressed="false">
+                            <i class='bx bx-check'></i>
+                            <span>Learned only</span>
+                            <span class="vocab-learned-count" id="kanji-learned-count">0</span>
+                        </button>
+                    </div>
+                </div>
+
+                <section class="vocab-section" aria-labelledby="kanji-list-title">
+                    <div class="vocab-section-head">
+                        <div class="vocab-section-title">
+                            <span class="vocab-section-icon"><i class='bx bx-brush'></i></span>
+                            <div>
+                                <h2 id="kanji-list-title">First Kanji <span lang="ja">はじめての漢字</span></h2>
+                                <p>Beginner characters with their readings, stroke count and everyday words.</p>
+                            </div>
+                        </div>
+                        <span class="vocab-count" id="kanji-count" aria-live="polite"></span>
+                    </div>
+                    <div class="phrase-cats" id="kanji-cats" role="group" aria-label="Kanji topics"></div>
+                    <div class="kanji-card-grid" id="kanji-cards"></div>
+                </section>
+                </div>
             </section>
 
             <!-- ===== GAMES PAGE ===== -->
@@ -511,66 +601,13 @@
                             <span class="games-section-icon"><i class='bx bx-joystick'></i></span>
                             <div>
                                 <h2 id="games-title">Game shelf <span lang="ja">遊び場</span></h2>
-                                <p>Pick a game to preview. Play buttons are just for show for now.</p>
+                                <p>Pick a game to preview. Typing Test is ready to play. The others are previews for now.</p>
                             </div>
                         </div>
                         <span class="games-count" id="games-count" aria-live="polite"></span>
                     </div>
                     <div class="games-grid" id="games-grid"></div>
                 </section>
-            </section>
-
-            <!-- ===== KANJI PAGE DRAFT ===== -->
-            <section class="page" id="page-kanji">
-                <header class="page-header">
-                    <div class="page-header-text">
-                        <h1>Kanji <span class="accent">漢字</span></h1>
-                        <p>Build your character knowledge, one meaning and reading at a time.</p>
-                    </div>
-                    <div class="page-header-jp"><ruby>漢字<rp>(</rp>
-                            <rt>かんじ · kanji</rt>
-                            <rp>)</rp>
-                        </ruby></div>
-                </header>
-
-                <div class="kanji-draft-intro">
-                    <span class="kanji-draft-label">PAGE DRAFT · BEGINNER</span>
-                    <h2>Start with the essentials</h2>
-                    <p>Kanji are characters used to write meaning-bearing parts of Japanese words. A character can have
-                        different readings depending on the word around it.</p>
-                </div>
-
-                <div class="letters-grid kanji-draft-grid">
-                    <article class="letter-card">
-                        <div class="letter-card-glyph">日</div>
-                        <div class="letter-card-body">
-                            <h2>日 · sun, day</h2>
-                            <p class="letter-card-jp">にち · ひ</p>
-                            <p class="letter-card-desc">日本 (にほん) — Japan<br>日 (ひ) — sun / day</p>
-                            <div class="letter-card-stats"><span>4 strokes</span><span>Beginner</span></div>
-                        </div>
-                    </article>
-                    <article class="letter-card">
-                        <div class="letter-card-glyph">人</div>
-                        <div class="letter-card-body">
-                            <h2>人 · person</h2>
-                            <p class="letter-card-jp">じん · ひと</p>
-                            <p class="letter-card-desc">日本人 (にほんじん) — Japanese person<br>人 (ひと) — person</p>
-                            <div class="letter-card-stats"><span>2 strokes</span><span>Beginner</span></div>
-                        </div>
-                    </article>
-                    <article class="letter-card">
-                        <div class="letter-card-glyph">学</div>
-                        <div class="letter-card-body">
-                            <h2>学 · study, learning</h2>
-                            <p class="letter-card-jp">がく · まな</p>
-                            <p class="letter-card-desc">学生 (がくせい) — student<br>学ぶ (まなぶ) — to learn</p>
-                            <div class="letter-card-stats"><span>8 strokes</span><span>Beginner</span></div>
-                        </div>
-                    </article>
-                </div>
-                <p class="kanji-draft-note">Draft preview · More characters, stroke order, and practice activities will
-                    be added here.</p>
             </section>
 
             <!-- ===== TRY JAPANESE PAGE ===== -->
@@ -649,6 +686,7 @@
             <section class="page" id="page-typing">
                 <header class="page-header">
                     <div class="page-header-text">
+                        <button type="button" class="back-link" id="typing-back"><i class='bx bx-chevron-left'></i>All games</button>
                         <h1>Typing Test <span class="accent">タイピング</span></h1>
                         <p>Practice typing Japanese in romaji or kana with live speed and accuracy tracking.</p>
                     </div>

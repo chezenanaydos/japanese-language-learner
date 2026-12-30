@@ -1,8 +1,186 @@
 // =============================================
+//  PREFERENCES, SOUND & ACCOUNT MENU
+// =============================================
+
+// The small script in each page's <head> applies the saved mode before the first paint.
+const PREFS_KEY = 'hirakata-prefs-v1';
+const prefs = { mode: 'light', volume: 60, muted: false, romaji: true, motion: false };
+const darkDevice = window.matchMedia('(prefers-color-scheme: dark)');
+
+function loadPrefs() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}') || {};
+        if (['light', 'dark', 'auto'].includes(saved.mode)) prefs.mode = saved.mode;
+        if (Number.isFinite(saved.volume)) prefs.volume = Math.min(100, Math.max(0, saved.volume));
+        ['muted', 'romaji', 'motion'].forEach(key => { if (typeof saved[key] === 'boolean') prefs[key] = saved[key]; });
+    } catch (e) { /* storage unavailable */ }
+}
+
+function applyPrefs() {
+    const root = document.documentElement;
+    root.dataset.theme = prefs.mode === 'dark' || (prefs.mode === 'auto' && darkDevice.matches) ? 'dark' : 'light';
+    root.dataset.romaji = prefs.romaji ? 'on' : 'off';
+    root.dataset.motion = prefs.motion ? 'reduced' : 'full';
+}
+
+function savePrefs() {
+    applyPrefs();
+    try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) { /* storage unavailable */ }
+}
+
+// Short tones made in the browser: [frequency in Hz, start, length] in seconds.
+const SOUNDS = {
+    key:     { type: 'sine', gain: 0.10, notes: [[620, 0, 0.04]] },
+    wrong:   { type: 'triangle', gain: 0.22, notes: [[196, 0, 0.12]] },
+    correct: { type: 'sine', gain: 0.22, notes: [[660, 0, 0.09], [880, 0.07, 0.14]] },
+    undo:    { type: 'sine', gain: 0.16, notes: [[520, 0, 0.09], [392, 0.07, 0.12]] },
+    finish:  { type: 'sine', gain: 0.24, notes: [[523, 0, 0.16], [659, 0.12, 0.16], [784, 0.24, 0.32]] }
+};
+let audioCtx = null;
+
+function playSound(name) {
+    const sound = SOUNDS[name];
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!sound || !Ctx || prefs.muted || !prefs.volume) return;
+    try {
+        audioCtx = audioCtx || new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const peak = Math.max(0.0002, sound.gain * prefs.volume / 100);
+        sound.notes.forEach(([freq, start, length]) => {
+            const at = audioCtx.currentTime + start;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = sound.type;
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.0001, at);
+            gain.gain.exponentialRampToValueAtTime(peak, at + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
+            osc.connect(gain).connect(audioCtx.destination);
+            osc.start(at);
+            osc.stop(at + length + 0.02);
+        });
+    } catch (e) { /* no sound device */ }
+}
+
+function initAccountMenu() {
+    const box = document.getElementById('account');
+    const button = document.getElementById('account-btn');
+    const menu = document.getElementById('account-menu');
+    if (!box || !button || !menu) return;
+    const byId = id => document.getElementById(id);
+    const range = byId('volume-range');
+    const mute = byId('volume-mute');
+
+    const sync = () => {
+        const silent = prefs.muted || !prefs.volume;
+        range.value = prefs.muted ? 0 : prefs.volume;
+        byId('volume-value').textContent = silent ? 'Off' : `${prefs.volume}%`;
+        range.setAttribute('aria-valuetext', silent ? 'Off' : `${prefs.volume}%`);
+        mute.setAttribute('aria-pressed', String(silent));
+        mute.firstElementChild.className = `bx ${silent ? 'bx-volume-mute' : prefs.volume < 50 ? 'bx-volume-low' : 'bx-volume-full'}`;
+        menu.querySelectorAll('.mode-btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === prefs.mode)));
+        byId('set-romaji').checked = prefs.romaji;
+        byId('set-motion').checked = prefs.motion;
+    };
+    const learnedTotal = () => vocabLearned.words.size + vocabLearned.phrases.size + kanjiLearned.size;
+    const showConfirm = show => {
+        byId('reset-confirm').hidden = !show;
+        byId('reset-open').hidden = show;
+    };
+    const setOpen = (open, refocus = false) => {
+        menu.hidden = !open;
+        button.setAttribute('aria-expanded', String(open));
+        if (open) {
+            showConfirm(false);
+            byId('reset-note').textContent = '';
+            sync();
+        } else if (refocus) {
+            button.focus();
+        }
+    };
+
+    button.addEventListener('click', () => setOpen(menu.hidden));
+    document.addEventListener('pointerdown', ev => {
+        if (!menu.hidden && !box.contains(ev.target)) setOpen(false);
+    });
+    document.addEventListener('keydown', ev => {
+        if (ev.key === 'Escape' && !menu.hidden) setOpen(false, true);
+    });
+    box.addEventListener('focusout', ev => {
+        if (ev.relatedTarget && !box.contains(ev.relatedTarget)) setOpen(false);
+    });
+
+    range.addEventListener('input', () => {
+        prefs.volume = Number(range.value);
+        prefs.muted = false;
+        savePrefs();
+        sync();
+    });
+    range.addEventListener('change', () => playSound('correct'));
+    mute.addEventListener('click', () => {
+        if (prefs.muted || !prefs.volume) {
+            prefs.muted = false;
+            if (!prefs.volume) prefs.volume = 60;
+        } else {
+            prefs.muted = true;
+        }
+        savePrefs();
+        sync();
+        playSound('correct');
+    });
+    menu.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => {
+        prefs.mode = b.dataset.mode;
+        savePrefs();
+        sync();
+    }));
+    byId('set-romaji').addEventListener('change', ev => { prefs.romaji = ev.target.checked; savePrefs(); });
+    byId('set-motion').addEventListener('change', ev => { prefs.motion = ev.target.checked; savePrefs(); });
+    darkDevice.addEventListener('change', applyPrefs);
+
+    byId('reset-open').addEventListener('click', () => {
+        const total = learnedTotal();
+        if (!total) {
+            byId('reset-note').textContent = 'Nothing is marked as learned yet.';
+            return;
+        }
+        byId('reset-note').textContent = '';
+        byId('reset-text').textContent = `Remove the Learned mark from ${total} ${total === 1 ? 'item' : 'items'}? You cannot undo this.`;
+        showConfirm(true);
+        byId('reset-no').focus();
+    });
+    byId('reset-no').addEventListener('click', () => {
+        showConfirm(false);
+        byId('reset-open').focus();
+    });
+    byId('reset-yes').addEventListener('click', () => {
+        vocabLearned.words.clear();
+        vocabLearned.phrases.clear();
+        kanjiLearned.clear();
+        saveVocabLearned();
+        saveKanjiLearned();
+        renderVocab();
+        renderKanjiPage();
+        showConfirm(false);
+        byId('reset-note').textContent = 'Done. Everything is unmarked.';
+        byId('reset-open').focus();
+    });
+    sync();
+}
+
+loadPrefs();
+applyPrefs();
+
+// =============================================
 //  PAGE SWITCHER
 // =============================================
 
 function showPage(pageId, linkEl) {
+    // Kanji is a tab of Vocabulary
+    if (pageId === 'kanji') {
+        showVocabTab('kanji');
+        pageId = 'vocab';
+        linkEl = document.getElementById('nav-vocabulary');
+    }
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
     const target = document.getElementById('page-' + pageId);
     if (target) target.classList.add('active');
@@ -22,6 +200,34 @@ function showPage(pageId, linkEl) {
         const ttInput = document.getElementById('typing-input');
         if (ttInput) setTimeout(() => ttInput.focus(), 40);
     }
+}
+
+const VOCAB_TAB_KEY = 'hirakata-vocab-tab';
+
+/** Switches Vocabulary between "words" (with phrases) and "kanji". */
+function showVocabTab(name) {
+    const tab = name === 'kanji' ? 'kanji' : 'words';
+    document.querySelectorAll('.vocab-tab').forEach(btn => {
+        const on = btn.dataset.tab === tab;
+        btn.setAttribute('aria-selected', String(on));
+        btn.tabIndex = on ? 0 : -1;
+        document.getElementById('vocab-panel-' + btn.dataset.tab).hidden = !on;
+    });
+    try { localStorage.setItem(VOCAB_TAB_KEY, tab); } catch (e) { /* storage unavailable */ }
+}
+
+function initVocabTabs() {
+    const tabs = [...document.querySelectorAll('.vocab-tab')];
+    tabs.forEach((btn, i) => {
+        btn.addEventListener('click', () => showVocabTab(btn.dataset.tab));
+        btn.addEventListener('keydown', ev => {
+            if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
+            const next = tabs[(i + 1) % tabs.length];
+            showVocabTab(next.dataset.tab);
+            next.focus();
+        });
+    });
+    try { showVocabTab(localStorage.getItem(VOCAB_TAB_KEY)); } catch (e) { /* storage unavailable */ }
 }
 
 // =============================================
@@ -2338,7 +2544,8 @@ function renderVocab() {
 }
 
 function initVocabPage() {
-    const page = document.getElementById('page-vocab');
+    // Kanji shares the page but has its own handlers in initKanjiPage()
+    const page = document.getElementById('vocab-panel-words');
     const search = document.getElementById('vocab-search');
     if (!page || !search) return;
 
@@ -2409,6 +2616,7 @@ function initVocabPage() {
             const id = toggle.dataset.id;
             const set = kind === 'phrase' ? vocabLearned.phrases : vocabLearned.words;
             if (set.has(id)) set.delete(id); else set.add(id);
+            playSound(set.has(id) ? 'correct' : 'undo');
             saveVocabLearned();
             renderVocab();
 
@@ -2454,23 +2662,33 @@ function initVocabPage() {
     // Press "/" anywhere on the Vocabulary page to jump into the search box.
     document.addEventListener('keydown', ev => {
         if (ev.key !== '/' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
-        if (!page.classList.contains('active')) return;
+        if (!document.getElementById('page-vocab').classList.contains('active')) return;
         const active = document.activeElement;
         if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable)) return;
         ev.preventDefault();
-        search.focus();
+        (page.hidden ? document.getElementById('kanji-search') : search).focus();
     });
 
     renderVocab();
 }
 
 // =============================================
-//  GAMES — GAME SHELF (DISPLAY ONLY)
+//  GAMES — GAME SHELF (entries with a "page" are playable)
 // =============================================
 
 // Placeholder cover art for each game (inline SVG, themed by the card colour).
 // Swap any entry for a real <img> later without touching the card layout.
 const GAME_ART = {
+    'typing-test': `
+        <svg viewBox="0 0 320 126" preserveAspectRatio="xMidYMid slice" focusable="false">
+            <circle cx="28" cy="20" r="30" fill="currentColor" opacity="0.07"/>
+            <text x="140" y="45" text-anchor="middle" font-size="28" font-weight="700" fill="currentColor">にほんご</text>
+            <rect x="202" y="22" width="3" height="27" rx="1.5" fill="currentColor" opacity="0.6"/>
+            <rect x="62" y="58" width="196" height="60" rx="12" fill="#fff" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.5"/>
+            ${[0, 1].map(row => Array.from({ length: 8 }, (_, i) =>
+                `<rect x="${72 + i * 22.3}" y="${66 + row * 17}" width="19" height="13" rx="3.5" fill="currentColor" opacity="${(i * 3 + row * 5) % 7 === 0 ? 0.85 : 0.15}"/>`).join('')).join('')}
+            <rect x="110" y="101" width="100" height="10" rx="4" fill="currentColor" opacity="0.28"/>
+        </svg>`,
     'kana-match': `
         <svg viewBox="0 0 320 126" preserveAspectRatio="xMidYMid slice" focusable="false">
             <circle cx="290" cy="16" r="34" fill="currentColor" opacity="0.07"/>
@@ -2705,6 +2923,12 @@ const GAME_ART = {
 // Add or edit a game here and the Games page picks it up automatically.
 const GAMES = [
     {
+        id: 'typing-test', title: 'Typing Test', jp: 'タイピング', roma: 'Taipingu', glyph: '打',
+        theme: 'kana', skill: 'Typing', icon: 'bx-keyboard', level: 'All levels', page: 'typing',
+        desc: 'Type kana, words and phrases against the clock and see your speed and accuracy.',
+        keywords: 'typing speed wpm accuracy keyboard romaji hiragana katakana words phrases'
+    },
+    {
         id: 'kana-match', title: 'Kana Match', jp: 'かな合わせ', roma: 'Kana awase', glyph: 'あ',
         theme: 'kana', skill: 'Kana', icon: 'bx-grid', level: 'Beginner',
         desc: 'Flip two cards and pair each hiragana with its romaji before the timer runs out.',
@@ -2806,7 +3030,9 @@ function gameCardHtml(game) {
                 <p class="game-desc">${escapeHtml(game.desc)}</p>
                 <div class="game-card-foot">
                     <span class="game-skill"><i class='bx ${escapeHtml(game.icon)}'></i>${escapeHtml(game.skill)}</span>
-                    <button type="button" class="game-play" disabled aria-disabled="true" title="Coming soon"><i class='bx bx-play'></i><span>Play</span></button>
+                    ${game.page
+                        ? `<button type="button" class="game-play" data-play="${game.page}" aria-label="Play ${escapeHtml(game.title)}"><i class='bx bx-play'></i><span>Play</span></button>`
+                        : `<button type="button" class="game-play" disabled title="Coming soon"><span>Coming soon</span></button>`}
                 </div>
             </div>
         </article>`;
@@ -2870,10 +3096,23 @@ function initGamesPage() {
 
     page.addEventListener('click', ev => {
         const target = ev.target instanceof Element ? ev.target : null;
+        const play = target && target.closest('[data-play]');
+        if (play) {
+            showPage(play.dataset.play, document.getElementById('nav-games'));
+            window.scrollTo({ top: 0, behavior: 'instant' });
+        }
         if (target && target.closest('.games-empty-reset')) {
             showAll();
             search.focus();
         }
+    });
+
+    const back = document.getElementById('typing-back');
+    if (back) back.addEventListener('click', () => {
+        showPage('games', document.getElementById('nav-games'));
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        const card = page.querySelector('[data-play="typing"]');
+        if (card) card.focus({ preventScroll: true });
     });
 
     // Press "/" anywhere on the Games page to jump into the search box.
@@ -3518,13 +3757,216 @@ function initTryPage() {
     updateTryPage();
 }
 
+/* ===========================
+   KANJI PAGE
+=========================== */
+const KANJI_CATS = [
+    { id: 'all',     icon: '全', title: 'All kanji',         theme: 'all' },
+    { id: 'nature',  icon: '木', title: 'Nature & Elements', theme: 'travel' },
+    { id: 'people',  icon: '人', title: 'People',            theme: 'greetings' },
+    { id: 'body',    icon: '手', title: 'Body',              theme: 'eating' },
+    { id: 'place',   icon: '上', title: 'Size & Position',   theme: 'daily' },
+    { id: 'study',   icon: '学', title: 'School & Language', theme: 'learning' },
+    { id: 'numbers', icon: '千', title: 'Time & Numbers',    theme: 'shopping' }
+];
+
+// kanji | meaning | strokes | on readings | kun readings | topic | example words (word, reading, English)
+const KANJI_LIST = `
+日|sun, day|4|ニチ・ジツ|ひ|nature|日本,にほん,Japan;日,ひ,sun / day
+月|moon, month|4|ゲツ・ガツ|つき|nature|月曜日,げつようび,Monday;月,つき,moon
+火|fire|4|カ|ひ|nature|火曜日,かようび,Tuesday;火,ひ,fire
+水|water|4|スイ|みず|nature|水曜日,すいようび,Wednesday;水,みず,water
+木|tree, wood|4|モク・ボク|き|nature|木曜日,もくようび,Thursday;木,き,tree
+金|gold, money|8|キン|かね|nature|金曜日,きんようび,Friday;お金,おかね,money
+土|earth, soil|3|ド・ト|つち|nature|土曜日,どようび,Saturday;土,つち,soil
+山|mountain|3|サン|やま|nature|富士山,ふじさん,Mount Fuji;山,やま,mountain
+川|river|3|セン|かわ|nature|川,かわ,river;小川,おがわ,small stream
+田|rice field|5|デン|た|nature|田んぼ,たんぼ,rice field;水田,すいでん,flooded rice field
+人|person|2|ジン・ニン|ひと|people|日本人,にほんじん,Japanese person;人,ひと,person
+子|child|3|シ|こ|people|子供,こども,child;女子,じょし,girls / women
+女|woman|3|ジョ|おんな|people|女性,じょせい,woman;女の子,おんなのこ,girl
+男|man|7|ダン|おとこ|people|男性,だんせい,man;男の子,おとこのこ,boy
+私|I, private|7|シ|わたし|people|私,わたし,I / me;私立,しりつ,private (school)
+口|mouth|3|コウ|くち|body|人口,じんこう,population;口,くち,mouth
+耳|ear|6|ジ|みみ|body|耳,みみ,ear;耳鼻科,じびか,ear and nose clinic
+目|eye|5|モク|め|body|目的,もくてき,purpose;目,め,eye
+手|hand|4|シュ|て|body|歌手,かしゅ,singer;手紙,てがみ,letter
+足|foot, leg|7|ソク|あし|body|遠足,えんそく,school trip;足,あし,foot / leg
+大|big, large|3|ダイ・タイ|おおきい|place|大学,だいがく,university;大きい,おおきい,big
+小|small, little|3|ショウ|ちいさい|place|小学校,しょうがっこう,elementary school;小さい,ちいさい,small
+上|up, above|3|ジョウ|うえ|place|上手,じょうず,good at;上,うえ,above
+下|down, below|3|カ・ゲ|した|place|地下鉄,ちかてつ,subway;下,した,below
+中|middle, inside|4|チュウ|なか|place|中国,ちゅうごく,China;中,なか,inside
+国|country|8|コク|くに|place|外国,がいこく,foreign country;国,くに,country
+学|study, learning|8|ガク|まなぶ|study|学生,がくせい,student;学ぶ,まなぶ,to learn
+校|school|10|コウ||study|学校,がっこう,school;高校,こうこう,high school
+先|previous, ahead|6|セン|さき|study|先生,せんせい,teacher;先に,さきに,ahead / first
+生|life, birth|5|セイ・ショウ|いきる|study|学生,がくせい,student;生きる,いきる,to live
+本|book, origin|5|ホン|もと|study|本,ほん,book;日本語,にほんご,Japanese language
+語|language, word|14|ゴ|かたる|study|英語,えいご,English language;語る,かたる,to talk about
+何|what|7|カ|なに・なん|study|何,なに,what;何時,なんじ,what time
+年|year|6|ネン|とし|numbers|今年,ことし,this year;来年,らいねん,next year
+時|time, hour|10|ジ|とき|numbers|時間,じかん,time;時,とき,time / moment
+分|minute, part|4|フン・ブン|わかる|numbers|五分,ごふん,five minutes;分かる,わかる,to understand
+円|yen, circle|4|エン|まるい|numbers|百円,ひゃくえん,100 yen;円い,まるい,round
+百|hundred|6|ヒャク||numbers|百,ひゃく,one hundred;三百,さんびゃく,three hundred
+千|thousand|3|セン|ち|numbers|千円,せんえん,1000 yen;三千,さんぜん,three thousand
+万|ten thousand|3|マン||numbers|一万,いちまん,ten thousand;一万円,いちまんえん,10000 yen
+`.trim().split('\n').map(line => {
+    const [char, meaning, strokes, on, kun, cat, words] = line.split('|');
+    return {
+        char, meaning, strokes: Number(strokes), on, kun, cat,
+        words: words.split(';').map(item => {
+            const [jp, kana, en] = item.split(',');
+            return { jp, kana, en };
+        })
+    };
+});
+
+const KANJI_STORAGE_KEY = 'jll-kanji-learned-v1';
+const kanjiState = { query: '', cat: 'all', learnedOnly: false };
+const kanjiLearned = new Set();
+
+/** True when the kanji matches by character, meaning, reading, romaji or example word. */
+function kanjiMatches(item, rawQuery) {
+    const query = rawQuery.trim().toLowerCase();
+    if (!query) return true;
+    // Latin letters: match the start of an English word, or a whole reading in romaji.
+    if (/^[\x00-\x7f]+$/.test(query)) {
+        const english = [item.meaning, ...item.words.map(w => w.en)].join(' ').toLowerCase();
+        if (` ${english.replace(/[^a-z0-9]+/g, ' ')}`.includes(` ${query}`)) return true;
+        const kana = [...item.on.split('・'), item.kun.replace(/・(?=[きさぶるい])/g, ''), ...item.kun.split('・'), ...item.words.map(w => w.kana)];
+        return kana.some(k => k && kanaToRomaji(kataToHira(k)).replace(/\s/g, '').startsWith(query.replace(/\s/g, '')));
+    }
+    const jp = kataToHira(query).replace(/[\s・]/g, '');
+    return [...jp].includes(item.char)
+        || [...item.on.split('・'), ...item.kun.split('・')].some(k => k && kataToHira(k).startsWith(jp))
+        || item.words.some(w => w.jp.includes(jp) || w.kana.startsWith(jp));
+}
+
+function kanjiReadingHtml(label, title, kana) {
+    const text = kana
+        ? `<span lang="ja">${escapeHtml(kana)}</span> <em>${escapeHtml(kana.split('・').map(k => kanaToRomaji(kataToHira(k))).join(' · '))}</em>`
+        : '<span class="kanji-none">none in common use</span>';
+    return `<div><dt title="${title}">${label}</dt><dd>${text}</dd></div>`;
+}
+
+function kanjiCardHtml(item) {
+    const learned = kanjiLearned.has(item.char);
+    const cat = KANJI_CATS.find(c => c.id === item.cat);
+    return `
+        <article class="kanji-card${learned ? ' is-learned' : ''}" data-cat-theme="${cat.theme}">
+            <div class="kanji-card-top">
+                <div class="kanji-card-glyph" lang="ja">${item.char}</div>
+                <div class="kanji-card-title">
+                    <h3>${escapeHtml(item.meaning)}</h3>
+                    <span>${item.strokes} strokes</span>
+                </div>
+                <button type="button" class="learn-toggle" data-kanji="${item.char}" aria-pressed="${learned}" aria-label="${learned ? 'Learned' : 'Learn'}: ${item.char}" title="${learned ? 'Mark as not learned' : 'Mark as learned'}">
+                    <i class='bx bx-check'></i><span>${learned ? 'Learned' : 'Learn'}</span>
+                </button>
+            </div>
+            <dl class="kanji-readings">
+                ${kanjiReadingHtml('On', 'Chinese-style reading', item.on)}
+                ${kanjiReadingHtml('Kun', 'Native Japanese reading', item.kun)}
+            </dl>
+            <ul class="kanji-words">
+                ${item.words.map(w => `<li><b lang="ja">${w.jp}</b><span lang="ja">${w.kana}</span><em>${escapeHtml(w.en)}</em></li>`).join('')}
+            </ul>
+        </article>`;
+}
+
+function renderKanjiPage() {
+    const grid = document.getElementById('kanji-cards');
+    if (!grid) return;
+    const pool = KANJI_LIST.filter(k => kanjiMatches(k, kanjiState.query)
+        && (!kanjiState.learnedOnly || kanjiLearned.has(k.char)));
+    const shown = pool.filter(k => kanjiState.cat === 'all' || k.cat === kanjiState.cat);
+
+    document.getElementById('kanji-cats').innerHTML = KANJI_CATS.map(cat => {
+        const active = cat.id === kanjiState.cat;
+        const count = cat.id === 'all' ? pool.length : pool.filter(k => k.cat === cat.id).length;
+        return `<button type="button" class="phrase-cat${active ? ' active' : ''}" data-cat="${cat.id}" data-cat-theme="${cat.theme}" aria-pressed="${active}">
+            <span class="kanji-cat-icon" lang="ja" aria-hidden="true">${cat.icon}</span><span>${escapeHtml(cat.title)}</span><span class="phrase-cat-count">${count}</span></button>`;
+    }).join('');
+
+    grid.innerHTML = shown.length ? shown.map(kanjiCardHtml).join('') : `
+        <div class="vocab-empty">
+            <span class="vocab-empty-icon"><i class='bx bx-search'></i></span>
+            <h3>${kanjiState.learnedOnly && !kanjiState.query ? 'No learned kanji here yet' : 'No kanji found'}</h3>
+            <p>${kanjiState.learnedOnly && !kanjiState.query ? 'Tap Learn on a card and it will be kept here.' : 'Try an English meaning like “water”, a reading like “mizu”, or the kanji itself.'}</p>
+            <button type="button" class="vocab-empty-reset" id="kanji-reset">Show all kanji</button>
+        </div>`;
+
+    document.getElementById('kanji-count').textContent = shown.length === KANJI_LIST.length
+        ? `${shown.length} kanji` : `${shown.length} of ${KANJI_LIST.length} kanji`;
+    document.getElementById('kanji-learned-count').textContent = String(kanjiLearned.size);
+    document.getElementById('kanji-learned-filter').setAttribute('aria-pressed', String(kanjiState.learnedOnly));
+    document.getElementById('kanji-clear').hidden = !kanjiState.query;
+}
+
+function saveKanjiLearned() {
+    try { localStorage.setItem(KANJI_STORAGE_KEY, JSON.stringify([...kanjiLearned])); } catch (e) { /* storage unavailable */ }
+}
+
+function initKanjiPage() {
+    const page = document.getElementById('vocab-panel-kanji');
+    const search = document.getElementById('kanji-search');
+    if (!page || !search) return;
+    try {
+        const saved = JSON.parse(localStorage.getItem(KANJI_STORAGE_KEY) || '[]');
+        KANJI_LIST.forEach(k => { if (saved.includes(k.char)) kanjiLearned.add(k.char); });
+    } catch (e) { /* storage unavailable */ }
+
+    search.addEventListener('input', () => {
+        kanjiState.query = search.value;
+        renderKanjiPage();
+    });
+
+    page.addEventListener('click', event => {
+        const button = event.target.closest('button');
+        if (!button) return;
+        let refocus = '';
+        if (button.dataset.kanji) {
+            const char = button.dataset.kanji;
+            if (!kanjiLearned.delete(char)) kanjiLearned.add(char);
+            saveKanjiLearned();
+            playSound(kanjiLearned.has(char) ? 'correct' : 'undo');
+            refocus = `[data-kanji="${char}"]`;
+        } else if (button.dataset.cat) {
+            kanjiState.cat = button.dataset.cat;
+            refocus = `[data-cat="${button.dataset.cat}"]`;
+        } else if (button.id === 'kanji-learned-filter') {
+            kanjiState.learnedOnly = !kanjiState.learnedOnly;
+        } else if (button.id === 'kanji-clear' || button.id === 'kanji-reset') {
+            kanjiState.query = search.value = '';
+            if (button.id === 'kanji-reset') Object.assign(kanjiState, { cat: 'all', learnedOnly: false });
+            refocus = '#kanji-search';
+        } else {
+            return;
+        }
+        // The chip row is redrawn, so keep its scroll position on phones.
+        const chips = document.getElementById('kanji-cats');
+        const left = chips.scrollLeft;
+        renderKanjiPage();
+        chips.scrollLeft = left;
+        const target = refocus && page.querySelector(refocus);
+        if (target) target.focus({ preventScroll: true });
+    });
+
+    renderKanjiPage();
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+    initKanjiPage();
     initLearnPage();
     initLettersPage();
     initVocabPage();
     initGamesPage();
     initTryPage();
     initTypingPage();
+    initVocabTabs();
+    initAccountMenu();
 });
 
 // =============================================
@@ -3753,6 +4195,7 @@ function initTypingPage() {
     function finishSession() {
         if (state.finished) return;
         state.finished = true;
+        if (document.getElementById('page-typing').classList.contains('active')) playSound('finish');
         clearInterval(state.timerId);
         state.timerId = null;
 
@@ -3844,6 +4287,7 @@ function initTypingPage() {
             state.completedCount++;
             state.correctChars += current.jp.length;
             state.correctRomaChars += Math.max(1, current.roma.replace(/\s+/g, '').length);
+            playSound('correct');
             if (!state.hadMistakeOnCurrent) {
                 state.streak++;
                 if (state.streak > state.bestStreak) state.bestStreak = state.streak;
@@ -3890,9 +4334,11 @@ function initTypingPage() {
             const prefixMatches = current.jp.startsWith(settled);
             if (prefixMatches) {
                 state.correctKeystrokes++;
+                if (settled !== current.jp) playSound('key');
             } else {
                 state.errorCount++;
                 state.hadMistakeOnCurrent = true;
+                playSound('wrong');
             }
         }
         state.prevTypedLen = input.value.length;

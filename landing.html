@@ -8,6 +8,15 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
     <link href="https://cdn.boxicons.com/3.0.8/fonts/basic/boxicons.min.css" rel="stylesheet">
+    <script>
+        // Saved light/dark mode, applied before the page is drawn
+        (function () {
+            var mode = 'light';
+            try { mode = (JSON.parse(localStorage.getItem('hirakata-prefs-v1')) || {}).mode; } catch (e) { }
+            var dark = mode === 'dark' || (mode === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+            document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        })();
+    </script>
     <style>
         *, *::before, *::after {
             box-sizing: border-box;
@@ -38,15 +47,32 @@
         }
 
         html {
+            min-height: 100%;
             scroll-behavior: smooth;
+        }
+
+        /* Text straight on the green ground needs darker ink than text on white */
+        .hero-copy,
+        .section-head,
+        footer {
+            --text-secondary: #4f483b;
+            --text-muted: #5c5446;
+        }
+
+        .hero-badge,
+        .section-head .eyebrow {
+            color: #a02c16 !important;
+        }
+
+        body {
+            min-height: 100vh;
         }
 
         body {
             font-family: 'Inter', 'Noto Sans JP', sans-serif;
             background:
-                radial-gradient(820px 420px at 88% -4%, rgba(196, 60, 34, 0.07), transparent 65%),
-                radial-gradient(680px 380px at 2% 18%, rgba(45, 117, 75, 0.055), transparent 65%),
-                var(--bg-main);
+                url("ground.svg") center top / 1196px repeat,
+                linear-gradient(#dde3c2, #cdd8b1) #d3dcb8;
             color: var(--text-primary);
             line-height: 1.6;
             -webkit-font-smoothing: antialiased;
@@ -1281,6 +1307,25 @@
                 scroll-behavior: auto;
             }
         }
+
+        /* Dark mode, chosen in the app's menu */
+        html[data-theme="dark"] {
+            color-scheme: dark;
+            --bg-main: #1f211b; --bg-soft: #34352d; --bg-card: #2a2b24;
+            --border: rgba(238, 226, 204, 0.12); --border-hover: rgba(238, 226, 204, 0.24);
+            --torii: #f2917a; --torii-soft: rgba(242, 145, 122, 0.14);
+            --bamboo: #82c79d; --bamboo-soft: rgba(130, 199, 157, 0.14); --bamboo-ink: #9bd6b1;
+            --maple: #e5b05c; --maple-soft: rgba(229, 176, 92, 0.14);
+            --sakura: #ec9ab8; --sakura-soft: rgba(236, 154, 184, 0.14);
+            --text-primary: #f3ecdf; --text-secondary: #cbc1ae; --text-muted: #b0a693;
+        }
+        html[data-theme="dark"] body { background: linear-gradient(rgba(24, 30, 23, 0.8), rgba(24, 30, 23, 0.8)), url("ground.svg") center top / 1196px repeat, #3a4632; }
+        html[data-theme="dark"] :is(.hero-copy, .section-head, footer) { --text-secondary: #d3cab8; --text-muted: #bdb3a0; }
+        html[data-theme="dark"] :is(.hero-badge, .section-head .eyebrow) { color: var(--torii) !important; }
+        html[data-theme="dark"] .nav-bar { background: rgba(36, 38, 31, 0.92); }
+        html[data-theme="dark"] :is(.btn-primary, .tnode-callout, .kana-tile.is-on, .kana-tile.is-on *, .mini-learned) { color: #211a14; }
+        html[data-theme="dark"] .dt-base { stroke: #44453b; }
+        html[data-theme="dark"] .dt-dots { stroke: #6a6a5e; }
     </style>
 </head>
 <body>
@@ -1311,8 +1356,8 @@
                 </div>
                 <div class="hero-stats">
                     <div class="stat">
-                        <strong>24</strong>
-                        <span>lessons on the Learn trail</span>
+                        <strong>20</strong>
+                        <span>checkpoints on the Learn trail</span>
                     </div>
                     <div class="stat">
                         <strong>162</strong>
@@ -1546,12 +1591,12 @@
                 <article class="feature-card">
                     <div class="feature-icon icon-torii"><i class='bx bx-joystick'></i></div>
                     <h3>Practice Games</h3>
-                    <p>Preview 12 themed mini-games that practice kana, kanji, vocabulary, phrases and listening.</p>
+                    <p>Play the Typing Test to train your speed and accuracy, and preview 12 more games for kana, kanji, words and listening.</p>
                 </article>
                 <article class="feature-card">
-                    <div class="feature-icon icon-bamboo"><i class='bx bx-keyboard'></i></div>
-                    <h3>Kanji &amp; Typing Test</h3>
-                    <p>Explore common JLPT N5 kanji and test your Japanese typing speed and accuracy.</p>
+                    <div class="feature-icon icon-bamboo"><i class='bx bx-brush'></i></div>
+                    <h3>First Kanji</h3>
+                    <p>Explore 40 beginner kanji inside Vocabulary, with their readings, stroke count and everyday words.</p>
                 </article>
             </div>
         </section>
