@@ -1,3 +1,43 @@
-# japanese-language-website
+<p align="center">
+  <img src="mascot/panda-hello.svg" alt="The HIRAKATA panda waving hello" width="180">
+</p>
 
-currently being built... just a sneak peek
+# HIRAKATA
+
+A website for learning Japanese, created by [Chezen Anaydos](https://github.com/chezenanaydos).
+
+**[Visit the website](https://chezenanaydos.github.io/japanese-language-learner/)**
+
+> Still being built. This is a sneak peek.
+
+## The story
+
+A panda washes ashore on Yonaguni, the island at the far west of Japan, and has forgotten his Japanese. You learn it all again with him as he travels up the country.
+
+## What's inside
+
+- **Learn:** a map of Japan to travel through. The first island, Yonaguni, is open with 6 levels.
+- **Letters:** all 46 hiragana and 46 katakana, with romaji.
+- **Vocabulary:** 162 words, 70 travel and daily phrases, and 40 beginner kanji.
+- **Try Japanese!:** type with a 12-key Japanese flick pad or a QWERTY layout.
+- **Games:** a typing test, with 12 more games in preview.
+
+## Built with
+
+HTML, CSS and JavaScript. There is nothing to install: open `landing.html` or `index.html` in a browser.
+
+## License
+
+Copyright © 2026 Chezen Anaydos. **All rights reserved.**
+
+You are welcome to look around, but this project is not open source. Please don't copy, republish, sell or claim any part of it as your own without my written permission. The full terms are in [LICENSE](LICENSE).
+
+Want to use something? [Contact me on GitHub](https://github.com/chezenanaydos).
+
+## Credits
+
+These belong to their own creators and keep their own terms:
+
+- Fonts: [Inter](https://fonts.google.com/specimen/Inter) and [Noto Sans JP](https://fonts.google.com/noto/specimen/Noto+Sans+JP)
+- Icons: [Boxicons](https://boxicons.com)
+- Map outlines: based on [Natural Earth](https://www.naturalearthdata.com) data (public domain)
