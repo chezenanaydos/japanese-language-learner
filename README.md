@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="mascot/panda-hello.svg" alt="The HIRAKATA panda waving hello" width="180">
+  <img src="mascot/panda-hello.svg" alt="The PADAIMA panda waving hello" width="180">
 </p>
 
-# HIRAKATA
+# PADAIMA
 
 A website for learning Japanese, created by [Chezen Anaydos](https://github.com/chezenanaydos).
 
