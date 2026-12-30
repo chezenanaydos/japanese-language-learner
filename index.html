@@ -35,49 +35,49 @@
             <nav class="sidebar-nav">
                 <ul>
                     <li>
-                        <a href="#" class="nav-link active" id="nav-home" onclick="showPage('home', this)">
+                        <a href="#" class="nav-link active" id="nav-home" title="Home" onclick="showPage('home', this)">
                             <i class='bx bx-home-alt-2'></i>
                             <span>Home</span>
                         </a>
                     </li>
                     <li>
-                        <a href="#" class="nav-link" id="nav-learn" onclick="showPage('learn', this)">
+                        <a href="#" class="nav-link" id="nav-learn" title="Learn" onclick="showPage('learn', this)">
                             <i class='bx bx-route'></i>
                             <span>Learn</span>
                         </a>
                     </li>
                     <li>
-                        <a href="#" class="nav-link" id="nav-letters" onclick="showPage('letters', this)">
+                        <a href="#" class="nav-link" id="nav-letters" title="Letters" onclick="showPage('letters', this)">
                             <i class='bx bx-translate'></i>
                             <span>Letters</span>
                         </a>
                     </li>
                     <li>
-                        <a href="#" class="nav-link" id="nav-try" onclick="showPage('try', this)">
-                            <i class='bx bx-edit-alt'></i>
-                            <span>Try Japanese!</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="#" class="nav-link" id="nav-vocabulary" onclick="showPage('vocab', this)">
-                            <i class='bx bx-book-open'></i>
-                            <span>Vocabulary</span>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="#" class="nav-link" id="nav-games" onclick="showPage('games', this)">
+                        <a href="#" class="nav-link" id="nav-games" title="Games" onclick="showPage('games', this)">
                             <i class='bx bx-joystick'></i>
                             <span>Games</span>
                         </a>
                     </li>
                     <li>
-                        <a href="#" class="nav-link" id="nav-kanji" onclick="showPage('kanji', this); return false;">
+                        <a href="#" class="nav-link" id="nav-vocabulary" title="Vocabulary" onclick="showPage('vocab', this)">
+                            <i class='bx bx-book-open'></i>
+                            <span>Vocabulary</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-link" id="nav-kanji" title="Kanji" onclick="showPage('kanji', this); return false;">
                             <i class='bx bx-brush'></i>
                             <span>Kanji</span>
                         </a>
                     </li>
                     <li>
-                        <a href="#" class="nav-link" id="nav-typing" onclick="showPage('typing', this); return false;">
+                        <a href="#" class="nav-link" id="nav-try" title="Try Japanese!" onclick="showPage('try', this)">
+                            <i class='bx bx-edit-alt'></i>
+                            <span>Try Japanese!</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-link" id="nav-typing" title="Typing Test" onclick="showPage('typing', this); return false;">
                             <i class='bx bx-keyboard'></i>
                             <span>Typing Test</span>
                         </a>
@@ -182,42 +182,46 @@
 
             <!-- ===== LEARN PAGE ===== -->
             <section class="page" id="page-learn">
-                <header class="page-header">
-                    <div class="page-header-text">
-                        <h1>Learn <span class="accent">学び</span></h1>
-                        <p>Follow the winding trail from left to right — one small lesson at a time.</p>
-                    </div>
-                    <div class="page-header-jp">
-                        <ruby>
-                            学習
-                            <rp>(</rp>
-                            <rt>がくしゅう · study</rt>
-                            <rp>)</rp>
-                        </ruby>
-                    </div>
-                </header>
+                <!-- Title and progress stand in the scenery at the top of the map -->
+                <div class="learn-hero" id="learn-hero">
+                    <header class="page-header">
+                        <div class="page-header-text">
+                            <h1>Learn <span class="accent">学び</span></h1>
+                            <p>Follow the road through Kyoto — five checkpoints to each new district.</p>
+                        </div>
+                        <div class="page-header-jp">
+                            <ruby>
+                                学習
+                                <rp>(</rp>
+                                <rt>がくしゅう · study</rt>
+                                <rp>)</rp>
+                            </ruby>
+                        </div>
+                    </header>
 
-                <!-- Journey overview -->
-                <div class="learn-overview">
-                    <div class="learn-overview-main">
-                        <span class="learn-overview-label">Your Journey</span>
-                        <div class="learn-overview-row">
-                            <h2 id="learn-progress-text">Your first steps</h2>
-                            <span class="learn-overview-pct" id="learn-progress-pct">0%</span>
+                    <!-- Journey notice board -->
+                    <div class="learn-overview">
+                        <div class="learn-overview-main">
+                            <span class="learn-overview-label">Your Journey</span>
+                            <div class="learn-overview-row">
+                                <h2 id="learn-progress-text">Your first steps</h2>
+                                <span class="learn-overview-pct" id="learn-progress-pct">0%</span>
+                            </div>
+                            <div class="learn-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+                                aria-valuenow="0" id="learn-progress">
+                                <span class="learn-progress-fill" id="learn-progress-fill"></span>
+                            </div>
                         </div>
-                        <div class="learn-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"
-                            aria-valuenow="0" id="learn-progress">
-                            <span class="learn-progress-fill" id="learn-progress-fill"></span>
-                        </div>
+                        <ul class="learn-legend" aria-label="Checkpoint status key">
+                            <li><span class="legend-dot done"><i class='bx bx-check'></i></span>Completed</li>
+                            <li><span class="legend-dot current"><i class='bx bx-play'></i></span>Up next</li>
+                            <li><span class="legend-dot locked"><i class='bx bx-lock-keyhole'></i></span>Locked</li>
+                        </ul>
+                        <button type="button" class="learn-shuffle" id="learn-shuffle"><i class='bx bx-shuffle' aria-hidden="true"></i>Shuffle roads</button>
                     </div>
-                    <ul class="learn-legend" aria-label="Lesson status key">
-                        <li><span class="legend-dot done"><i class='bx bx-check'></i></span>Completed</li>
-                        <li><span class="legend-dot current"><i class='bx bx-play'></i></span>Up next</li>
-                        <li><span class="legend-dot locked"><i class='bx bx-lock-keyhole'></i></span>Locked</li>
-                    </ul>
                 </div>
 
-                <!-- Unit trails are drawn by initLearnPage() in script.js -->
+                <!-- Kyoto road maps are drawn by initLearnPage() in script.js -->
                 <div class="learn-units" id="learn-units"></div>
             </section>
 
