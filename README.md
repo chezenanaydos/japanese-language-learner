@@ -26,11 +26,21 @@ A panda washes ashore on Yonaguni, the island at the far west of Japan, and has 
 
 HTML, CSS and JavaScript. There is nothing to install: open `landing.html` or `index.html` in a browser.
 
+## Contributing
+
+Pull requests are welcome! Feel free to fix a bug, correct some Japanese or suggest an improvement:
+
+1. Fork this repository.
+2. Make your change in your fork.
+3. Open a pull request and say what you changed and why.
+
+For a bigger idea, please [open an issue](https://github.com/chezenanaydos/japanese-language-learner/issues) first so we can talk about it. By opening a pull request, you agree to the contribution terms in [LICENSE](LICENSE).
+
 ## License
 
 Copyright © 2026 Chezen Anaydos. **All rights reserved.**
 
-You are welcome to look around, but this project is not open source. Please don't copy, republish, sell or claim any part of it as your own without my written permission. The full terms are in [LICENSE](LICENSE).
+You are welcome to look around and to fork this project to send pull requests, but it is not open source. Apart from that, please don't copy, republish, sell or claim any part of it as your own without my written permission. The full terms are in [LICENSE](LICENSE).
 
 Want to use something? [Contact me on GitHub](https://github.com/chezenanaydos).
 

@@ -11,6 +11,8 @@ code, page designs, text, story, panda mascot, maps and other artwork.
    You may view the Project, and you may use the website as a visitor.
    You may also view and fork this repository on GitHub, as allowed by the
    GitHub Terms of Service.
+   You may copy and change the Project, in your fork and on your own computer,
+   only to prepare and submit pull requests to the original repository.
 
 2. What you may not do without written permission from the copyright holder
    - copy, modify, publish, host or distribute the Project or any part of it
@@ -19,14 +21,21 @@ code, page designs, text, story, panda mascot, maps and other artwork.
    - present the Project, or a changed version of it, as your own work;
    - remove or change this notice or any credit to the copyright holder.
 
-3. Third-party material
+3. Contributions
+   Pull requests are welcome. You keep the copyright in what you contribute. By
+   submitting a pull request, you confirm that you have the right to submit it,
+   and you give the copyright holder a permanent, worldwide, royalty-free
+   permission to use, change, publish and license your contribution as part of
+   the Project. Contributing does not give you ownership of the Project.
+
+4. Third-party material
    Fonts, icons and map data made by others are not covered by this license.
    They remain under their own terms. See "Credits" in README.md.
 
-4. Permission requests
+5. Permission requests
    To ask for permission, contact https://github.com/chezenanaydos
 
-5. No warranty
+6. No warranty
    The Project is provided "as is", without warranty of any kind. To the extent
    the law allows, the copyright holder is not liable for any claim or damage
    arising from the Project or its use.

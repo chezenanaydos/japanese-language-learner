@@ -1352,7 +1352,7 @@
         .one-by-one .section-head { text-align: left; margin: 0; max-width: 420px; }
         .one-by-one .section-head p { margin-left: 0; }
         .one-by-one .features-grid { display: block; position: relative; width: min(660px, 54vw, calc((100vh - 130px) * 1.14)); aspect-ratio: 1.14; }
-        .one-by-one .features-grid .feature-card { position: absolute; inset: 0; min-height: 0; padding: 30px; opacity: 0; pointer-events: none; transform: translateX(48px); transition: opacity .25s ease, transform 0s .3s; }
+        .one-by-one .features-grid .feature-card { position: absolute; inset: 0; min-height: 0; padding: 30px; opacity: 0; pointer-events: none; transform: none; transition: opacity .25s ease; }
         .one-by-one .features-grid .feature-card.is-active { opacity: 1; pointer-events: auto; transform: none; transition: opacity .3s ease; }
         .one-by-one .feature-card h3 { font-size: 26px; }
         .one-by-one .feature-card p { font-size: 17px; }
@@ -2223,13 +2223,14 @@
                 if (e.ctrlKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
                 const now = performance.now();
                 const size = Math.abs(e.deltaY);
-                const newSwipe = now - lastWheel > 120 || size > lastSize * 1.3 || (size >= 100 && size === lastSize);
+                const gap = now - lastWheel;
+                const newSwipe = gap > 120 || size > lastSize * 1.3 || (size >= 100 && size === lastSize);
                 lastWheel = now;
                 lastSize = size;
 
                 const at = window.scrollY - start();
                 const pinned = at >= -2 && at <= LAST * step + 2;
-                if (pinned && !wasPinned) lockedUntil = now + PAUSE;
+                if (pinned && !wasPinned && gap < 250) lockedUntil = now + PAUSE;
                 wasPinned = pinned;
                 if (!pinned) return;
 
