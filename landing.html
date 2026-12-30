@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HIRAKATA · Learn Japanese Naturally</title>
+    <title>PADAIMA · Learn Japanese Naturally</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
@@ -311,10 +311,6 @@
         /* The panda and his things sit nearer the middle where the text leaves room */
         @media (min-width: 641px) and (max-width: 860px), (min-width: 1200px) { .s-cast { transform: translateX(-165px); } }
         @media (min-width: 1024px) and (max-width: 1199px) { .s-cast { transform: translateX(-45px); } }
-
-        /* Room for the wider picture when the cards are wide */
-        @media (max-width: 980px) { .features-grid .feature-card { min-height: max(372px, 43vw); } }
-        @media (max-width: 640px) { .features-grid .feature-card { min-height: max(352px, 74vw); } }
 
         /* The rock would stand behind the text here */
         @media (min-width: 861px) and (max-width: 1200px) { .s-rock { display: none; } }
@@ -1122,36 +1118,31 @@
         }
 
         /* Features */
-        .features-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 18px;
-        }
 
-        .feature-card {
-            position: relative;
-            min-height: 372px;
-            overflow: hidden;
-            background: var(--scene);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 22px;
-            transition: transform 0.2s ease, border-color 0.2s ease;
-        }
 
-        .feature-card:hover {
-            transform: translateY(-2px);
-            border-color: var(--border-hover);
-        }
 
-        /* The picture behind each feature. Its pieces slide in from the left when the card scrolls into view. */
-        .feature-card > :not(.feature-art) { position: relative; }
-        .feature-art { position: absolute; inset: 0; width: 100%; height: 100%; font-family: 'Noto Sans JP', 'Yu Gothic', sans-serif; }
-        .will-load .fa { transform: translateX(-440px); }
-        .will-load.is-loaded .fa {
-            transform: none;
-            transition: transform 0.9s cubic-bezier(0.22, 0.8, 0.3, 1);
-            transition-delay: calc(var(--d) * 90ms + var(--col, 0) * 140ms);
+        /* The features run on from one to the next. Each picture slides in as you scroll:
+           odd ones from the left with the text on the right, even ones the other way round. */
+        #features { padding-bottom: 32px; }
+        .feature-pages { --art: min(56vw, 84vh); }
+        .feature-card { position: relative; overflow: hidden; overflow: clip; height: calc(var(--art) * 0.485 + 30vh); min-height: 460px; background: var(--scene); display: flex; align-items: center; }
+        .feature-text { position: relative; width: min(1120px, calc(100% - 32px)); margin: 0 auto; }
+        .feature-text > * { max-width: min(440px, 38vw); }
+        /* The lane reaches one screen above the page so the picture can hold its place while the page rises under it */
+        .feature-lane { position: absolute; inset: -100vh 0 0; display: flex; justify-content: flex-end; align-items: flex-end; pointer-events: none; }
+        .feature-art { position: sticky; bottom: 10vh; flex: none; margin: 0 max(2vw, calc(50% - 760px)) 10vh; width: var(--art); aspect-ratio: 400 / 194; overflow: visible; font-family: 'Noto Sans JP', 'Yu Gothic', sans-serif; }
+        .feature-card:nth-child(odd) .feature-lane { justify-content: flex-start; }
+        @media (min-width: 861px) {
+            .feature-card { align-items: flex-start; padding-top: 14vh; }
+            .feature-card:nth-child(odd) .feature-text > * { margin-left: calc(100% - min(440px, 38vw)); }
+        }
+        @media (max-width: 860px) {
+            .feature-pages { --art: min(100vw, 60vh); }
+            .feature-card { display: block; height: auto; min-height: 0; padding: 88px 0 calc(var(--art) * 0.485 + 10vh + 36px); }
+            .feature-text > * { max-width: 520px; }
+            .feature-card .feature-lane, .feature-card:nth-child(odd) .feature-lane { justify-content: center; }
+            /* The text is above the picture here, so the picture travels with the page instead of covering it */
+            .feature-art { position: relative; bottom: 0; margin: 0 0 10vh; }
         }
 
         .feature-icon {
@@ -1171,12 +1162,15 @@
         .icon-sakura { background: var(--sakura-soft); color: var(--sakura); }
 
         .feature-card h3 {
-            font-size: 1.05rem;
-            margin-bottom: 6px;
+            font-size: clamp(1.9rem, 3.7vw, 3rem);
+            line-height: 1.12;
+            letter-spacing: -0.02em;
+            margin-bottom: 14px;
         }
 
         .feature-card p {
-            font-size: 0.9rem;
+            font-size: clamp(1.02rem, 1.4vw, 1.2rem);
+            line-height: 1.6;
             color: #3f3a30;
         }
         .feature-card h3 { color: #201d18; }
@@ -1229,9 +1223,6 @@
                 max-width: 580px;
                 margin: 0 auto;
             }
-            .features-grid {
-                grid-template-columns: 1fr 1fr;
-            }
         }
 
         @media (max-width: 640px) {
@@ -1240,9 +1231,6 @@
             }
             .brand-en {
                 display: none;
-            }
-            .features-grid {
-                grid-template-columns: 1fr;
             }
             .hero {
                 padding: 40px 0 36px;
@@ -1346,41 +1334,6 @@
             }
         }
 
-        /* Features, one at a time: the section stays on screen and each scroll brings in the next card */
-        .one-by-one { height: calc(100vh - 96px + 5 * var(--step)); padding: 0; margin: 72px 0; scroll-margin-top: 88px; }
-        .one-by-one .features-pin { position: sticky; top: 88px; height: calc(100vh - 96px); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 56px; }
-        .one-by-one .section-head { text-align: left; margin: 0; max-width: 420px; }
-        .one-by-one .section-head p { margin-left: 0; }
-        .one-by-one .features-grid { display: block; position: relative; width: min(660px, 54vw, calc((100vh - 130px) * 1.14)); aspect-ratio: 1.14; }
-        .one-by-one .features-grid .feature-card { position: absolute; inset: 0; min-height: 0; padding: 30px; opacity: 0; pointer-events: none; transform: none; transition: opacity .25s ease; }
-        .one-by-one .features-grid .feature-card.is-active { opacity: 1; pointer-events: auto; transform: none; transition: opacity .3s ease; }
-        .one-by-one .feature-card h3 { font-size: 26px; }
-        .one-by-one .feature-card p { font-size: 17px; }
-        .one-by-one .will-load:not(.is-loaded) .fa { transition: transform 0s .3s; }
-        .feature-steps { display: none; }
-        .one-by-one .feature-steps { display: flex; align-items: center; margin: 22px 0 0 -8px; }
-        .feature-steps button { width: 28px; height: 32px; padding: 0; border: 0; background: none; cursor: pointer; }
-        .feature-steps button::before { content: ""; display: block; width: 12px; height: 12px; margin: auto; border-radius: 50%; background: #3e5f8a; opacity: .35; }
-        .feature-steps button[aria-current]::before { background: #b93a22; opacity: 1; }
-        .feature-steps button:focus-visible { outline: 3px solid #b93a22; outline-offset: -2px; border-radius: 8px; }
-        .feature-count { margin-left: 10px; font-size: 15px; font-weight: 600; color: var(--text-secondary); }
-        html[data-theme="dark"] .feature-steps button::before { background: #d3cab8; }
-        html[data-theme="dark"] .feature-steps button[aria-current]::before { background: var(--torii); }
-        @media (max-width: 980px) {
-            .one-by-one .features-pin { grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; gap: 18px; }
-            .one-by-one .section-head { text-align: center; max-width: 560px; }
-            .one-by-one .section-head p { margin-left: auto; }
-            .one-by-one .feature-steps { justify-content: center; margin: 8px 0 0; }
-            .one-by-one .features-grid { width: min(100%, 640px, calc((100vh - 330px) * 1.14)); }
-        }
-        @media (max-width: 640px) {
-            .one-by-one .section-head p { display: none; }
-            .one-by-one .features-grid { width: 100%; aspect-ratio: auto; height: max(352px, min(74vw, calc(100vh - 290px))); }
-            .one-by-one .features-grid .feature-card { padding: 22px; }
-            .one-by-one .feature-card h3 { font-size: 19px; }
-            .one-by-one .feature-card p { font-size: 15px; }
-        }
-
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
                 animation-duration: 0.001ms !important;
@@ -1422,7 +1375,7 @@
         <header class="nav-bar">
             <a href="#" class="brand">
                 <img class="brand-panda" src="mascot/panda-logo.svg" alt="" width="44" height="36">
-                <span class="brand-jp">HIRAKATA</span>
+                <span class="brand-jp">PADAIMA</span>
                 <span class="brand-en">Learn Japanese</span>
             </a>
             <nav class="nav-links">
@@ -1479,8 +1432,8 @@
                 </g>
             </svg>
             <div class="container story-copy">
-                <h1 id="story-title">A panda washed ashore and <span class="accent">forgot his Japanese.</span></h1>
-                <p>He woke up on Yonaguni, the island at the far west of Japan. He can't read the signs or even say hello. Learn it all again with him, and help him travel up the country.</p>
+                <h1 id="story-title">Pada washed ashore and <span class="accent">forgot his Japanese.</span></h1>
+                <p>Pada is a panda who woke up on Yonaguni, the island at the far west of Japan. He can't read the signs or even say hello. Learn it all again with him, and help him travel up the country.</p>
                 <div class="hero-actions">
                     <a href="index.html#learn" class="btn btn-primary">Start the journey →</a>
                     <a href="#first-lesson" class="btn btn-secondary">Try a lesson first</a>
@@ -1499,9 +1452,9 @@
         <section class="hero" id="first-lesson">
             <div class="hero-copy">
                 <h2>Learn Japanese, <span class="accent">one small lesson</span> at a time.</h2>
-                <p>Read a kana, type a real word, then use it in a phrase. Try a real lesson right here and see exactly how HIRAKATA teaches you.</p>
+                <p>Read a kana, type a real word, then use it in a phrase. Try a real lesson right here and see exactly how PADAIMA teaches you.</p>
                 <div class="hero-actions">
-                    <a href="index.html" class="btn btn-primary">Open HIRAKATA →</a>
+                    <a href="index.html" class="btn btn-primary">Open PADAIMA →</a>
                     <a href="#how-it-works" class="btn btn-secondary">See how you learn</a>
                 </div>
                 <div class="hero-stats">
@@ -1521,7 +1474,7 @@
             </div>
 
             <!-- Live taster lesson: the same loop as the app's Learn and Try Japanese! pages -->
-            <div class="demo-card" id="demo" aria-label="Try a real HIRAKATA lesson">
+            <div class="demo-card" id="demo" aria-label="Try a real PADAIMA lesson">
                 <div class="demo-head">
                     <span class="demo-kicker"><i class='bx bx-play-circle'></i> Try a real lesson</span>
                     <span class="demo-count" id="demo-count" aria-live="polite">Step 1 of 3</span>
@@ -1647,9 +1600,9 @@
                 <div class="demo-panel demo-done" data-panel="done">
                     <div class="done-icon"><i class='bx bx-trophy'></i></div>
                     <h3>Lesson complete!</h3>
-                    <p>You read <strong lang="ja">た</strong>, typed <strong lang="ja">ねこ</strong> and learned <strong lang="ja">おはよう</strong>. That is one loop of many inside HIRAKATA.</p>
+                    <p>You read <strong lang="ja">た</strong>, typed <strong lang="ja">ねこ</strong> and learned <strong lang="ja">おはよう</strong>. That is one loop of many inside PADAIMA.</p>
                     <div class="done-actions">
-                        <a href="index.html" class="btn btn-primary">Keep going in HIRAKATA →</a>
+                        <a href="index.html" class="btn btn-primary">Keep going in PADAIMA →</a>
                         <button type="button" class="btn btn-secondary" id="demo-restart">Try it again</button>
                     </div>
                 </div>
@@ -1713,59 +1666,71 @@
 
         <!-- ================= FEATURES ================= -->
         <section class="section" id="features">
-            <div class="features-pin">
             <div class="section-head">
                 <span class="eyebrow">Inside the app</span>
                 <h2>Everything you need to start</h2>
                 <p>From your first kana stroke to typing full sentences, all in one calm workspace.</p>
-                <div class="feature-steps"></div>
             </div>
-            <div class="features-grid">
+        </section>
+        </div>
+
+        <div class="feature-pages">
                 <article class="feature-card" style="--scene:#b5d6e4">
-                    <svg class="feature-art" viewBox="0 0 400 380" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><g transform="translate(12 22.8) scale(.94)"><g class="fa" style="--d:0"><path d="M40 222q7 -7 14 0q7 7 14 0" fill="none" stroke="#93c0d3" stroke-width="3" stroke-linecap="round"/><path d="M330 214q7 -7 14 0q7 7 14 0" fill="none" stroke="#93c0d3" stroke-width="3" stroke-linecap="round"/><path d="M180 362q7 -7 14 0q7 7 14 0" fill="none" stroke="#93c0d3" stroke-width="3" stroke-linecap="round"/><path d="M250 235q7 -7 14 0q7 7 14 0" fill="none" stroke="#93c0d3" stroke-width="3" stroke-linecap="round"/></g><g class="fa" style="--d:1"><path d="M34 322C30 296 70 276 104 282C140 288 150 312 132 332C108 352 44 352 34 322z" fill="none" stroke="#cde5ee" stroke-width="26" stroke-linejoin="round"/><path d="M34 322C30 296 70 276 104 282C140 288 150 312 132 332C108 352 44 352 34 322z" fill="#9dc07c" stroke="#f4e6c0" stroke-width="9" stroke-linejoin="round"/><g transform="translate(64 318) scale(0.8)"><path d="M0 0v-26" stroke="#8a6136" stroke-width="6" stroke-linecap="round"/><circle cy="-38" r="20" fill="#6f9f58"/></g></g><g class="fa" style="--d:2"><path d="M196 300C190 276 214 262 238 270C262 278 262 304 246 316C226 328 202 322 196 300z" fill="none" stroke="#cde5ee" stroke-width="26" stroke-linejoin="round"/><path d="M196 300C190 276 214 262 238 270C262 278 262 304 246 316C226 328 202 322 196 300z" fill="#9dc07c" stroke="#f4e6c0" stroke-width="9" stroke-linejoin="round"/><g transform="translate(222 304) scale(0.7)"><path d="M0 0v-26" stroke="#8a6136" stroke-width="6" stroke-linecap="round"/><circle cy="-38" r="20" fill="#6f9f58"/></g></g><g class="fa" style="--d:3"><path d="M298 262C300 232 334 216 356 224C384 236 380 262 362 280C340 300 300 292 298 262z" fill="none" stroke="#cde5ee" stroke-width="26" stroke-linejoin="round"/><path d="M298 262C300 232 334 216 356 224C384 236 380 262 362 280C340 300 300 292 298 262z" fill="#9dc07c" stroke="#f4e6c0" stroke-width="9" stroke-linejoin="round"/><g transform="translate(350 268) scale(0.8)"><path d="M0 0v-26" stroke="#8a6136" stroke-width="6" stroke-linecap="round"/><circle cy="-38" r="20" fill="#6f9f58"/></g><path d="M144 306Q170 284 184 294M270 288Q286 270 292 268" fill="none" stroke="#fffdf8" stroke-width="5" stroke-dasharray="0.1 12" stroke-linecap="round"/></g><g class="fa" style="--d:4"><image href="mascot/panda-wave.svg" x="72" y="250" height="82" width="82"/></g><g class="fa" style="--d:5"><g transform="translate(-20 16)"><path d="M296 332h60l-12 20h-38z" fill="#b93a22"/><path d="M324 328v-36l24 30z" fill="#fffdf8"/><path d="M324 332v-42" stroke="#8a6136" stroke-width="4"/></g></g></g></svg>
+                    <div class="feature-lane"><svg class="feature-art" viewBox="0 186 400 194" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false"><g transform="translate(12 22.8) scale(.94)"><g class="fa" style="--d:0"><path d="M40 222q7 -7 14 0q7 7 14 0" fill="none" stroke="#93c0d3" stroke-width="3" stroke-linecap="round"/><path d="M330 214q7 -7 14 0q7 7 14 0" fill="none" stroke="#93c0d3" stroke-width="3" stroke-linecap="round"/><path d="M180 362q7 -7 14 0q7 7 14 0" fill="none" stroke="#93c0d3" stroke-width="3" stroke-linecap="round"/><path d="M250 235q7 -7 14 0q7 7 14 0" fill="none" stroke="#93c0d3" stroke-width="3" stroke-linecap="round"/></g><g class="fa" style="--d:1"><path d="M34 322C30 296 70 276 104 282C140 288 150 312 132 332C108 352 44 352 34 322z" fill="none" stroke="#cde5ee" stroke-width="26" stroke-linejoin="round"/><path d="M34 322C30 296 70 276 104 282C140 288 150 312 132 332C108 352 44 352 34 322z" fill="#9dc07c" stroke="#f4e6c0" stroke-width="9" stroke-linejoin="round"/><g transform="translate(64 318) scale(0.8)"><path d="M0 0v-26" stroke="#8a6136" stroke-width="6" stroke-linecap="round"/><circle cy="-38" r="20" fill="#6f9f58"/></g></g><g class="fa" style="--d:2"><path d="M196 300C190 276 214 262 238 270C262 278 262 304 246 316C226 328 202 322 196 300z" fill="none" stroke="#cde5ee" stroke-width="26" stroke-linejoin="round"/><path d="M196 300C190 276 214 262 238 270C262 278 262 304 246 316C226 328 202 322 196 300z" fill="#9dc07c" stroke="#f4e6c0" stroke-width="9" stroke-linejoin="round"/><g transform="translate(222 304) scale(0.7)"><path d="M0 0v-26" stroke="#8a6136" stroke-width="6" stroke-linecap="round"/><circle cy="-38" r="20" fill="#6f9f58"/></g></g><g class="fa" style="--d:3"><path d="M298 262C300 232 334 216 356 224C384 236 380 262 362 280C340 300 300 292 298 262z" fill="none" stroke="#cde5ee" stroke-width="26" stroke-linejoin="round"/><path d="M298 262C300 232 334 216 356 224C384 236 380 262 362 280C340 300 300 292 298 262z" fill="#9dc07c" stroke="#f4e6c0" stroke-width="9" stroke-linejoin="round"/><g transform="translate(350 268) scale(0.8)"><path d="M0 0v-26" stroke="#8a6136" stroke-width="6" stroke-linecap="round"/><circle cy="-38" r="20" fill="#6f9f58"/></g><path d="M144 306Q170 284 184 294M270 288Q286 270 292 268" fill="none" stroke="#fffdf8" stroke-width="5" stroke-dasharray="0.1 12" stroke-linecap="round"/></g><g class="fa" style="--d:4"><image href="mascot/panda-wave.svg" x="72" y="250" height="82" width="82"/></g><g class="fa" style="--d:5"><g transform="translate(-20 16)"><path d="M296 332h60l-12 20h-38z" fill="#b93a22"/><path d="M324 328v-36l24 30z" fill="#fffdf8"/><path d="M324 332v-42" stroke="#8a6136" stroke-width="4"/></g></g></g></svg></div>
+                    <div class="feature-text">
                     <div class="feature-icon icon-torii"><i class='bx bx-route'></i></div>
                     <h3>Guided Learn Path</h3>
-                    <p>Travel up the map of Japan with the panda. The first island, Yonaguni, is open with 6 levels.</p>
+                    <p>Travel up the map of Japan with Pada. The first island, Yonaguni, is open with 6 levels.</p>
+                    </div>
                 </article>
                 <article class="feature-card" style="--scene:#dfeacb">
-                    <svg class="feature-art" viewBox="0 0 400 380" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><g class="fa" style="--d:0"><path d="M-20 300C60 236 160 262 230 284S360 244 420 268V380H-20z" fill="#c3d8a4"/></g><g class="fa" style="--d:1"><path d="M-20 334C80 306 200 330 420 312V380H-20z" fill="#9dc07c"/></g><g class="fa" style="--d:2"><g transform="translate(62 318) rotate(0)"><rect x="-27" y="-27" width="54" height="54" rx="12" fill="#b93a22" /><text x="0" y="12" font-size="32" font-weight="700" fill="#fff" text-anchor="middle" lang="ja">あ</text></g><g transform="translate(124 318) rotate(0)"><rect x="-27" y="-27" width="54" height="54" rx="12" fill="#fffdf8" /><text x="0" y="12" font-size="32" font-weight="700" fill="#201d18" text-anchor="middle" lang="ja">い</text></g><g transform="translate(94 263) rotate(0)"><rect x="-27" y="-27" width="54" height="54" rx="12" fill="#3e5f8a" /><text x="0" y="12" font-size="32" font-weight="700" fill="#fff" text-anchor="middle" lang="ja">う</text></g></g><g class="fa" style="--d:3"><g transform="translate(262 318) rotate(0)"><rect x="-27" y="-27" width="54" height="54" rx="12" fill="#2d754b" /><text x="0" y="12" font-size="32" font-weight="700" fill="#fff" text-anchor="middle" lang="ja">ア</text></g><g transform="translate(324 318) rotate(0)"><rect x="-27" y="-27" width="54" height="54" rx="12" fill="#fffdf8" /><text x="0" y="12" font-size="32" font-weight="700" fill="#201d18" text-anchor="middle" lang="ja">イ</text></g><g transform="translate(294 263) rotate(0)"><rect x="-27" y="-27" width="54" height="54" rx="12" fill="#e8b23a" /><text x="0" y="12" font-size="32" font-weight="700" fill="#201d18" text-anchor="middle" lang="ja">ウ</text></g></g><g class="fa" style="--d:4"><image href="mascot/panda-hello.svg" x="150" y="264" height="90" width="90"/></g></svg>
+                    <div class="feature-lane"><svg class="feature-art" viewBox="0 186 400 194" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false"><g class="fa" style="--d:0"><path d="M-1800 300H-160C-60 300 -20 262 70 262S160 284 230 284S340 250 440 250H1800V900H-1800z" fill="#c3d8a4"/></g><g class="fa" style="--d:1"><path d="M-1800 334H-160C-40 334 300 312 420 312H1800V900H-1800z" fill="#9dc07c"/></g><g class="fa" style="--d:2"><g transform="translate(62 318) rotate(0)"><rect x="-27" y="-27" width="54" height="54" rx="12" fill="#b93a22" /><text x="0" y="12" font-size="32" font-weight="700" fill="#fff" text-anchor="middle" lang="ja">あ</text></g><g transform="translate(124 318) rotate(0)"><rect x="-27" y="-27" width="54" height="54" rx="12" fill="#fffdf8" /><text x="0" y="12" font-size="32" font-weight="700" fill="#201d18" text-anchor="middle" lang="ja">い</text></g><g transform="translate(94 263) rotate(0)"><rect x="-27" y="-27" width="54" height="54" rx="12" fill="#3e5f8a" /><text x="0" y="12" font-size="32" font-weight="700" fill="#fff" text-anchor="middle" lang="ja">う</text></g></g><g class="fa" style="--d:3"><g transform="translate(262 318) rotate(0)"><rect x="-27" y="-27" width="54" height="54" rx="12" fill="#2d754b" /><text x="0" y="12" font-size="32" font-weight="700" fill="#fff" text-anchor="middle" lang="ja">ア</text></g><g transform="translate(324 318) rotate(0)"><rect x="-27" y="-27" width="54" height="54" rx="12" fill="#fffdf8" /><text x="0" y="12" font-size="32" font-weight="700" fill="#201d18" text-anchor="middle" lang="ja">イ</text></g><g transform="translate(294 263) rotate(0)"><rect x="-27" y="-27" width="54" height="54" rx="12" fill="#e8b23a" /><text x="0" y="12" font-size="32" font-weight="700" fill="#201d18" text-anchor="middle" lang="ja">ウ</text></g></g><g class="fa" style="--d:4"><image href="mascot/panda-hello.svg" x="150" y="264" height="90" width="90"/></g></svg></div>
+                    <div class="feature-text">
                     <div class="feature-icon icon-bamboo"><i class='bx bx-translate'></i></div>
                     <h3>Hiragana &amp; Katakana</h3>
                     <p>Browse all 46 Hiragana and 46 Katakana characters with clear romaji and pronunciation.</p>
+                    </div>
                 </article>
                 <article class="feature-card" style="--scene:#f6e3c5">
-                    <svg class="feature-art" viewBox="0 0 400 380" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><g class="fa" style="--d:0"><rect x="-20" y="340" width="440" height="50" rx="0" fill="#c99a63" /><rect x="-20" y="340" width="440" height="7" rx="0" fill="#b3854f" /></g><g class="fa" style="--d:1"><rect x="222" y="196" width="130" height="170" rx="16" fill="#2a2420" /><rect x="228" y="204" width="118" height="154" rx="10" fill="#d9d2c4" /><rect x="234" y="210" width="106" height="30" rx="7" fill="#fffdf8" /><text x="287" y="231" font-size="17" font-weight="700" fill="#201d18" text-anchor="middle" lang="ja">ねこ</text></g><g class="fa" style="--d:2"><rect x="233" y="248" width="34" height="30" rx="7" fill="#fffdf8" /><text x="250" y="269" font-size="16" font-weight="700" fill="#201d18" text-anchor="middle" lang="ja">あ</text><rect x="271" y="248" width="34" height="30" rx="7" fill="#fffdf8" /><text x="288" y="269" font-size="16" font-weight="700" fill="#201d18" text-anchor="middle" lang="ja">か</text><rect x="309" y="248" width="34" height="30" rx="7" fill="#fffdf8" /><text x="326" y="269" font-size="16" font-weight="700" fill="#201d18" text-anchor="middle" lang="ja">さ</text><rect x="233" y="284" width="34" height="30" rx="7" fill="#fffdf8" /><text x="250" y="305" font-size="16" font-weight="700" fill="#201d18" text-anchor="middle" lang="ja">た</text><rect x="271" y="284" width="34" height="30" rx="7" fill="#b93a22" /><text x="288" y="305" font-size="16" font-weight="700" fill="#fff" text-anchor="middle" lang="ja">な</text><rect x="309" y="284" width="34" height="30" rx="7" fill="#fffdf8" /><text x="326" y="305" font-size="16" font-weight="700" fill="#201d18" text-anchor="middle" lang="ja">は</text><rect x="233" y="320" width="34" height="30" rx="7" fill="#fffdf8" /><text x="250" y="341" font-size="16" font-weight="700" fill="#201d18" text-anchor="middle" lang="ja">ま</text><rect x="271" y="320" width="34" height="30" rx="7" fill="#fffdf8" /><text x="288" y="341" font-size="16" font-weight="700" fill="#201d18" text-anchor="middle" lang="ja">や</text><rect x="309" y="320" width="34" height="30" rx="7" fill="#fffdf8" /><text x="326" y="341" font-size="16" font-weight="700" fill="#201d18" text-anchor="middle" lang="ja">ら</text></g><g class="fa" style="--d:3"><image href="mascot/panda-study.svg" x="62" y="222" height="128" width="128"/></g><g class="fa" style="--d:4"><path d="M168 214h40a12 12 0 0 1 12 12v0a12 12 0 0 1 -12 12h-28l-14 12 3 -14a12 12 0 0 1 -1 -22z" fill="#fffdf8"/><text x="192" y="232" font-size="14" font-weight="700" fill="#b93a22" text-anchor="middle" lang="ja">neko</text></g></svg>
+                    <div class="feature-lane"><svg class="feature-art" viewBox="0 186 400 194" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false"><g class="fa" style="--d:0"><rect x="-1800" y="340" width="3600" height="600" rx="0" fill="#c99a63" /><rect x="-1800" y="340" width="3600" height="7" rx="0" fill="#b3854f" /></g><g class="fa" style="--d:1"><rect x="222" y="196" width="130" height="170" rx="16" fill="#2a2420" /><rect x="228" y="204" width="118" height="154" rx="10" fill="#d9d2c4" /><rect x="234" y="210" width="106" height="30" rx="7" fill="#fffdf8" /><text x="287" y="231" font-size="17" font-weight="700" fill="#201d18" text-anchor="middle" lang="ja">ねこ</text></g><g class="fa" style="--d:2"><rect x="233" y="248" width="34" height="30" rx="7" fill="#fffdf8" /><text x="250" y="269" font-size="16" font-weight="700" fill="#201d18" text-anchor="middle" lang="ja">あ</text><rect x="271" y="248" width="34" height="30" rx="7" fill="#fffdf8" /><text x="288" y="269" font-size="16" font-weight="700" fill="#201d18" text-anchor="middle" lang="ja">か</text><rect x="309" y="248" width="34" height="30" rx="7" fill="#fffdf8" /><text x="326" y="269" font-size="16" font-weight="700" fill="#201d18" text-anchor="middle" lang="ja">さ</text><rect x="233" y="284" width="34" height="30" rx="7" fill="#fffdf8" /><text x="250" y="305" font-size="16" font-weight="700" fill="#201d18" text-anchor="middle" lang="ja">た</text><rect x="271" y="284" width="34" height="30" rx="7" fill="#b93a22" /><text x="288" y="305" font-size="16" font-weight="700" fill="#fff" text-anchor="middle" lang="ja">な</text><rect x="309" y="284" width="34" height="30" rx="7" fill="#fffdf8" /><text x="326" y="305" font-size="16" font-weight="700" fill="#201d18" text-anchor="middle" lang="ja">は</text><rect x="233" y="320" width="34" height="30" rx="7" fill="#fffdf8" /><text x="250" y="341" font-size="16" font-weight="700" fill="#201d18" text-anchor="middle" lang="ja">ま</text><rect x="271" y="320" width="34" height="30" rx="7" fill="#fffdf8" /><text x="288" y="341" font-size="16" font-weight="700" fill="#201d18" text-anchor="middle" lang="ja">や</text><rect x="309" y="320" width="34" height="30" rx="7" fill="#fffdf8" /><text x="326" y="341" font-size="16" font-weight="700" fill="#201d18" text-anchor="middle" lang="ja">ら</text></g><g class="fa" style="--d:3"><image href="mascot/panda-study.svg" x="62" y="222" height="128" width="128"/></g><g class="fa" style="--d:4"><path d="M168 214h40a12 12 0 0 1 12 12v0a12 12 0 0 1 -12 12h-28l-14 12 3 -14a12 12 0 0 1 -1 -22z" fill="#fffdf8"/><text x="192" y="232" font-size="14" font-weight="700" fill="#b93a22" text-anchor="middle" lang="ja">neko</text></g></svg></div>
+                    <div class="feature-text">
                     <div class="feature-icon icon-maple"><i class='bx bx-edit-alt'></i></div>
                     <h3>Try Japanese! Keyboard</h3>
                     <p>Type with a real 12-key Japanese flick pad or a QWERTY layout. Kana Keys type Japanese letters; Romaji Typing converts as you go.</p>
+                    </div>
                 </article>
                 <article class="feature-card" style="--scene:#f3dde0">
-                    <svg class="feature-art" viewBox="0 0 400 380" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><g transform="translate(12 22.8) scale(.94)"><g class="fa" style="--d:0"><rect x="-20" y="344" width="440" height="46" rx="0" fill="#c99a63" /><rect x="-20" y="344" width="440" height="7" rx="0" fill="#b3854f" /></g><g class="fa" style="--d:1"><rect x="28" y="250" width="24" height="94" rx="4" fill="#3e5f8a" /><rect x="55" y="264" width="20" height="80" rx="4" fill="#2d754b" /><rect x="78" y="242" width="26" height="102" rx="4" fill="#b93a22" /><rect x="28" y="268" width="24" height="7" rx="0" fill="#fffdf8" /><rect x="78" y="262" width="26" height="7" rx="0" fill="#fffdf8" /></g><g class="fa" style="--d:2"><path d="M132 246Q184 230 232 250V344Q184 326 132 340z" fill="#fffdf8"/><path d="M332 246Q280 230 232 250V344Q280 326 332 340z" fill="#f7f0e2"/><path d="M132 340Q184 326 232 344Q280 326 332 340" fill="none" stroke="#b93a22" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M232 250v92" stroke="#dccfb6" stroke-width="3"/></g><g class="fa" style="--d:3"><text x="182" y="284" font-size="30" font-weight="700" fill="#201d18" text-anchor="middle" lang="ja">ねこ</text><text x="182" y="312" font-size="17" font-weight="600" fill="#6a6152" text-anchor="middle" lang="ja">cat</text><text x="282" y="284" font-size="30" font-weight="700" fill="#201d18" text-anchor="middle" lang="ja">いぬ</text><text x="282" y="312" font-size="17" font-weight="600" fill="#6a6152" text-anchor="middle" lang="ja">dog</text></g><g class="fa" style="--d:4"><g transform="translate(-9 0)"><ellipse cx="366" cy="322" rx="7" ry="13" fill="#e79bb1" transform="rotate(20 366 322)"/><path d="M366 344v-26" stroke="#6f9f58" stroke-width="4"/><ellipse cx="366" cy="292" rx="8" ry="12" fill="#e79bb1" transform="rotate(0 366 304)"/><ellipse cx="366" cy="292" rx="8" ry="12" fill="#e79bb1" transform="rotate(72 366 304)"/><ellipse cx="366" cy="292" rx="8" ry="12" fill="#e79bb1" transform="rotate(144 366 304)"/><ellipse cx="366" cy="292" rx="8" ry="12" fill="#e79bb1" transform="rotate(216 366 304)"/><ellipse cx="366" cy="292" rx="8" ry="12" fill="#e79bb1" transform="rotate(288 366 304)"/><circle cx="366" cy="304" r="6" fill="#f3cd62"/></g></g></g></svg>
+                    <div class="feature-lane"><svg class="feature-art" viewBox="0 186 400 194" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false"><g transform="translate(12 22.8) scale(.94)"><g class="fa" style="--d:0"><rect x="-1800" y="344" width="3600" height="600" rx="0" fill="#c99a63" /><rect x="-1800" y="344" width="3600" height="7" rx="0" fill="#b3854f" /></g><g class="fa" style="--d:1"><rect x="28" y="250" width="24" height="94" rx="4" fill="#3e5f8a" /><rect x="55" y="264" width="20" height="80" rx="4" fill="#2d754b" /><rect x="78" y="242" width="26" height="102" rx="4" fill="#b93a22" /><rect x="28" y="268" width="24" height="7" rx="0" fill="#fffdf8" /><rect x="78" y="262" width="26" height="7" rx="0" fill="#fffdf8" /></g><g class="fa" style="--d:2"><path d="M132 246Q184 230 232 250V344Q184 326 132 340z" fill="#fffdf8"/><path d="M332 246Q280 230 232 250V344Q280 326 332 340z" fill="#f7f0e2"/><path d="M132 340Q184 326 232 344Q280 326 332 340" fill="none" stroke="#b93a22" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="M232 250v92" stroke="#dccfb6" stroke-width="3"/></g><g class="fa" style="--d:3"><text x="182" y="284" font-size="30" font-weight="700" fill="#201d18" text-anchor="middle" lang="ja">ねこ</text><text x="182" y="312" font-size="17" font-weight="600" fill="#6a6152" text-anchor="middle" lang="ja">cat</text><text x="282" y="284" font-size="30" font-weight="700" fill="#201d18" text-anchor="middle" lang="ja">いぬ</text><text x="282" y="312" font-size="17" font-weight="600" fill="#6a6152" text-anchor="middle" lang="ja">dog</text></g><g class="fa" style="--d:4"><g transform="translate(-9 0)"><ellipse cx="366" cy="322" rx="7" ry="13" fill="#e79bb1" transform="rotate(20 366 322)"/><path d="M366 344v-26" stroke="#6f9f58" stroke-width="4"/><ellipse cx="366" cy="292" rx="8" ry="12" fill="#e79bb1" transform="rotate(0 366 304)"/><ellipse cx="366" cy="292" rx="8" ry="12" fill="#e79bb1" transform="rotate(72 366 304)"/><ellipse cx="366" cy="292" rx="8" ry="12" fill="#e79bb1" transform="rotate(144 366 304)"/><ellipse cx="366" cy="292" rx="8" ry="12" fill="#e79bb1" transform="rotate(216 366 304)"/><ellipse cx="366" cy="292" rx="8" ry="12" fill="#e79bb1" transform="rotate(288 366 304)"/><circle cx="366" cy="304" r="6" fill="#f3cd62"/></g></g></g></svg></div>
+                    <div class="feature-text">
                     <div class="feature-icon icon-sakura"><i class='bx bx-book-open'></i></div>
                     <h3>Dictionary &amp; Phrases</h3>
                     <p>Search 162 words and 70 useful travel and daily phrases in English, romaji or Japanese, then mark what you have learned.</p>
+                    </div>
                 </article>
                 <article class="feature-card" style="--scene:#cfdcec">
-                    <svg class="feature-art" viewBox="0 0 400 380" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><g transform="translate(12 22.8) scale(.94)"><g class="fa" style="--d:0"><rect x="-20" y="344" width="440" height="46" rx="0" fill="#7f98b8" /></g><g class="fa" style="--d:1"><rect x="196" y="206" width="150" height="150" rx="16" fill="#b93a22" /><rect x="208" y="218" width="126" height="78" rx="9" fill="#201d18" /><text x="271" y="252" font-size="24" font-weight="700" fill="#fffdf8" text-anchor="middle" lang="ja">さくら</text><text x="271" y="280" font-size="16" font-weight="600" fill="#f3cd62" text-anchor="middle" lang="ja">sakura</text></g><g class="fa" style="--d:2"><path d="M232 326v-22" stroke="#2a2420" stroke-width="6" stroke-linecap="round"/><circle cx="232" cy="302" r="9" fill="#f3cd62"/><rect x="218" y="324" width="28" height="8" rx="4" fill="#8f2a17" /><circle cx="286" cy="322" r="11" fill="#fffdf8"/><circle cx="316" cy="322" r="11" fill="#3e5f8a"/></g><g class="fa" style="--d:3"><image href="mascot/panda-cheer.svg" x="58" y="232" height="126" width="126"/></g><g class="fa" style="--d:4"><g transform="translate(77 58) scale(.78)"><circle cx="372" cy="262" r="20" fill="#fffdf8" stroke="#2a2420" stroke-width="5"/><path d="M372 262v-11M372 262l8 5M372 240v-8" stroke="#2a2420" stroke-width="4" stroke-linecap="round"/></g></g></g></svg>
+                    <div class="feature-lane"><svg class="feature-art" viewBox="0 186 400 194" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false"><g transform="translate(12 22.8) scale(.94)"><g class="fa" style="--d:0"><rect x="-1800" y="344" width="3600" height="600" rx="0" fill="#7f98b8" /></g><g class="fa" style="--d:1"><rect x="196" y="206" width="150" height="150" rx="16" fill="#b93a22" /><rect x="208" y="218" width="126" height="78" rx="9" fill="#201d18" /><text x="271" y="252" font-size="24" font-weight="700" fill="#fffdf8" text-anchor="middle" lang="ja">さくら</text><text x="271" y="280" font-size="16" font-weight="600" fill="#f3cd62" text-anchor="middle" lang="ja">sakura</text></g><g class="fa" style="--d:2"><path d="M232 326v-22" stroke="#2a2420" stroke-width="6" stroke-linecap="round"/><circle cx="232" cy="302" r="9" fill="#f3cd62"/><rect x="218" y="324" width="28" height="8" rx="4" fill="#8f2a17" /><circle cx="286" cy="322" r="11" fill="#fffdf8"/><circle cx="316" cy="322" r="11" fill="#3e5f8a"/></g><g class="fa" style="--d:3"><image href="mascot/panda-cheer.svg" x="58" y="232" height="126" width="126"/></g><g class="fa" style="--d:4"><g transform="translate(77 58) scale(.78)"><circle cx="372" cy="262" r="20" fill="#fffdf8" stroke="#2a2420" stroke-width="5"/><path d="M372 262v-11M372 262l8 5M372 240v-8" stroke="#2a2420" stroke-width="4" stroke-linecap="round"/></g></g></g></svg></div>
+                    <div class="feature-text">
                     <div class="feature-icon icon-torii"><i class='bx bx-joystick'></i></div>
                     <h3>Practice Games</h3>
                     <p>Play the Typing Test to train your speed and accuracy, and preview 12 more games for kana, kanji, words and listening.</p>
+                    </div>
                 </article>
                 <article class="feature-card" style="--scene:#d8e8ec">
-                    <svg class="feature-art" viewBox="0 0 400 380" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><g class="fa" style="--d:0"><circle cx="332" cy="226" r="30" fill="#e98a6b"/></g><g class="fa" style="--d:1"><path d="M20 344L112 216H148L240 344z" fill="#6f8fb3"/><path d="M112 216H148L170 247L150 240L132 254L114 240L90 247z" fill="#fffdf8"/></g><g class="fa" style="--d:2"><path d="M-20 332C90 308 210 340 420 316V390H-20z" fill="#9dc07c"/><path d="M250 390C262 360 320 350 300 322L326 320C356 352 300 364 316 390z" fill="#8fc0d0"/></g><g class="fa" style="--d:3"><g transform="translate(236 340) scale(1.2)"><path d="M0 0v-26" stroke="#8a6136" stroke-width="6" stroke-linecap="round"/><circle cy="-38" r="20" fill="#6f9f58"/></g><g transform="translate(356 340) scale(1)"><path d="M0 0v-26" stroke="#8a6136" stroke-width="6" stroke-linecap="round"/><circle cy="-38" r="20" fill="#6f9f58"/></g></g><g class="fa" style="--d:4"><g transform="translate(130 300)"><rect x="-19" y="-29" width="38" height="38" rx="9" fill="#fffdf8" /><text x="0" y="-1" font-size="25" font-weight="700" fill="#b93a22" text-anchor="middle" lang="ja">山</text></g><g transform="translate(236 364)"><rect x="-19" y="-29" width="38" height="38" rx="9" fill="#fffdf8" /><text x="0" y="-1" font-size="25" font-weight="700" fill="#b93a22" text-anchor="middle" lang="ja">木</text></g><g transform="translate(312 362)"><rect x="-19" y="-29" width="38" height="38" rx="9" fill="#fffdf8" /><text x="0" y="-1" font-size="25" font-weight="700" fill="#b93a22" text-anchor="middle" lang="ja">川</text></g></g></svg>
+                    <div class="feature-lane"><svg class="feature-art" viewBox="0 186 400 194" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false"><g class="fa" style="--d:0"><circle cx="332" cy="226" r="30" fill="#e98a6b"/></g><g class="fa" style="--d:1"><path d="M20 344L112 216H148L240 344z" fill="#6f8fb3"/><path d="M112 216H148L170 247L150 240L132 254L114 240L90 247z" fill="#fffdf8"/></g><g class="fa" style="--d:2"><path d="M-1800 332H-160C-40 332 300 316 420 316H1800V900H-1800z" fill="#9dc07c"/><path d="M190 640L250 390C262 360 320 350 300 322L326 320C356 352 300 364 316 390L330 640z" fill="#8fc0d0"/></g><g class="fa" style="--d:3"><g transform="translate(236 340) scale(1.2)"><path d="M0 0v-26" stroke="#8a6136" stroke-width="6" stroke-linecap="round"/><circle cy="-38" r="20" fill="#6f9f58"/></g><g transform="translate(356 340) scale(1)"><path d="M0 0v-26" stroke="#8a6136" stroke-width="6" stroke-linecap="round"/><circle cy="-38" r="20" fill="#6f9f58"/></g></g><g class="fa" style="--d:4"><g transform="translate(130 300)"><rect x="-19" y="-29" width="38" height="38" rx="9" fill="#fffdf8" /><text x="0" y="-1" font-size="25" font-weight="700" fill="#b93a22" text-anchor="middle" lang="ja">山</text></g><g transform="translate(236 364)"><rect x="-19" y="-29" width="38" height="38" rx="9" fill="#fffdf8" /><text x="0" y="-1" font-size="25" font-weight="700" fill="#b93a22" text-anchor="middle" lang="ja">木</text></g><g transform="translate(312 362)"><rect x="-19" y="-29" width="38" height="38" rx="9" fill="#fffdf8" /><text x="0" y="-1" font-size="25" font-weight="700" fill="#b93a22" text-anchor="middle" lang="ja">川</text></g></g></svg></div>
+                    <div class="feature-text">
                     <div class="feature-icon icon-bamboo"><i class='bx bx-brush'></i></div>
                     <h3>First Kanji</h3>
                     <p>Explore 40 beginner kanji inside Vocabulary, with their readings, stroke count and everyday words.</p>
+                    </div>
                 </article>
-            </div>
-            </div>
-        </section>
+        </div>
 
+        <div class="container">
         <!-- ================= CTA ================= -->
         <section class="section">
             <div class="cta-banner">
                 <h2>Ready to begin?</h2>
-                <p>Open HIRAKATA and start with <span class="jp" lang="ja">あ</span>, or jump to the next lesson on your trail. Your first one takes a couple of minutes.</p>
+                <p>Open PADAIMA and start with <span class="jp" lang="ja">あ</span>, or jump to the next lesson on your trail. Your first one takes a couple of minutes.</p>
                 <a href="index.html" class="btn btn-primary">Start Learning Now →</a>
             </div>
         </section>
@@ -1774,7 +1739,7 @@
 
     <footer>
         <div class="container">
-            HIRAKATA · Learn Japanese Naturally
+            PADAIMA · Learn Japanese Naturally
         </div>
     </footer>
 
@@ -1783,7 +1748,7 @@
             'use strict';
 
             /* ============================================================
-               Romaji to kana: the same rules the HIRAKATA app uses
+               Romaji to kana: the same rules the PADAIMA app uses
                ============================================================ */
             const ROMA = {
                 a: 'あ', i: 'い', u: 'う', e: 'え', o: 'お',
@@ -2164,87 +2129,58 @@
             updateTrail();
         })();
 
-        /* Features: one card at a time. Each scroll brings in the next, and its picture slides in from the left. */
+        /* Feature pages: the scroll itself moves each picture. It is complete when its page
+           is fully on screen, holds still when the scrolling stops, and runs back on the way up. */
         (function () {
-            const section = document.getElementById('features');
-            const pin = section.querySelector('.features-pin');
-            const cards = Array.prototype.slice.call(section.querySelectorAll('.feature-card'));
-            const steps = section.querySelector('.feature-steps');
             if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-            const LAST = cards.length - 1;
-            const PAUSE = 650;      // shortest time between two cards
-            let step = 300;
-            let active = -1;
-            let lockedUntil = 0;
-            let lastWheel = 0;
-            let lastSize = 0;
-            let wasPinned = false;
-
-            const dots = cards.map(function (card, i) {
-                const dot = document.createElement('button');
-                dot.type = 'button';
-                dot.setAttribute('aria-label', card.querySelector('h3').textContent);
-                dot.addEventListener('click', function () { goTo(i); });
-                steps.appendChild(dot);
-                card.classList.add('will-load');
-                return dot;
+            const AWAY = 640;       // how far to the side a piece starts, in picture units
+            const SHARE = 0.55;     // part of the scroll that one piece takes to arrive
+            const pages = Array.prototype.map.call(document.querySelectorAll('.feature-card'), function (page, i) {
+                const pieces = Array.prototype.map.call(page.querySelectorAll('.fa'), function (el) {
+                    return { el: el, order: parseFloat(el.style.getPropertyValue('--d')) || 0 };
+                });
+                const last = Math.max.apply(null, pieces.map(function (piece) { return piece.order; })) || 1;
+                return { page: page, art: page.querySelector('.feature-art'), side: i % 2 ? 1 : -1, pieces: pieces, last: last, shown: -1 };
             });
-            const count = document.createElement('span');
-            count.className = 'feature-count';
-            steps.appendChild(count);
-            section.classList.add('one-by-one');
+            const phone = matchMedia('(max-width: 860px)');
+            let queued = false;
 
-            function start() { return section.getBoundingClientRect().top + window.scrollY - 88; }
-            function goTo(i) { window.scrollTo({ top: Math.round(start() + i * step), behavior: 'instant' }); update(); }
-            function measure() {
-                step = Math.max(300, Math.round(window.innerHeight * 0.45));
-                section.style.setProperty('--step', step + 'px');
-                update();
-            }
-            function update() {
-                const i = Math.max(0, Math.min(LAST, Math.round((window.scrollY - start()) / step)));
-                if (i !== active) {
-                    active = i;
-                    cards.forEach(function (card, n) {
-                        card.classList.toggle('is-active', n === i);
-                        if (n !== i) card.classList.remove('is-loaded');
-                        if (n === i) dots[n].setAttribute('aria-current', 'step');
-                        else dots[n].removeAttribute('aria-current');
+            function draw() {
+                queued = false;
+                const screen = window.innerHeight;
+                /* Read every position first, then move things */
+                const boxes = pages.map(function (item) { return item.page.getBoundingClientRect(); });
+                pages.forEach(function (item, i) {
+                    /* 0 as the page starts to show, 1 when all of it is on screen */
+                    const box = boxes[i];
+                    let seen = (screen + 1 - box.top) / Math.min(screen, box.height);
+                    /* On a phone the picture is under the text, so count from when the picture shows */
+                    if (phone.matches) {
+                        const picture = item.art.clientHeight + screen * 0.1;
+                        seen = (screen + 1 - box.bottom + picture) / (picture + screen * 0.12);
+                    }
+                    const progress = Math.max(0, Math.min(1, seen));
+                    if (progress === item.shown) return;
+                    item.shown = progress;
+                    item.pieces.forEach(function (piece) {
+                        const from = piece.order / item.last * (1 - SHARE);
+                        const t = Math.max(0, Math.min(1, (progress - from) / SHARE));
+                        piece.el.style.transform = t === 1 ? 'none' : 'translateX(' + (item.side * AWAY * Math.pow(1 - t, 2)).toFixed(1) + 'px)';
                     });
-                    count.textContent = (i + 1) + ' of ' + cards.length;
-                }
-                const box = pin.getBoundingClientRect();
-                if (box.top < window.innerHeight * 0.55 && box.bottom > 0) cards[i].classList.add('is-loaded');
+                });
             }
 
-            /* One wheel or trackpad swipe moves one card, however hard it was. Before the first and after the last, the page scrolls as normal. */
-            window.addEventListener('wheel', function (e) {
-                if (e.ctrlKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-                const now = performance.now();
-                const size = Math.abs(e.deltaY);
-                const gap = now - lastWheel;
-                const newSwipe = gap > 120 || size > lastSize * 1.3 || (size >= 100 && size === lastSize);
-                lastWheel = now;
-                lastSize = size;
+            function queue() {
+                if (queued) return;
+                queued = true;
+                requestAnimationFrame(draw);
+            }
 
-                const at = window.scrollY - start();
-                const pinned = at >= -2 && at <= LAST * step + 2;
-                if (pinned && !wasPinned && gap < 250) lockedUntil = now + PAUSE;
-                wasPinned = pinned;
-                if (!pinned) return;
-
-                const next = active + (e.deltaY > 0 ? 1 : -1);
-                if (now < lockedUntil || !newSwipe) { e.preventDefault(); return; }
-                if (next < 0 || next > LAST) return;
-                e.preventDefault();
-                lockedUntil = now + PAUSE;
-                goTo(next);
-            }, { passive: false });
-
-            window.addEventListener('scroll', update, { passive: true });
-            window.addEventListener('resize', measure);
-            measure();
+            window.addEventListener('scroll', queue, { passive: true });
+            window.addEventListener('resize', queue);
+            window.addEventListener('load', queue);
+            draw();
         })();
     </script>
 </body>

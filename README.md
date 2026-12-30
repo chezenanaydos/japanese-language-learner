@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="mascot/panda-hello.svg" alt="The HIRAKATA panda waving hello" width="180">
+  <img src="mascot/panda-hello.svg" alt="Pada the panda waving hello" width="180">
 </p>
 
-# HIRAKATA
+# PADAIMA
 
 A website for learning Japanese, created by [Chezen Anaydos](https://github.com/chezenanaydos).
 
@@ -12,7 +12,7 @@ A website for learning Japanese, created by [Chezen Anaydos](https://github.com/
 
 ## The story
 
-A panda washes ashore on Yonaguni, the island at the far west of Japan, and has forgotten his Japanese. You learn it all again with him as he travels up the country.
+Pada the panda washes ashore on Yonaguni, the island at the far west of Japan, and has forgotten his Japanese. You learn it all again with him as he travels up the country.
 
 ## What's inside
 

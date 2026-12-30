@@ -396,7 +396,7 @@ function learnJapanHtml() {
         <header class="trip-card">
             <span class="trip-kicker">Your journey</span>
             <h1 tabindex="-1">Across Japan</h1>
-            <p>The panda washed ashore and forgot his Japanese. Travel up the country and learn it again with him.</p>
+            <p>Pada washed ashore and forgot his Japanese. Travel up the country and learn it again with him.</p>
             ${learnBar(done, unit.levels.length)}
             ${button}
         </header>
@@ -851,7 +851,7 @@ function openLearnLevel(index) {
     const dialog = document.getElementById('level-dialog');
     const again = index < done;
     const body = level.note
-        ? `<p>The panda opens the bottle. You know every letter in this note, so try to read it.</p>
+        ? `<p>Pada opens the bottle. You know every letter in this note, so try to read it.</p>
             <div class="level-paper"><span lang="ja">${level.note.jp}</span></div>
             <details class="level-answer"><summary>Check your reading</summary><p><strong>${level.note.romaji}</strong> ${level.note.en}</p></details>`
         : `<p>Read each letter out loud. Move on when you can read all five without looking at the sound below.</p>
