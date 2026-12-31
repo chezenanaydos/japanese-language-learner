@@ -432,7 +432,7 @@
                 <header class="page-header">
                     <div class="page-header-text">
                         <h1>Vocabulary <span class="accent">語彙</span></h1>
-                        <p>Look up words, keep useful sentences and learn your first kanji.</p>
+                        <p>Look up words, keep useful sentences and learn your first kanji and grammar.</p>
                     </div>
                     <div class="page-header-jp">
                         <ruby>
@@ -449,6 +449,8 @@
                         aria-controls="vocab-panel-words" aria-selected="true"><i class='bx bx-book-open'></i>Words &amp; phrases</button>
                     <button type="button" class="vocab-tab" role="tab" id="vocab-tab-kanji" data-tab="kanji"
                         aria-controls="vocab-panel-kanji" aria-selected="false" tabindex="-1"><i class='bx bx-brush'></i>Kanji</button>
+                    <button type="button" class="vocab-tab" role="tab" id="vocab-tab-grammar" data-tab="grammar"
+                        aria-controls="vocab-panel-grammar" aria-selected="false" tabindex="-1"><i class='bx bx-edit-alt'></i>Grammar</button>
                 </div>
 
                 <div class="vocab-panel" id="vocab-panel-words" role="tabpanel" aria-labelledby="vocab-tab-words">
@@ -566,6 +568,47 @@
                     </div>
                     <div class="phrase-cats" id="kanji-cats" role="group" aria-label="Kanji topics"></div>
                     <div class="kanji-card-grid" id="kanji-cards"></div>
+                </section>
+                </div>
+
+                <!-- Grammar -->
+                <div class="vocab-panel" id="vocab-panel-grammar" role="tabpanel" aria-labelledby="vocab-tab-grammar" hidden>
+                <div class="vocab-search-panel is-grammar">
+                    <div class="vocab-search-row">
+                        <div class="vocab-search-box">
+                            <i class='bx bx-search'></i>
+                            <input id="grammar-search" class="vocab-search-input" type="search"
+                                placeholder="Search a meaning, romaji or 文法…" aria-label="Search grammar"
+                                autocomplete="off" spellcheck="false" enterkeyhint="search">
+                            <button type="button" class="vocab-clear" id="grammar-clear" aria-label="Clear search"
+                                title="Clear search" hidden><i class='bx bx-x'></i></button>
+                        </div>
+                    </div>
+                    <div class="vocab-search-foot">
+                        <p class="kanji-hint">In Japanese the verb comes last. Small words called <b>particles</b> come
+                            after a noun and show its job in the sentence. The 〜 in a pattern is where your own word goes.</p>
+                        <button type="button" class="vocab-learned-filter" id="grammar-learned-filter"
+                            aria-pressed="false">
+                            <i class='bx bx-check'></i>
+                            <span>Learned only</span>
+                            <span class="vocab-learned-count" id="grammar-learned-count">0</span>
+                        </button>
+                    </div>
+                </div>
+
+                <section class="vocab-section" aria-labelledby="grammar-list-title">
+                    <div class="vocab-section-head">
+                        <div class="vocab-section-title">
+                            <span class="vocab-section-icon is-grammar"><i class='bx bx-edit-alt'></i></span>
+                            <div>
+                                <h2 id="grammar-list-title">First Grammar <span lang="ja">はじめての文法</span></h2>
+                                <p>Beginner sentence patterns, each with a short explanation and two examples.</p>
+                            </div>
+                        </div>
+                        <span class="vocab-count" id="grammar-count" aria-live="polite"></span>
+                    </div>
+                    <div class="phrase-cats" id="grammar-cats" role="group" aria-label="Grammar topics"></div>
+                    <div class="kanji-card-grid" id="grammar-cards"></div>
                 </section>
                 </div>
             </section>

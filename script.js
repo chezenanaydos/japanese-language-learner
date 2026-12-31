@@ -82,7 +82,7 @@ function initAccountMenu() {
         byId('set-romaji').checked = prefs.romaji;
         byId('set-motion').checked = prefs.motion;
     };
-    const learnedTotal = () => vocabLearned.words.size + vocabLearned.phrases.size + kanjiLearned.size + learnDoneTotal();
+    const learnedTotal = () => grammarLearned.size + vocabLearned.words.size + vocabLearned.phrases.size + kanjiLearned.size + learnDoneTotal();
     const showConfirm = show => {
         byId('reset-confirm').hidden = !show;
         byId('reset-open').hidden = show;
@@ -156,6 +156,8 @@ function initAccountMenu() {
         vocabLearned.words.clear();
         vocabLearned.phrases.clear();
         kanjiLearned.clear();
+        grammarLearned.clear();
+        saveGrammarLearned();
         saveVocabLearned();
         saveKanjiLearned();
         learnProgress = {};
@@ -163,6 +165,7 @@ function initAccountMenu() {
         initLearnPage();
         renderVocab();
         renderKanjiPage();
+        renderGrammarPage();
         showConfirm(false);
         byId('reset-note').textContent = 'Done. Everything is cleared.';
         byId('reset-open').focus();
@@ -236,9 +239,9 @@ function showPage(pageId, linkEl) {
 
 const VOCAB_TAB_KEY = 'hirakata-vocab-tab';
 
-/** Switches Vocabulary between "words" (with phrases) and "kanji". */
+/** Switches Vocabulary between "words" (with phrases), "kanji" and "grammar". */
 function showVocabTab(name) {
-    const tab = name === 'kanji' ? 'kanji' : 'words';
+    const tab = ['kanji', 'grammar'].includes(name) ? name : 'words';
     document.querySelectorAll('.vocab-tab').forEach(btn => {
         const on = btn.dataset.tab === tab;
         btn.setAttribute('aria-selected', String(on));
@@ -254,7 +257,7 @@ function initVocabTabs() {
         btn.addEventListener('click', () => showVocabTab(btn.dataset.tab));
         btn.addEventListener('keydown', ev => {
             if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
-            const next = tabs[(i + 1) % tabs.length];
+            const next = tabs[(i + (ev.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
             showVocabTab(next.dataset.tab);
             next.focus();
         });
@@ -885,6 +888,65 @@ function setupLearnCam(root) {
     }).observe(root);
 }
 
+// One letter at a time: the plain letter, then the same letter with its picture hint
+let lessonRow = [];
+let lessonAt = 0;
+
+function showLessonLetter(at) {
+    const dialog = document.getElementById('level-dialog');
+    lessonAt = Math.max(0, Math.min(lessonRow.length - 1, at));
+    const { c, r } = lessonRow[lessonAt];
+    const art = LETTER_ART[c];
+    const plain = `<svg viewBox="0 0 200 200" role="img" aria-label="${c}"><path class="letter-plain" d="${art.shape}"/></svg>`;
+    const picture = art.art
+        ? `<svg viewBox="-4 -4 208 208" role="img" aria-label="${art.hint}"><path class="letter-pale" d="${art.shape}"/><g class="letter-art">${art.art}</g></svg>` : '';
+    dialog.querySelector('.letter-stage').innerHTML = `
+        <div class="letter-pair${picture ? '' : ' is-single'}">${plain}${picture}</div>
+        <p class="letter-say">${art.word
+            ? `<span lang="ja">${c}</span> sounds like the “${art.word[1]}” in “${art.word[0]}<u>${art.word[1]}</u>${art.word[2]}”.`
+            : `<span lang="ja">${c}</span> is read “${r}”.`}</p>
+        ${art.hint ? `<p class="letter-hint">${art.hint}</p>` : ''}`;
+    dialog.querySelector('.letter-play span').textContent = c;
+    dialog.querySelector('.letter-play small').textContent = r;
+    dialog.querySelector('.letter-play').setAttribute('aria-label', `Play the sound of ${c}, ${r}`);
+    dialog.querySelector('.letter-note').textContent = '';
+    dialog.querySelectorAll('[data-letter]').forEach((b, i) => {
+        if (i === lessonAt) b.setAttribute('aria-current', 'true');
+        else b.removeAttribute('aria-current');
+    });
+    const last = lessonAt === lessonRow.length - 1;
+    const next = dialog.querySelector('[data-step="1"]');
+    const end = dialog.querySelector('.letter-end');
+    const hadFocus = document.activeElement === next;
+    dialog.querySelector('[data-step="-1"]').disabled = lessonAt === 0;
+    next.hidden = last;
+    end.hidden = !last;
+    if (last && hadFocus) end.focus();
+}
+
+// Reads a letter with the Japanese voice of the browser or device
+function speakJapanese(text) {
+    const note = document.querySelector('#level-dialog .letter-note');
+    note.textContent = '';
+    if (prefs.muted || !prefs.volume) { note.textContent = 'Sound is off. Turn it on in the account menu.'; return; }
+    const voices = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+    const voice = voices.find(v => /^ja/i.test(v.lang));
+    if (!window.speechSynthesis || (voices.length && !voice)) {
+        note.textContent = 'This browser has no Japanese voice, so the sound cannot play here.';
+        return;
+    }
+    const line = new SpeechSynthesisUtterance(text);
+    line.lang = 'ja-JP';
+    if (voice) line.voice = voice;
+    line.rate = 0.8;
+    line.volume = prefs.volume / 100;
+    line.onerror = ev => {
+        if (ev.error !== 'canceled' && ev.error !== 'interrupted') note.textContent = 'The sound could not play. Please try again.';
+    };
+    speechSynthesis.cancel();
+    speechSynthesis.speak(line);
+}
+
 function openLearnLevel(index) {
     const unit = LEARN_UNITS.find(u => u.id === learnView);
     const level = unit && unit.levels[index];
@@ -896,8 +958,18 @@ function openLearnLevel(index) {
         ? `<p>Pada opens the bottle. You know every letter in this note, so try to read it.</p>
             <div class="level-paper"><span lang="ja">${level.note.jp}</span></div>
             <details class="level-answer"><summary>Check your reading</summary><p><strong>${level.note.romaji}</strong> ${level.note.en}</p></details>`
-        : `<p>Read each letter out loud. Move on when you can read all five without looking at the sound below.</p>
-            <ul class="level-kana">${DATA.hiragana.rows[level.row].map(k => `<li><span lang="ja">${k.c}</span><small>${k.r}</small></li>`).join('')}</ul>`;
+        : `<div class="letter-tabs">${DATA.hiragana.rows[level.row].map((k, i) => `<button type="button" data-letter="${i}" lang="ja">${k.c}</button>`).join('')}</div>
+            <div class="letter-stage" aria-live="polite"></div>
+            <button type="button" class="letter-play"><i class='bx bx-volume-full' aria-hidden="true"></i><span lang="ja"></span><small></small></button>
+            <p class="letter-note" role="status"></p>`;
+    const actions = level.note
+        ? (again ? '<button type="button" class="trip-btn" data-close>Back to the island</button>'
+            : `<button type="button" class="trip-btn trip-btn--quiet" data-close>Not yet</button>
+                <button type="button" class="trip-btn" data-finish="${index}">I read it</button>`)
+        : `<button type="button" class="trip-btn trip-btn--quiet" data-step="-1">Back</button>
+                <button type="button" class="trip-btn" data-step="1">Next letter</button>
+                ${again ? '<button type="button" class="trip-btn letter-end" data-close>Back to the island</button>'
+                    : `<button type="button" class="trip-btn letter-end" data-finish="${index}">I can read these</button>`}`;
     dialog.innerHTML = `
         <header class="level-head">
             <div><small>${unit.name} · Level ${index + 1}</small><h2 id="level-title">${level.name}</h2></div>
@@ -905,12 +977,14 @@ function openLearnLevel(index) {
         </header>
         <div class="level-body">
             ${body}
-            <div class="level-actions">
-                ${again ? '<button type="button" class="trip-btn" data-close>Back to the island</button>'
-                    : `<button type="button" class="trip-btn trip-btn--quiet" data-close>Not yet</button>
-                       <button type="button" class="trip-btn" data-finish="${index}">${level.note ? 'I read it' : 'I can read these'}</button>`}
+            <div class="level-actions${level.note ? '' : ' is-steps'}">
+                ${actions}
             </div>
         </div>`;
+    if (!level.note) {
+        lessonRow = DATA.hiragana.rows[level.row];
+        showLessonLetter(0);
+    }
     dialog.showModal();
 }
 
@@ -955,11 +1029,53 @@ function setupLearnPage() {
     });
     dialog.addEventListener('click', ev => {
         const finish = ev.target.closest('[data-finish]');
-        if (finish) finishLearnLevel(Number(finish.dataset.finish));
+        const step = ev.target.closest('[data-step]');
+        const letter = ev.target.closest('[data-letter]');
+        if (step) showLessonLetter(lessonAt + Number(step.dataset.step));
+        else if (letter) showLessonLetter(Number(letter.dataset.letter));
+        else if (ev.target.closest('.letter-play')) speakJapanese(lessonRow[lessonAt].c);
+        else if (finish) finishLearnLevel(Number(finish.dataset.finish));
         else if (ev.target === dialog || ev.target.closest('[data-close]')) dialog.close();
     });
+    if (window.speechSynthesis) speechSynthesis.getVoices();   // starts loading the voice list
+    dialog.addEventListener('close', () => { if (window.speechSynthesis) speechSynthesis.cancel(); });
     initLearnPage();
 }
+
+// Letter shapes (M PLUS Rounded 1c) on a 200 x 200 grid. Letters with a picture hint also have
+// the English word that carries the sound: [before, sound, after]. All pictures are original.
+const LETTER_ART = {
+    'あ': { shape: 'M112 105Q112 104 112 104Q112 103 111 103Q106 103 98 104Q96 104 96 106L96 128Q96 128 96 128Q97 129 97 128Q106 118 112 105M50 135Q50 148 60 149Q61 149 62 149Q62 148 62 147L62 117Q62 116 61 117Q50 125 50 135M112 71Q148 71 167 87Q186 102 186 129Q186 150 173 166Q161 181 139 188Q134 190 130 187Q126 185 125 180L121 170Q120 166 122 161Q124 157 129 155Q138 151 144 144Q150 137 150 129Q150 120 146 115Q146 114 145 114Q145 114 144 115Q130 147 107 164Q84 181 58 181Q38 181 26 170Q14 158 14 139Q14 119 26 103Q38 88 61 79Q62 79 62 77L62 63Q62 61 60 61L35 61Q31 61 27 58Q24 54 24 50L24 43Q24 38 27 35Q31 31 35 31L60 31Q62 31 62 29L62 23Q62 18 65 15Q69 11 73 11L85 11Q89 11 93 15Q96 18 96 23L96 29Q96 31 98 31L165 31Q169 31 173 35Q176 38 176 43L176 50Q176 54 173 58Q169 61 165 61L98 61Q96 61 96 63L96 70Q96 72 98 72Q104 71 112 71', word: ["y","a","rn"], hint: "A ball of yarn with two knitting needles.",
+        art: '<path class="w" d="M99 74C146 68 183 90 183 129C183 166 148 186 100 186C52 186 17 170 17 134C17 98 55 78 99 74z"/><path d="M124 74C118 116 86 158 42 176M148 82C144 128 112 166 72 184M80 82C76 112 78 140 88 166M62 88C58 116 60 144 70 170M150 104C166 128 160 156 128 172"/><path class="n" d="M80 18V80M36 47H164"/><path class="k" d="M80 20V78M38 47H162"/><circle class="r" cx="80" cy="15" r="9"/><circle class="r" cx="32" cy="47" r="9"/><path d="M148 178Q168 196 188 184"/>' },
+    'い': { shape: 'M133 27L146 24Q151 22 155 24Q160 26 161 31Q182 81 184 143Q184 148 181 151Q177 155 173 155L157 155Q153 155 149 151Q146 148 146 143Q144 90 126 41Q125 37 127 33Q129 29 133 27M105 105L115 109Q120 110 122 115Q124 119 122 123Q111 149 96 163Q81 177 66 177Q48 177 32 153Q16 129 16 95Q16 64 24 34Q25 29 29 26Q33 23 38 24L53 25Q57 26 60 30Q62 33 61 38Q54 68 54 95Q54 104 56 113Q57 121 59 127Q62 132 64 135Q67 139 69 139Q72 139 78 132Q83 124 90 111Q92 107 96 105Q100 103 105 105', word: ["l","ea","f"], hint: "Two leaves, one long and one short.",
+        art: '<path class="g" d="M42 14C62 40 54 80 58 108C62 138 72 146 82 124C88 110 96 102 124 104C120 146 96 182 68 180C26 174 12 100 20 62C24 42 32 26 42 14z"/><path d="M42 40C32 96 40 142 68 160C84 160 98 142 106 122M37 78L52 70M37 78L24 68M40 108L55 100M40 108L24 100M50 138L62 130M50 138L34 134"/><path class="g" d="M140 14C168 34 190 98 178 168C156 154 144 126 143 96C142 66 126 46 140 14z"/><path d="M144 38C158 76 168 116 176 150M154 70L148 56M154 70L166 60M163 100L150 88M163 100L176 90M170 126L156 116"/>' },
+    'う': { shape: 'M114 67Q145 67 161 79Q178 91 178 113Q178 173 73 184Q68 184 65 181Q61 178 60 174L58 163Q58 158 61 155Q63 151 68 150Q107 145 123 137Q140 128 140 115Q140 108 133 104Q127 101 112 101Q88 101 39 111Q34 112 30 110Q26 107 25 103L22 92Q21 87 24 83Q26 79 31 78Q78 67 114 67M63 16Q102 20 139 21Q143 21 147 24Q150 28 150 32L150 43Q150 48 146 52Q143 55 138 55Q99 54 59 49Q55 49 52 45Q49 41 49 37L50 26Q51 21 55 19Q59 16 63 16', word: ["m","oo","n"], hint: "A sleepy moon under a small cloud.",
+        art: '<path class="y" d="M22 98C62 64 122 54 156 76C190 100 186 146 144 168C120 181 92 186 62 178C104 168 140 146 140 122C140 96 88 96 22 98z"/><path d="M146 98q7 7 14 1M160 122q7 6 13 -1M146 138q8 4 12 -3"/><path class="w" d="M58 56C38 56 38 34 56 34C58 16 82 10 94 22C106 12 126 16 128 30C148 26 160 40 152 50C148 58 138 57 132 57z"/><path class="y" d="M50 128l4 9l9 1l-7 6l2 9l-8 -5l-8 5l2 -9l-7 -6l9 -1z"/>' },
+    'え': { shape: 'M179 160L181 169Q182 174 179 178Q176 182 172 183Q161 184 151 184Q130 184 120 179Q109 173 107 160Q105 152 103 149Q101 146 99 146Q96 146 88 151Q81 156 44 180Q40 183 35 182Q31 181 28 177L21 168Q19 164 19 159Q20 155 24 152L113 95Q114 95 114 95Q114 94 113 94L42 94Q37 94 34 91Q31 88 31 83L31 74Q31 69 34 66Q37 62 42 62L153 62Q158 62 161 66Q165 69 165 74L165 88Q165 100 155 106L128 124L128 124Q131 124 134 128Q137 132 139 138Q141 147 143 149Q146 151 155 151Q158 151 165 151Q170 150 174 153Q178 155 179 160M62 16Q101 20 137 20Q142 20 145 24Q149 27 149 32L149 42Q149 47 145 50Q142 53 137 53Q98 52 58 48Q53 47 50 44Q47 40 48 35L49 26Q50 21 54 18Q57 15 62 16', word: ["","e","xit"], hint: "The running person on an exit sign.",
+        art: '<circle class="w" cx="98" cy="36" r="21"/><path d="M108 36v4M114 47q-6 3 -9 0"/><path class="r" d="M74 30C74 6 118 4 122 24L148 28Q150 34 144 36Z"/><path class="g" d="M42 64H150Q164 64 164 78Q163 92 146 101L122 120Q138 122 142 148H168Q180 149 180 165Q180 181 166 181H134Q116 180 112 164L106 147Q100 142 92 149L44 182Q32 186 24 170Q18 158 28 151L108 95H44Q32 94 32 79Q32 65 42 64z"/><path d="M60 64V95M160 148V181M28 151L46 181"/>' },
+    'お': { shape: 'M63 145L63 123Q63 122 62 122Q62 122 61 122Q45 128 45 140Q45 145 49 149Q53 153 57 153Q61 153 62 151Q63 150 63 145M101 82L105 82Q134 82 153 96Q171 111 171 132Q171 176 124 186Q120 187 116 184Q111 182 110 177L108 167Q107 162 109 158Q112 155 116 153Q126 151 130 146Q134 141 134 134Q134 126 126 121Q118 116 105 116L101 116Q99 116 99 118L99 148Q99 170 91 178Q83 186 61 186Q39 186 24 173Q9 160 9 140Q9 122 23 108Q36 94 61 87Q63 87 63 85L63 67Q63 66 61 66L30 66Q26 66 22 62Q19 59 19 54L19 47Q19 43 22 39Q26 36 30 36L61 36Q63 36 63 34L63 25Q63 21 66 17Q70 14 74 14L88 14Q92 14 96 17Q99 21 99 25L99 34Q99 36 101 36L126 36Q130 36 134 39Q137 43 137 47L137 54Q137 59 134 62Q130 66 126 66L101 66Q99 66 99 67L99 80Q99 82 101 82M189 67Q192 71 190 75Q189 80 185 82L179 85Q175 87 170 86Q166 85 163 80Q156 67 147 53Q144 49 145 44Q146 39 150 37L156 34Q160 31 165 32Q169 33 172 37Q180 51 189 67', word: ["gh","o","st"], hint: "A little ghost in a headband, with its blue flame.",
+        art: '<path class="w" d="M80 10C112 10 126 34 130 62C134 82 178 96 174 138C173 152 170 164 164 176Q146 192 134 174Q118 196 100 176Q82 196 64 176Q46 194 28 172C6 150 10 116 26 102C34 92 32 78 34 62C38 32 52 10 80 10z"/><path class="o" d="M22 38H134Q139 50 134 62H22Q17 50 22 38z"/><path class="o" d="M58 63L79 20L100 63z"/><ellipse class="f" cx="62" cy="104" rx="8" ry="12"/><ellipse class="f" cx="108" cy="104" rx="8" ry="12"/><path d="M77 124q8 9 16 0"/><path class="b" d="M164 20C166 36 176 34 178 24C194 42 200 62 190 76C180 88 162 84 158 68C156 52 166 44 164 20z"/><path d="M178 74C170 68 174 60 180 54"/>' },
+    'か': { shape: 'M76 49L83 49Q94 49 100 49Q105 49 112 50Q119 51 121 52Q123 53 127 57Q130 62 131 65Q131 68 132 77Q133 86 133 93Q133 100 133 115Q133 155 124 172Q114 189 95 189Q82 189 62 184Q58 183 55 179Q53 174 54 170L56 160Q58 155 62 153Q66 151 70 152Q83 155 87 155Q95 155 95 109Q95 88 94 84Q92 81 83 81L69 81Q68 81 67 82Q56 131 39 180Q37 185 33 187Q29 189 24 187L15 184Q11 183 9 179Q6 175 8 170Q22 127 33 83Q33 81 31 81L19 81Q14 81 11 77Q7 74 7 69L7 60Q7 56 11 52Q14 49 19 49L38 49Q40 49 40 47Q41 40 44 22Q45 17 49 14Q53 11 58 11L68 12Q72 13 75 16Q78 20 78 24Q76 36 74 47Q74 49 76 49M169 48Q182 85 192 126Q194 130 191 134Q189 138 184 139L171 143Q167 144 163 141Q159 139 158 134Q148 98 134 56Q133 52 135 48Q137 44 141 43L154 40Q159 38 163 41Q167 43 169 48' },
+    'き': { shape: 'M138 68L170 67Q175 67 178 70Q182 73 182 78L182 85Q182 89 179 93Q176 97 171 97Q164 97 150 98Q148 98 149 99Q154 109 158 116Q160 120 159 124Q158 128 154 130L136 137Q126 141 115 138Q102 133 90 133Q66 133 66 143Q66 150 75 153Q84 156 108 156Q122 156 145 154Q149 153 153 156Q157 159 157 163L159 172Q159 177 156 180Q153 184 149 185Q128 187 108 187Q67 187 47 176Q28 165 28 143Q28 126 44 115Q60 105 90 105Q103 105 114 107L114 107L114 107Q114 106 113 104Q112 102 111 100Q110 99 109 99Q73 100 29 100Q24 100 21 97Q18 93 18 89L18 82Q18 77 21 74Q24 70 29 70Q60 70 99 69Q100 69 100 67Q100 67 99 65Q99 63 99 62Q98 61 97 61Q49 62 39 62Q34 62 31 59Q28 55 28 50L28 43Q28 39 31 35Q34 32 39 32Q56 32 92 31Q94 31 93 29Q93 29 93 28Q93 26 93 26Q92 21 96 18Q99 14 103 14L117 13Q121 13 125 16Q128 19 129 24Q129 24 129 26Q129 27 129 28Q129 30 131 30Q153 29 164 28Q169 28 172 31Q176 35 176 39L176 46Q176 51 173 55Q170 58 165 58Q156 59 136 60Q135 60 135 61Q135 62 136 64Q136 66 136 66Q137 68 138 68' },
+    'く': { shape: 'M160 157Q164 160 165 165Q165 169 162 173L153 183Q150 187 145 188Q140 188 136 185Q108 164 75 141Q55 128 48 121Q41 115 38 110Q35 105 35 96Q35 83 42 76Q48 69 75 52Q106 33 132 15Q136 12 141 13Q145 13 148 17L157 29Q159 33 159 37Q158 42 154 44Q130 61 99 80Q87 88 83 91Q79 94 79 96Q79 98 83 101Q86 104 97 112Q132 135 160 157' },
+    'け': { shape: 'M162 52L175 52Q179 52 183 55Q186 58 186 63L186 72Q186 77 183 80Q179 84 175 84L162 84Q160 84 160 85L160 102Q160 139 149 156Q138 173 107 183Q102 184 98 182Q94 180 92 175L88 164Q86 160 88 156Q90 152 95 150Q114 144 119 136Q124 127 124 102L124 85Q124 84 122 84L83 84Q79 84 75 80Q72 77 72 72L72 63Q72 58 75 55Q79 52 83 52L122 52Q124 52 124 50L124 27Q124 22 127 19Q131 16 135 16L149 16Q153 16 157 19Q160 22 160 27L160 50Q160 52 162 52M35 19L50 20Q55 21 57 25Q60 28 59 33Q52 64 52 102Q52 139 59 170Q60 175 57 179Q55 182 50 183L35 184Q30 185 26 182Q22 179 21 175Q14 140 14 102Q14 63 21 29Q22 24 26 21Q30 18 35 19' },
+    'こ': { shape: 'M54 20L154 20Q158 20 162 23Q165 27 165 31L165 42Q165 46 162 50Q158 53 154 53L54 53Q50 53 46 50Q43 46 43 42L43 31Q43 27 46 23Q50 20 54 20M172 147L175 159Q176 163 173 168Q171 172 166 173Q131 180 103 180Q66 180 46 167Q25 155 25 134Q25 123 31 113Q36 102 50 88Q53 84 58 84Q63 84 67 87L77 93Q80 96 81 100Q81 105 78 108Q64 123 64 130Q64 137 74 142Q83 146 103 146Q127 146 159 139Q164 138 167 140Q171 143 172 147' },
+    'さ': { shape: 'M137 35L170 33Q175 33 178 36Q182 40 182 44L182 53Q182 58 179 62Q176 65 171 65Q166 66 157 66Q147 66 142 66Q140 66 141 68Q145 85 156 103Q158 107 157 111Q155 115 151 117L137 123Q128 127 117 123Q103 117 88 117Q77 117 71 121Q66 125 66 133Q66 143 76 149Q86 155 106 155Q119 155 144 151Q149 150 153 153Q157 155 158 160L160 170Q161 174 158 178Q155 182 151 183Q127 187 106 187Q68 187 48 172Q28 157 28 131Q28 110 43 97Q58 85 86 85Q97 85 109 88L110 88L110 87Q106 79 104 69Q104 68 102 68Q53 69 29 69Q24 69 21 65Q18 62 18 57L18 48Q18 44 21 40Q24 37 29 37Q59 37 97 36Q99 36 99 34L98 26Q98 21 101 18Q104 15 109 14L122 13Q127 13 130 16Q134 20 134 24Q134 29 135 33Q135 35 137 35' },
+    'し': { shape: 'M154 99L167 104Q171 106 173 110Q175 114 173 118Q159 153 138 168Q117 184 90 184Q65 184 52 177Q38 170 32 153Q26 136 26 104Q26 67 28 27Q28 23 32 19Q35 16 40 16L56 17Q61 17 64 20Q67 24 67 28Q65 66 65 104Q65 122 67 132Q70 141 75 145Q80 148 90 148Q104 148 116 138Q128 128 139 105Q141 101 146 99Q150 97 154 99' },
+    'す': { shape: 'M79 114Q83 118 89 118Q95 118 99 114Q103 111 103 106Q103 100 99 97Q95 94 89 94Q83 94 79 97Q75 100 75 106Q75 111 79 114M138 30L177 30Q181 30 185 33Q188 36 188 41L188 48Q188 53 185 56Q181 60 177 60L138 60Q136 60 136 61L136 94Q136 95 137 97Q143 110 143 124Q143 153 126 168Q110 184 71 188Q66 189 63 186Q59 183 58 178L56 169Q55 164 58 161Q61 157 65 157Q81 155 89 153Q96 151 100 149Q103 147 105 143Q105 143 105 143Q105 142 105 142L105 142L105 142Q94 146 84 146Q64 146 52 135Q40 124 40 106Q40 87 52 76Q65 66 86 66Q92 66 99 68L100 68Q100 68 100 67L100 61Q100 60 98 60L23 60Q19 60 15 56Q12 53 12 48L12 41Q12 36 15 33Q19 30 23 30L98 30Q100 30 100 28L100 23Q100 18 103 15Q107 12 111 12L125 12Q129 12 133 15Q136 18 136 23L136 28Q136 30 138 30' },
+    'せ': { shape: 'M176 43Q181 43 184 47Q188 50 188 54L188 64Q188 68 185 72Q182 75 177 75L164 76Q162 76 162 78L162 107Q162 123 155 130Q148 137 134 137Q123 137 103 133Q99 132 96 128Q93 124 94 120L96 109Q97 105 101 102Q105 99 109 100Q118 101 122 101Q125 101 126 100Q127 99 127 94L127 79Q127 77 126 77Q120 77 111 78Q101 78 93 78Q85 78 78 78Q76 78 76 80L76 134Q76 143 78 146Q81 150 87 152Q93 153 108 153Q130 153 156 150Q161 150 164 153Q168 156 168 160L169 171Q170 176 167 179Q164 183 159 183Q131 186 108 186Q80 186 66 181Q52 177 46 166Q40 155 40 134L40 81Q40 79 39 79Q36 79 31 79Q25 79 23 79Q18 79 15 76Q12 72 12 68L12 58Q12 54 15 50Q18 47 23 47Q26 47 31 47Q36 47 39 47Q40 47 40 45L40 29Q40 25 44 21Q47 18 52 18L65 18Q69 18 73 21Q76 25 76 29L76 45Q76 46 78 46Q85 46 93 46Q101 46 111 46Q120 45 126 45Q127 45 127 43L127 25Q127 21 131 17Q134 14 139 14L151 14Q155 14 159 17Q162 21 162 25L162 42Q162 44 164 44Q166 44 170 44Q174 44 176 43' },
+    'そ': { shape: 'M186 84L186 94Q187 98 183 102Q180 106 176 106L126 109Q124 109 123 110Q114 116 109 123Q104 130 104 136Q104 143 110 147Q117 150 132 150Q145 150 159 148Q163 147 167 150Q171 153 171 157L173 168Q173 173 170 176Q168 180 163 181Q150 183 132 183Q64 183 64 141Q64 125 77 113Q77 113 77 113Q77 112 77 112L26 116Q22 117 18 113Q14 110 14 106L14 96Q14 92 17 88Q20 84 24 84Q47 82 64 75Q80 67 106 50L106 49Q106 49 106 49L55 49Q51 49 47 46Q44 42 44 38L44 28Q44 24 47 20Q51 17 55 17L155 17Q159 17 163 20Q166 24 166 28L166 38Q166 43 163 48Q161 52 156 55Q132 70 117 78Q117 78 117 78Q117 78 117 78L174 74Q178 73 182 77Q186 80 186 84' },
+    'た': { shape: 'M169 74Q173 74 177 77Q180 81 180 85L180 94Q180 98 177 102Q174 105 169 105Q143 105 110 108Q105 108 101 105Q98 102 97 98L97 89Q97 85 100 81Q103 77 108 77Q142 74 169 74M183 161L184 171Q184 176 182 179Q179 183 174 184Q158 186 143 186Q114 186 96 175Q79 164 79 147Q79 136 89 125Q96 117 108 121L116 124Q119 125 120 129Q121 133 118 136Q115 140 115 143Q115 148 122 151Q129 154 143 154Q158 154 170 152Q175 151 178 154Q182 157 183 161M142 66L82 66Q80 66 80 68Q69 126 53 178Q51 183 47 185Q43 188 38 187L24 183Q20 182 17 179Q15 175 17 170Q32 122 43 68Q43 66 42 66L31 66Q26 66 23 63Q19 59 19 55L19 45Q19 41 23 37Q26 34 31 34L48 34Q49 34 50 32Q50 31 51 28Q51 25 51 23Q52 19 56 16Q60 13 64 13L78 14Q83 14 85 18Q88 22 87 26Q87 27 87 29Q87 31 86 32Q86 34 88 34L142 34Q146 34 150 37Q153 41 153 45L153 55Q153 59 150 63Q146 66 142 66' },
+    'ち': { shape: 'M97 35L171 35Q175 35 179 38Q182 42 182 46L182 55Q182 60 179 63Q175 67 171 67L90 67Q89 67 88 69Q85 80 83 86L83 87L83 87Q100 83 114 83Q142 83 157 96Q172 109 172 133Q172 157 151 172Q131 187 96 187Q76 187 55 183Q50 182 48 178Q45 174 46 170L48 160Q49 155 53 153Q57 150 61 151Q81 155 96 155Q114 155 124 148Q134 142 134 131Q134 115 112 115Q92 115 75 124Q64 130 54 126L43 121Q38 119 37 115Q35 111 37 107Q47 84 51 69Q52 67 50 67L29 67Q25 67 21 63Q18 60 18 55L18 46Q18 42 21 38Q25 35 29 35L57 35Q59 35 59 33Q60 27 61 24Q61 19 65 16Q69 13 73 13L87 14Q91 15 94 18Q97 21 97 26Q97 27 96 30Q96 32 96 33Q95 35 97 35' },
+    'つ': { shape: 'M107 26Q185 26 185 91Q185 131 155 152Q126 173 62 174Q57 175 54 171Q50 168 50 163L49 150Q49 145 52 142Q55 139 59 138Q91 138 110 132Q129 127 136 118Q144 109 144 95Q144 78 134 70Q125 63 103 63Q83 63 32 73Q27 74 23 72Q20 69 19 65L15 51Q14 46 17 42Q19 38 24 37Q80 26 107 26' },
+    'て': { shape: 'M172 21Q176 21 180 24Q183 27 184 32L184 43Q184 48 181 51Q178 55 173 55Q135 59 115 73Q96 87 96 107Q96 124 107 134Q119 144 138 144Q144 144 150 143Q155 143 158 146Q162 148 163 153L164 165Q165 170 162 174Q159 177 154 178Q145 179 136 179Q99 179 77 161Q55 142 55 111Q55 98 63 83Q71 68 84 58Q85 58 85 57Q85 57 84 57Q56 58 27 58Q23 58 19 55Q16 51 16 47L16 36Q16 31 19 28Q23 24 27 24Q105 24 172 21' },
+    'と': { shape: 'M171 155L172 167Q173 172 170 175Q167 179 162 180Q134 184 102 184Q28 184 28 132Q28 106 55 86Q57 85 56 83Q50 57 46 31Q45 27 48 23Q50 19 55 18L71 16Q76 15 80 18Q84 21 85 25Q89 49 93 64Q93 66 95 65Q120 55 155 47Q159 46 163 48Q167 51 168 55L170 67Q171 72 169 76Q166 80 162 81Q115 92 91 105Q68 119 68 130Q68 140 76 145Q84 150 102 150Q129 150 158 146Q163 145 167 148Q170 151 171 155' },
+    'な': { shape: 'M109 158Q116 158 119 155Q122 151 123 140Q123 138 121 138Q115 134 109 134Q101 134 97 138Q93 141 93 146Q93 152 97 155Q101 158 109 158M179 39Q184 39 187 43Q190 47 189 52L188 61Q187 66 184 69Q180 71 175 71Q166 70 160 69Q159 69 159 71L159 123Q159 125 160 126Q171 133 184 146Q188 150 188 154Q188 159 185 163L178 170Q175 173 170 174Q166 174 162 171Q161 170 159 168Q157 166 156 165Q155 164 154 165Q143 188 109 188Q84 188 70 177Q57 166 57 146Q57 127 70 116Q84 104 109 104Q115 104 121 106Q123 106 123 105L123 48Q123 43 126 40Q129 36 134 37Q159 37 179 39M97 68L73 68Q72 68 71 70Q59 117 45 157Q43 161 39 163Q34 165 30 164L18 160Q14 158 12 154Q10 150 11 146Q26 105 35 70Q36 68 34 68L24 68Q19 68 16 65Q13 62 13 57L13 48Q13 43 16 40Q19 36 24 36L42 36Q44 36 44 35Q46 26 47 21Q48 17 52 14Q56 11 61 12L72 13Q77 14 80 17Q82 21 81 26Q81 27 80 30Q80 33 79 35Q79 36 81 36L97 36Q102 36 105 40Q109 43 109 48L109 57Q109 62 105 65Q102 68 97 68' },
+    'に': { shape: 'M101 29L165 29Q169 29 173 32Q176 36 176 40L176 51Q176 55 173 59Q169 62 165 62L101 62Q96 62 93 59Q89 55 89 51L89 40Q89 36 93 32Q96 29 101 29M40 17L55 19Q60 19 62 23Q65 27 64 31Q57 63 57 100Q57 137 64 169Q65 173 62 177Q60 181 55 181L40 183Q36 183 32 180Q28 178 27 173Q19 139 19 100Q19 61 27 27Q28 22 32 19Q36 17 40 17M179 149L181 160Q181 165 179 168Q176 172 171 173Q153 177 133 177Q104 177 88 165Q71 154 71 134Q71 127 76 117Q80 107 88 97Q91 94 96 93Q101 93 105 96L113 102Q117 105 117 109Q118 114 115 118Q108 126 108 131Q108 137 114 140Q120 143 133 143Q148 143 166 140Q171 139 174 142Q178 145 179 149' },
+    'ぬ': { shape: 'M146 151Q147 149 145 148Q142 146 138 146Q135 146 133 148Q130 150 130 153Q130 155 132 157Q134 159 136 159Q143 159 146 151M93 73Q93 72 92 72Q92 71 92 71Q83 73 75 76Q74 76 74 78Q76 85 80 97Q80 98 81 98Q81 98 81 98Q89 82 93 73M48 145Q52 145 58 137Q59 135 59 134Q53 117 48 102Q48 102 47 102Q47 102 47 102Q42 112 42 123Q42 129 43 135Q44 140 45 142Q47 145 48 145M183 145Q189 153 190 153Q192 157 192 162Q191 167 187 170L180 176Q177 178 173 178Q169 177 167 174Q166 173 165 174Q152 187 136 187Q121 187 110 177Q100 168 100 153Q100 138 111 128Q121 119 138 119Q144 119 148 119Q150 120 150 118L150 111Q150 100 145 92Q139 83 130 78Q128 77 128 78Q107 129 86 155Q65 181 48 181Q30 181 19 166Q8 151 8 123Q8 86 34 62Q35 61 35 59Q34 57 32 49Q30 40 29 36Q28 31 30 27Q33 23 37 22L47 20Q52 19 56 21Q60 24 61 29Q61 31 62 35Q64 40 64 41Q64 43 66 43Q83 37 102 37L105 37Q106 37 107 35L111 22Q113 18 117 15Q121 13 125 14L137 16Q141 16 144 20Q146 24 145 29Q144 31 143 36Q141 41 141 42Q140 44 142 44Q162 53 174 71Q186 89 186 111Q186 127 182 141Q182 143 183 145' },
+    'ね': { shape: 'M144 139Q145 138 144 137Q137 130 130 130Q123 130 120 133Q116 136 116 140Q116 145 119 148Q123 151 128 151Q135 151 139 149Q142 146 144 139M182 136Q184 138 186 141Q189 145 190 146Q192 150 192 155Q191 159 188 163L181 168Q178 171 174 171Q169 170 167 167Q166 165 165 167Q150 181 128 181Q108 181 96 170Q84 159 84 141Q84 123 96 112Q108 101 128 101Q138 101 146 104Q147 105 147 104Q147 80 143 73Q138 66 126 66Q118 66 108 73Q97 79 79 96Q78 97 78 98L78 176Q78 180 75 184Q71 187 67 187L56 187Q51 187 48 184Q44 180 44 176L44 133Q44 133 44 133Q43 132 43 133L36 141Q33 144 28 144Q23 145 20 141L12 134Q8 130 8 126Q8 121 11 117Q29 97 43 83Q44 82 44 80L44 71Q44 69 42 69L22 69Q17 69 14 66Q10 62 10 58L10 50Q10 46 14 42Q17 39 22 39L42 39Q44 39 44 37L44 24Q44 20 48 16Q51 13 56 13L67 13Q71 13 75 16Q78 20 78 24L78 49Q78 51 80 50Q105 31 128 31Q158 31 171 48Q184 65 184 107Q184 122 182 133Q181 135 182 136' },
+    'の': { shape: 'M50 131Q55 142 58 142Q61 142 65 134Q69 127 74 107Q79 88 84 59Q84 58 84 58Q83 57 83 57Q65 63 56 77Q46 90 46 110Q46 121 50 131M108 20Q143 20 167 42Q190 65 190 100Q190 132 175 153Q159 174 133 180Q128 181 124 178Q120 175 119 171L117 159Q116 154 118 150Q121 147 125 145Q154 135 154 100Q154 84 146 72Q138 61 124 56Q122 55 122 57Q116 94 110 118Q103 142 95 155Q87 168 78 173Q70 178 58 178Q40 178 25 158Q10 138 10 110Q10 70 37 45Q64 20 108 20' }
+};
 
 // =============================================
 //  LETTER DATA
@@ -3537,6 +3653,246 @@ function initKanjiPage() {
     renderKanjiPage();
 }
 
+// =============================================
+//  GRAMMAR (a tab of Vocabulary)
+// =============================================
+const GRAMMAR_CATS = [
+    { id: 'all',       title: 'All',            icon: '全', theme: 'all' },
+    { id: 'sentences', title: 'Basic sentences', icon: '文', theme: 'learning' },
+    { id: 'particles', title: 'Particles',      icon: '助', theme: 'shopping' },
+    { id: 'verbs',     title: 'Verbs',          icon: '動', theme: 'travel' },
+    { id: 'describe',  title: 'Describing',     icon: '形', theme: 'eating' },
+    { id: 'asking',    title: 'Asking',         icon: '問', theme: 'greetings' }
+];
+
+// [id, topic, pattern, romaji, meaning, explanation, examples: [Japanese, kana, romaji, English]]
+const GRAMMAR_LIST = [
+    ['desu', 'sentences', 'A は B です', 'A wa B desu', 'A is B', 'は marks what you are talking about. It is written “ha” but read “wa” here. です ends the sentence politely.', [
+        ['私は学生です。', 'わたしはがくせいです。', 'Watashi wa gakusei desu.', 'I am a student.'],
+        ['これは水です。', 'これはみずです。', 'Kore wa mizu desu.', 'This is water.']]],
+    ['janai', 'sentences', 'A は B じゃないです', 'A wa B ja nai desu', 'A is not B', 'Swap です for じゃないです to say something is not so. ではありません means the same and is more formal.', [
+        ['私は先生じゃないです。', 'わたしはせんせいじゃないです。', 'Watashi wa sensei ja nai desu.', 'I am not a teacher.'],
+        ['今日は月曜日じゃないです。', 'きょうはげつようびじゃないです。', 'Kyou wa getsuyoubi ja nai desu.', 'Today is not Monday.']]],
+    ['deshita', 'sentences', 'A は B でした', 'A wa B deshita', 'A was B', 'でした is the past of です. Use it after nouns and な-adjectives.', [
+        ['昨日は休みでした。', 'きのうはやすみでした。', 'Kinou wa yasumi deshita.', 'Yesterday was a day off.'],
+        ['父は医者でした。', 'ちちはいしゃでした。', 'Chichi wa isha deshita.', 'My father was a doctor.']]],
+    ['kore', 'sentences', 'これ・それ・あれ', 'kore / sore / are', 'this / that / that over there', 'これ is near you, それ is near the listener, and あれ is far from both. Before a noun, use この, その and あの.', [
+        ['それは何ですか。', 'それはなんですか。', 'Sore wa nan desu ka?', 'What is that?'],
+        ['この本は新しいです。', 'このほんはあたらしいです。', 'Kono hon wa atarashii desu.', 'This book is new.']]],
+    ['aru-iru', 'sentences', '〜があります・います', '~ ga arimasu / imasu', 'there is / there are', 'Use あります for things and plants, and います for people and animals.', [
+        ['駅の前に店があります。', 'えきのまえにみせがあります。', 'Eki no mae ni mise ga arimasu.', 'There is a shop in front of the station.'],
+        ['庭に猫がいます。', 'にわにねこがいます。', 'Niwa ni neko ga imasu.', 'There is a cat in the garden.']]],
+    ['kara-because', 'sentences', '〜から、…', '~ kara, …', 'because, so', 'The reason comes first, then から, then the result.', [
+        ['暑いですから、水を飲みます。', 'あついですから、みずをのみます。', 'Atsui desu kara, mizu o nomimasu.', 'It is hot, so I will drink water.'],
+        ['時間がないですから、タクシーで行きます。', 'じかんがないですから、タクシーでいきます。', 'Jikan ga nai desu kara, takushii de ikimasu.', 'I have no time, so I will go by taxi.']]],
+    ['ga-but', 'sentences', '〜が、…', '~ ga, …', 'but', 'At the end of the first half, が joins two sentences that contrast.', [
+        ['日本語は難しいですが、楽しいです。', 'にほんごはむずかしいですが、たのしいです。', 'Nihongo wa muzukashii desu ga, tanoshii desu.', 'Japanese is difficult, but fun.'],
+        ['肉は食べますが、魚は食べません。', 'にくはたべますが、さかなはたべません。', 'Niku wa tabemasu ga, sakana wa tabemasen.', 'I eat meat, but I do not eat fish.']]],
+
+    ['ga', 'particles', '〜が', '~ ga', 'marks who or what does it', 'が points at the subject, often as new information or as the answer to “who?” or “what?”.', [
+        ['雨が降っています。', 'あめがふっています。', 'Ame ga futte imasu.', 'It is raining.'],
+        ['誰が来ましたか。', 'だれがきましたか。', 'Dare ga kimashita ka?', 'Who came?']]],
+    ['o', 'particles', '〜を', '~ o', 'marks what the action is done to', 'を comes after the thing you eat, read, buy and so on. It is read “o”.', [
+        ['パンを食べます。', 'パンをたべます。', 'Pan o tabemasu.', 'I eat bread.'],
+        ['本を読みます。', 'ほんをよみます。', 'Hon o yomimasu.', 'I read a book.']]],
+    ['ni', 'particles', '〜に', '~ ni', 'to, at, in, on', 'に marks where you are going, where something is, or the time something happens.', [
+        ['七時に起きます。', 'しちじにおきます。', 'Shichiji ni okimasu.', 'I get up at seven.'],
+        ['学校に行きます。', 'がっこうにいきます。', 'Gakkou ni ikimasu.', 'I go to school.']]],
+    ['e', 'particles', '〜へ', '~ e', 'towards, to', 'へ marks the direction of travel. It is written “he” but read “e”. に also works for a destination.', [
+        ['日本へ行きます。', 'にほんへいきます。', 'Nihon e ikimasu.', 'I am going to Japan.'],
+        ['家へ帰ります。', 'いえへかえります。', 'Ie e kaerimasu.', 'I am going home.']]],
+    ['de', 'particles', '〜で', '~ de', 'at, in; by, with', 'で marks where an action happens, or what you use to do it.', [
+        ['図書館で勉強します。', 'としょかんでべんきょうします。', 'Toshokan de benkyou shimasu.', 'I study at the library.'],
+        ['電車で行きます。', 'でんしゃでいきます。', 'Densha de ikimasu.', 'I go by train.']]],
+    ['to', 'particles', '〜と', '~ to', 'and; with', 'と joins nouns into a full list, or shows who you do something with. It does not join sentences.', [
+        ['犬と猫がいます。', 'いぬとねこがいます。', 'Inu to neko ga imasu.', 'There is a dog and a cat.'],
+        ['友達と話します。', 'ともだちとはなします。', 'Tomodachi to hanashimasu.', 'I talk with a friend.']]],
+    ['mo', 'particles', '〜も', '~ mo', 'also, too', 'も takes the place of は, が or を.', [
+        ['私も行きます。', 'わたしもいきます。', 'Watashi mo ikimasu.', 'I am going too.'],
+        ['お茶も飲みます。', 'おちゃものみます。', 'Ocha mo nomimasu.', 'I drink tea too.']]],
+    ['no', 'particles', 'A の B', 'A no B', 'A’s B, B of A', 'の links two nouns. The main noun comes last.', [
+        ['私の傘です。', 'わたしのかさです。', 'Watashi no kasa desu.', 'It is my umbrella.'],
+        ['日本語の先生です。', 'にほんごのせんせいです。', 'Nihongo no sensei desu.', 'They are a Japanese teacher.']]],
+    ['kara-made', 'particles', '〜から〜まで', '~ kara ~ made', 'from … to …', 'Works for both time and place. Each half can also be used alone.', [
+        ['九時から五時まで働きます。', 'くじからごじまではたらきます。', 'Kuji kara goji made hatarakimasu.', 'I work from nine to five.'],
+        ['家から駅まで歩きます。', 'いえからえきまであるきます。', 'Ie kara eki made arukimasu.', 'I walk from home to the station.']]],
+
+    ['masu', 'verbs', '〜ます・〜ません', '~ masu / ~ masen', 'do / do not', 'The polite form of a verb. It covers habits and the future. Change ます to ません for “not”.', [
+        ['毎日コーヒーを飲みます。', 'まいにちコーヒーをのみます。', 'Mainichi koohii o nomimasu.', 'I drink coffee every day.'],
+        ['明日は働きません。', 'あしたははたらきません。', 'Ashita wa hatarakimasen.', 'I will not work tomorrow.']]],
+    ['mashita', 'verbs', '〜ました・〜ませんでした', '~ mashita / ~ masen deshita', 'did / did not', 'The polite past. Change ます to ました, or ません to ませんでした.', [
+        ['昨日映画を見ました。', 'きのうえいがをみました。', 'Kinou eiga o mimashita.', 'I watched a film yesterday.'],
+        ['朝ご飯を食べませんでした。', 'あさごはんをたべませんでした。', 'Asagohan o tabemasen deshita.', 'I did not eat breakfast.']]],
+    ['tai', 'verbs', '〜たいです', '~ tai desu', 'want to do', 'Take ます off the verb and add たいです. Use it for your own wishes, or to ask about someone else’s.', [
+        ['海に行きたいです。', 'うみにいきたいです。', 'Umi ni ikitai desu.', 'I want to go to the sea.'],
+        ['何を食べたいですか。', 'なにをたべたいですか。', 'Nani o tabetai desu ka?', 'What do you want to eat?']]],
+    ['mashou', 'verbs', '〜ましょう', '~ mashou', 'let’s', 'Change ます to ましょう to suggest doing something together.', [
+        ['行きましょう。', 'いきましょう。', 'Ikimashou.', 'Let’s go.'],
+        ['ここで休みましょう。', 'ここでやすみましょう。', 'Koko de yasumimashou.', 'Let’s rest here.']]],
+    ['teiru', 'verbs', '〜ています', '~ te imasu', 'is doing; is in a state', 'Use the て-form with います for something happening now, or for a state that continues.', [
+        ['今、本を読んでいます。', 'いま、ほんをよんでいます。', 'Ima, hon o yonde imasu.', 'I am reading a book now.'],
+        ['東京に住んでいます。', 'とうきょうにすんでいます。', 'Toukyou ni sunde imasu.', 'I live in Tokyo.']]],
+
+    ['i-adj', 'describe', 'い-adjectives', 'i-keiyoushi', 'words like 高い and 小さい', 'They go straight before a noun. For “not”, change the last い to くない. いい is irregular and becomes よくない.', [
+        ['小さい犬です。', 'ちいさいいぬです。', 'Chiisai inu desu.', 'It is a small dog.'],
+        ['この店は高くないです。', 'このみせはたかくないです。', 'Kono mise wa takakunai desu.', 'This shop is not expensive.']]],
+    ['katta', 'describe', '〜かったです', '~ katta desu', 'was (い-adjectives)', 'For the past, change the last い to かった. Do not use でした here.', [
+        ['旅行は楽しかったです。', 'りょこうはたのしかったです。', 'Ryokou wa tanoshikatta desu.', 'The trip was fun.'],
+        ['昨日は寒かったです。', 'きのうはさむかったです。', 'Kinou wa samukatta desu.', 'It was cold yesterday.']]],
+    ['na-adj', 'describe', 'な-adjectives', 'na-keiyoushi', 'words like 静か and きれい', 'Add な before a noun. At the end of a sentence, leave な out. きれい ends in い but belongs to this group.', [
+        ['静かな町です。', 'しずかなまちです。', 'Shizuka na machi desu.', 'It is a quiet town.'],
+        ['この花はきれいです。', 'このはなはきれいです。', 'Kono hana wa kirei desu.', 'This flower is pretty.']]],
+    ['suki', 'describe', '〜が好きです', '~ ga suki desu', 'like', 'The thing you like takes が, not を. For “do not like”, use 好きじゃないです.', [
+        ['猫が好きです。', 'ねこがすきです。', 'Neko ga suki desu.', 'I like cats.'],
+        ['どんな音楽が好きですか。', 'どんなおんがくがすきですか。', 'Donna ongaku ga suki desu ka?', 'What kind of music do you like?']]],
+    ['yori', 'describe', 'A は B より〜', 'A wa B yori ~', 'A is more … than B', 'より comes after the thing you compare with. The adjective itself does not change.', [
+        ['電車はバスより速いです。', 'でんしゃはバスよりはやいです。', 'Densha wa basu yori hayai desu.', 'Trains are faster than buses.'],
+        ['今日は昨日より暑いです。', 'きょうはきのうよりあついです。', 'Kyou wa kinou yori atsui desu.', 'Today is hotter than yesterday.']]],
+
+    ['ka', 'asking', '〜か', '~ ka', 'makes a question', 'Add か to the end of a polite sentence. The word order stays the same.', [
+        ['学生ですか。', 'がくせいですか。', 'Gakusei desu ka?', 'Are you a student?'],
+        ['魚を食べますか。', 'さかなをたべますか。', 'Sakana o tabemasu ka?', 'Do you eat fish?']]],
+    ['question-words', 'asking', '何・誰・どこ・いつ', 'nani / dare / doko / itsu', 'what / who / where / when', 'Put the question word where the answer would go. 何 is read “nan” before です.', [
+        ['トイレはどこですか。', '', 'Toire wa doko desu ka?', 'Where is the toilet?'],
+        ['誕生日はいつですか。', 'たんじょうびはいつですか。', 'Tanjoubi wa itsu desu ka?', 'When is your birthday?']]],
+    ['tekudasai', 'asking', '〜てください', '~ te kudasai', 'please do', 'Use the て-form with ください to ask someone to do something.', [
+        ['ちょっと待ってください。', 'ちょっとまってください。', 'Chotto matte kudasai.', 'Please wait a moment.'],
+        ['もう一度言ってください。', 'もういちどいってください。', 'Mou ichido itte kudasai.', 'Please say it again.']]],
+    ['naidekudasai', 'asking', '〜ないでください', '~ naide kudasai', 'please do not', 'Use the ない-form with でください to ask someone not to do something.', [
+        ['ここで写真を撮らないでください。', 'ここでしゃしんをとらないでください。', 'Koko de shashin o toranaide kudasai.', 'Please do not take photos here.'],
+        ['心配しないでください。', 'しんぱいしないでください。', 'Shinpai shinaide kudasai.', 'Please do not worry.']]],
+    ['temoii', 'asking', '〜てもいいですか', '~ te mo ii desu ka', 'may I …?', 'Use the て-form with もいいですか to ask for permission.', [
+        ['ここに座ってもいいですか。', 'ここにすわってもいいですか。', 'Koko ni suwatte mo ii desu ka?', 'May I sit here?'],
+        ['窓を開けてもいいですか。', 'まどをあけてもいいですか。', 'Mado o akete mo ii desu ka?', 'May I open the window?']]],
+    ['masenka', 'asking', '〜ませんか', '~ masen ka', 'would you like to …?', 'A polite invitation. It leaves the other person more room to say no than ましょう.', [
+        ['一緒に食べませんか。', 'いっしょにたべませんか。', 'Issho ni tabemasen ka?', 'Would you like to eat together?'],
+        ['映画を見ませんか。', 'えいがをみませんか。', 'Eiga o mimasen ka?', 'Would you like to watch a film?']]]
+].map(([id, cat, pattern, roma, meaning, note, examples]) => ({
+    id, cat, pattern, roma, meaning, note,
+    examples: examples.map(([jp, kana, romaji, en]) => ({ jp, kana, roma: romaji, en }))
+}));
+
+const GRAMMAR_STORAGE_KEY = 'jll-grammar-learned-v1';
+const grammarState = { query: '', cat: 'all', learnedOnly: false };
+const grammarLearned = new Set();
+
+/** True when the pattern matches by English, romaji or Japanese. */
+function grammarMatches(item, rawQuery) {
+    const query = rawQuery.trim().toLowerCase();
+    if (!query) return true;
+    if (/[a-z0-9]/.test(query)) {
+        const plain = text => text.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+        const text = [item.roma, item.meaning, ...item.examples.flatMap(e => [e.roma, e.en])].map(plain).join(' | ');
+        return (' ' + text).includes(' ' + plain(query));
+    }
+    const jp = query.replace(/[\s〜~・。、]/g, '');
+    return [item.pattern, ...item.examples.flatMap(e => [e.jp, e.kana])].some(t => t.replace(/[\s〜・。、]/g, '').includes(jp));
+}
+
+function grammarCardHtml(item) {
+    const learned = grammarLearned.has(item.id);
+    const cat = GRAMMAR_CATS.find(c => c.id === item.cat);
+    return `
+        <article class="kanji-card grammar-card" data-cat-theme="${cat.theme}">
+            <div class="kanji-card-top">
+                <div class="kanji-card-title">
+                    <h3 lang="ja">${escapeHtml(item.pattern)}</h3>
+                    <span class="grammar-roma">${escapeHtml(item.roma)}</span>
+                </div>
+                <button type="button" class="learn-toggle" data-grammar="${item.id}" aria-pressed="${learned}" aria-label="${learned ? 'Learned' : 'Learn'}: ${escapeHtml(item.pattern)}" title="${learned ? 'Mark as not learned' : 'Mark as learned'}">
+                    <i class='bx bx-check'></i><span>${learned ? 'Learned' : 'Learn'}</span>
+                </button>
+            </div>
+            <p class="grammar-meaning">${escapeHtml(item.meaning)}</p>
+            <p class="grammar-note">${escapeHtml(item.note)}</p>
+            <ul class="grammar-examples">
+                ${item.examples.map(e => `<li><b lang="ja">${e.jp}</b>${e.kana ? `<span lang="ja">${e.kana}</span>` : ''}<i class="grammar-roma">${escapeHtml(e.roma)}</i><em>${escapeHtml(e.en)}</em></li>`).join('')}
+            </ul>
+        </article>`;
+}
+
+function renderGrammarPage() {
+    const grid = document.getElementById('grammar-cards');
+    if (!grid) return;
+    const pool = GRAMMAR_LIST.filter(g => grammarMatches(g, grammarState.query)
+        && (!grammarState.learnedOnly || grammarLearned.has(g.id)));
+    const shown = pool.filter(g => grammarState.cat === 'all' || g.cat === grammarState.cat);
+
+    document.getElementById('grammar-cats').innerHTML = GRAMMAR_CATS.map(cat => {
+        const active = cat.id === grammarState.cat;
+        const count = cat.id === 'all' ? pool.length : pool.filter(g => g.cat === cat.id).length;
+        return `<button type="button" class="phrase-cat${active ? ' active' : ''}" data-cat="${cat.id}" data-cat-theme="${cat.theme}" aria-pressed="${active}">
+            <span class="kanji-cat-icon" lang="ja" aria-hidden="true">${cat.icon}</span><span>${escapeHtml(cat.title)}</span><span class="phrase-cat-count">${count}</span></button>`;
+    }).join('');
+
+    const noneLearned = grammarState.learnedOnly && !grammarState.query;
+    grid.innerHTML = shown.length ? shown.map(grammarCardHtml).join('') : `
+        <div class="vocab-empty">
+            <img class="empty-panda" src="mascot/panda-think.svg" width="96" height="96" alt="">
+            <h3>${noneLearned ? 'No learned grammar here yet' : 'No grammar found'}</h3>
+            <p>${noneLearned ? 'Tap Learn on a card and it will be kept here.' : 'Try an English meaning like “want”, romaji like “desu”, or a pattern like ください.'}</p>
+            <button type="button" class="vocab-empty-reset" id="grammar-reset">Show all grammar</button>
+        </div>`;
+
+    document.getElementById('grammar-count').textContent = shown.length === GRAMMAR_LIST.length
+        ? `${shown.length} patterns` : `${shown.length} of ${GRAMMAR_LIST.length} patterns`;
+    document.getElementById('grammar-learned-count').textContent = String(grammarLearned.size);
+    document.getElementById('grammar-learned-filter').setAttribute('aria-pressed', String(grammarState.learnedOnly));
+    document.getElementById('grammar-clear').hidden = !grammarState.query;
+}
+
+function saveGrammarLearned() {
+    try { localStorage.setItem(GRAMMAR_STORAGE_KEY, JSON.stringify([...grammarLearned])); } catch (e) { /* storage unavailable */ }
+}
+
+function initGrammarPage() {
+    const page = document.getElementById('vocab-panel-grammar');
+    const search = document.getElementById('grammar-search');
+    if (!page || !search) return;
+    try {
+        const saved = JSON.parse(localStorage.getItem(GRAMMAR_STORAGE_KEY) || '[]');
+        GRAMMAR_LIST.forEach(g => { if (saved.includes(g.id)) grammarLearned.add(g.id); });
+    } catch (e) { /* storage unavailable */ }
+
+    search.addEventListener('input', () => {
+        grammarState.query = search.value;
+        renderGrammarPage();
+    });
+
+    page.addEventListener('click', event => {
+        const button = event.target.closest('button');
+        if (!button) return;
+        let refocus = '';
+        if (button.dataset.grammar) {
+            const id = button.dataset.grammar;
+            if (!grammarLearned.delete(id)) grammarLearned.add(id);
+            saveGrammarLearned();
+            playSound(grammarLearned.has(id) ? 'correct' : 'undo');
+            refocus = `[data-grammar="${id}"]`;
+        } else if (button.dataset.cat) {
+            grammarState.cat = button.dataset.cat;
+            refocus = `[data-cat="${button.dataset.cat}"]`;
+        } else if (button.id === 'grammar-learned-filter') {
+            grammarState.learnedOnly = !grammarState.learnedOnly;
+        } else if (button.id === 'grammar-clear' || button.id === 'grammar-reset') {
+            grammarState.query = search.value = '';
+            if (button.id === 'grammar-reset') Object.assign(grammarState, { cat: 'all', learnedOnly: false });
+            refocus = '#grammar-search';
+        } else {
+            return;
+        }
+        // The chip row is redrawn, so keep its scroll position on phones.
+        const chips = document.getElementById('grammar-cats');
+        const left = chips.scrollLeft;
+        renderGrammarPage();
+        chips.scrollLeft = left;
+        const target = refocus && page.querySelector(refocus);
+        if (target) target.focus({ preventScroll: true });
+    });
+
+    renderGrammarPage();
+}
+
 /** Home: the Hiragana card goes from あいうえお to かきくけこ and on, one tile after another. */
 function initHomeKana() {
     const row = document.getElementById('home-kana');
@@ -3563,6 +3919,7 @@ function initHomeKana() {
 document.addEventListener('DOMContentLoaded', () => {
     initHomeKana();
     initKanjiPage();
+    initGrammarPage();
     setupLearnPage();
     initLettersPage();
     initVocabPage();

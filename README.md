@@ -49,5 +49,6 @@ Want to use something? [Contact me on GitHub](https://github.com/chezenanaydos).
 These belong to their own creators and keep their own terms:
 
 - Fonts: [Inter](https://fonts.google.com/specimen/Inter) and [Noto Sans JP](https://fonts.google.com/noto/specimen/Noto+Sans+JP)
+- Lesson letter shapes: [M PLUS Rounded 1c](https://fonts.google.com/specimen/M+PLUS+Rounded+1c), SIL Open Font License
 - Icons: [Boxicons](https://boxicons.com)
 - Map outlines: based on [Natural Earth](https://www.naturalearthdata.com) data (public domain)

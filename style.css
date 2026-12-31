@@ -2324,10 +2324,39 @@ html[data-theme="dark"] .logo-panda { filter: drop-shadow(0 0 1px #f3ecdf) drop-
 .level-dialog .level-close:focus-visible { outline-color: #fff; outline-offset: -5px; }
 .level-body { padding: 20px 24px 24px; }
 .level-body > p { font-size: 0.95rem; line-height: 1.6; color: var(--text-secondary); text-wrap: pretty; }
-.level-kana { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 18px 0 22px; list-style: none; }
-.level-kana li { padding: 14px 4px 12px; border-radius: 14px; background: rgba(var(--ink), 0.07); text-align: center; }
-.level-kana span { display: block; font-family: 'Yu Gothic', 'Hiragino Sans', 'Noto Sans JP', sans-serif; font-size: clamp(1.9rem, 9vw, 2.7rem); font-weight: 700; line-height: 1.25; }
-.level-kana small { font-size: 0.95rem; font-weight: 600; color: var(--text-secondary); }
+.letter-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.letter-tabs button { min-height: 44px; border: 0; border-radius: 12px; background: rgba(var(--ink), 0.07); color: var(--text-primary); font-family: 'Yu Gothic', 'Hiragino Sans', 'Noto Sans JP', sans-serif; font-size: 1.25rem; font-weight: 700; cursor: pointer; }
+.letter-tabs button:hover { background: rgba(var(--ink), 0.13); }
+.letter-tabs button[aria-current] { background: var(--band); color: #fff; }
+.letter-stage { min-height: 316px; text-align: center; }
+.letter-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 16px 0 12px; padding: 12px 16px; border-radius: 16px; }
+.letter-pair svg { display: block; width: 100%; max-width: 208px; margin: 0 auto; overflow: visible; }
+.letter-pair.is-single { grid-template-columns: 1fr; }
+.letter-plain { fill: #3e5f8a; }
+.letter-pale { fill: #b9cbe2; }
+.letter-art { fill: none; stroke: #201d18; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.letter-art .w { fill: #fffdf8; fill-opacity: 0.45; }
+.letter-art .o { fill: #fffdf8; }
+.letter-art .g { fill: #2d754b; fill-opacity: 0.35; }
+.letter-art .y { fill: #f3cd62; fill-opacity: 0.7; }
+.letter-art .b { fill: #8db4e0; }
+.letter-art .r { fill: #b93a22; }
+.letter-art .f { fill: #201d18; }
+.letter-art .n { stroke-width: 15; }
+.letter-art .k { stroke: #f0dcae; stroke-width: 6; }
+.letter-say { font-size: 1.15rem; font-weight: 600; line-height: 1.5; }
+.letter-say u { text-decoration-color: #b93a22; text-decoration-thickness: 3px; text-underline-offset: 4px; }
+.letter-hint { font-size: 0.95rem; line-height: 1.5; color: var(--text-secondary); }
+.letter-play { display: flex; align-items: center; gap: 10px; min-height: 48px; margin: 12px auto 0; padding: 6px 20px; border: 0; border-radius: 14px; background: rgba(var(--ink), 0.07); color: var(--text-primary); font-family: inherit; cursor: pointer; }
+.letter-play:hover { background: rgba(var(--ink), 0.13); }
+.letter-play i { font-size: 1.4rem; }
+.letter-play span { font-size: 1.3rem; font-weight: 700; }
+.letter-play small { font-size: 1rem; font-weight: 600; color: var(--text-secondary); }
+.level-body > .letter-note { min-height: 1.6em; margin: 6px 0 10px; font-size: 0.88rem; text-align: center; }
+.level-actions.is-steps { justify-content: space-between; }
+.level-actions [hidden] { display: none; }
+.level-actions .trip-btn:disabled { opacity: 0.45; cursor: default; }
+@media (max-width: 480px) { .letter-stage { min-height: 236px; } .letter-pair { gap: 12px; padding: 8px 0; } }
 .level-paper { margin: 18px 0 14px; padding: 34px 20px; border-radius: 6px; background: #f3e3bd; color: #3a2c18; font-family: 'Yu Mincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif; font-size: 2.3rem; font-weight: 600; text-align: center; }
 .level-answer { margin-bottom: 22px; font-size: 0.95rem; }
 .level-answer summary { padding: 6px 0; font-weight: 600; cursor: pointer; }
@@ -2366,6 +2395,7 @@ html[data-theme="dark"] .logo-panda { filter: drop-shadow(0 0 1px #f3ecdf) drop-
     box-shadow: 0 4px 14px rgba(60, 45, 25, 0.1);
 }
 .vocab-search-panel.is-kanji { --band: #96600f; }
+.vocab-search-panel.is-grammar { --band: #3e5f8a; }
 
 .vocab-search-row {
     display: flex;
@@ -2557,6 +2587,7 @@ html[data-theme="dark"] .logo-panda { filter: drop-shadow(0 0 1px #f3ecdf) drop-
 
 .vocab-section-icon.is-phrases { background: #2d754b; }
 .vocab-section-icon.is-kanji { background: #96600f; }
+.vocab-section-icon.is-grammar { background: #3e5f8a; }
 
 .vocab-section-title h2 {
     display: flex;
@@ -3977,6 +4008,23 @@ body:not(:has(#page-home.active)) .sidebar:not(.is-sliding) .sidebar-logo { disp
     .kanji-card-glyph { width: 66px; height: 66px; font-size: 2.5rem; }
 }
 
+/* Grammar tab: the kanji card with a sentence pattern on the band */
+.grammar-card .kanji-card-title h3 { font-family: 'Yu Gothic', 'Hiragino Sans', 'Noto Sans JP', sans-serif; font-size: 1.2rem; }
+.grammar-meaning { margin-top: 13px; font-size: 0.98rem; font-weight: 700; color: var(--text-primary); }
+.grammar-meaning::first-letter { text-transform: uppercase; }
+.grammar-note { margin-top: 4px; font-size: 0.84rem; line-height: 1.6; color: var(--text-secondary); text-wrap: pretty; }
+.grammar-examples { list-style: none; display: grid; gap: 11px; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border-hover); }
+.grammar-examples li { display: grid; gap: 2px; font-size: 0.8rem; line-height: 1.5; }
+.grammar-examples b { font-size: 1rem; color: var(--text-primary); }
+.grammar-examples span { color: var(--torii); }
+.grammar-examples i { font-style: normal; color: var(--text-secondary); }
+.grammar-examples em { font-style: normal; font-weight: 600; color: var(--text-primary); }
+@media (max-width: 480px) {
+    .vocab-tabs { display: flex; }
+    .vocab-tab { flex: 1 1 auto; justify-content: center; padding: 10px 8px; font-size: 0.82rem; }
+    .vocab-tab i { display: none; }
+}
+
 /* ===========================
    VOCABULARY TABS, TYPING TEST LINK
 =========================== */
@@ -4197,7 +4245,7 @@ body:not(:has(#page-home.active)) .sidebar:not(.is-sliding) .sidebar-logo { disp
 .account-menu :focus-visible { outline: 3px solid var(--torii); outline-offset: 2px; }
 
 /* Settings: romaji off, less motion */
-html[data-romaji="off"] :is(.vocab-roma, .phrase-roma, .pt-roma, .kanji-readings em) { display: none; }
+html[data-romaji="off"] :is(.vocab-roma, .phrase-roma, .pt-roma, .kanji-readings em, .grammar-roma) { display: none; }
 html[data-motion="reduced"] { scroll-behavior: auto; }
 html[data-motion="reduced"] :is(*, *::before, *::after) {
     animation-duration: 0.01ms !important;
@@ -4263,13 +4311,14 @@ html[data-theme="dark"] :is(.news-card.featured, .vocab-search-panel, [data-cat-
 html[data-theme="dark"] :is(.news-card--phrases, .games-search-panel, [data-cat-theme="greetings"], .game-card[data-theme="kanji"]) { --band: #85304d; }
 html[data-theme="dark"] :is(.news-card--try, [data-cat-theme="travel"], .game-card[data-theme="vocab"]) { --band: #28603f; }
 html[data-theme="dark"] :is(.news-card.wide, .vocab-search-panel.is-kanji, [data-cat-theme="eating"], .game-card[data-theme="phrases"]) { --band: #7d510f; }
-html[data-theme="dark"] :is([data-cat-theme="learning"], .game-card[data-theme="listening"]) { --band: #34507a; }
+html[data-theme="dark"] :is(.vocab-search-panel.is-grammar, [data-cat-theme="learning"], .game-card[data-theme="listening"]) { --band: #34507a; }
 html[data-theme="dark"] [data-cat-theme="daily"] { --band: #574975; }
 html[data-theme="dark"] [data-cat-theme="emergency"] { --band: #8d2c23; }
 html[data-theme="dark"] [data-cat-theme="all"] { --band: #5d5343; }
 html[data-theme="dark"] .vocab-section-icon { background: #96341f; }
 html[data-theme="dark"] .vocab-section-icon.is-phrases { background: #28603f; }
 html[data-theme="dark"] .vocab-section-icon.is-kanji { background: #7d510f; }
+html[data-theme="dark"] .vocab-section-icon.is-grammar { background: #34507a; }
 html[data-theme="dark"] .games-section-icon { background: #85304d; }
 html[data-theme="dark"] .vocab-card.is-learned { --learned-bg: #2c3a2e; border-color: rgba(130, 199, 157, 0.45); }
 
@@ -4287,6 +4336,8 @@ html[data-theme="dark"] :is(.learn-trip, .level-dialog) { --band: #34507a; }
 html[data-theme="dark"] .chapter-tag.is-open { background: #96341f; }
 html[data-theme="dark"] :is(.trip-lines path) { stroke-opacity: 0.6; }
 html[data-theme="dark"] .trip-lines .trip-walked { stroke: #e0694d; stroke-opacity: 1; }
+html[data-theme="dark"] .letter-pair { background: #f3ead6; }
+html[data-theme="dark"] .letter-say u { text-decoration-color: #ef8a70; }
 html[data-theme="dark"] .letters-grid .letter-card--phrases { background: #85304d; }
 html[data-theme="dark"] #card-hiragana { --band: #96341f; }
 html[data-theme="dark"] #card-katakana { --band: #28603f; }
