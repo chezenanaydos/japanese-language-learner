@@ -289,62 +289,118 @@ const LEARN_CHAPTERS = [
 ];
 
 // Each island gets its own scenery picture. To open another one, give it
-// `levels` and a `map`, like Yonaguni.
+// `levels` and a `map`, like Okinawa. Story lines only show in Story mode.
 const LEARN_UNITS = [
     {
-        id: 'yonaguni', name: 'Yonaguni', jp: '与那国島', stamp: '与', topic: 'Hiragana, first half', next: 'Ishigaki',
-        spot: [180, 806], tag: [70, 872, 'l'],
+        id: 'okinawa', name: 'Okinawa', jp: '沖縄', stamp: '沖', topic: 'Hiragana, first half', next: 'Yoron',
+        story: 'Pada wakes up on a warm beach and can’t read a single sign. Help him find out where he is.',
+        spot: [388, 925], tag: [334, 880, 'r'],
         levels: [
-            { glyph: 'あ', name: 'A-row', row: 0 },
-            { glyph: 'か', name: 'Ka-row', row: 1 },
-            { glyph: 'さ', name: 'Sa-row', row: 2 },
-            { glyph: 'た', name: 'Ta-row', row: 3 },
-            { glyph: 'な', name: 'Na-row', row: 4 },
-            { glyph: '★', name: 'Master level', hint: 'Read the bottle note',
+            { glyph: 'あ', name: 'A-row', row: 0, story: 'Pada looks around the beach. There is a sign, but he can’t read it. He starts with five letters.' },
+            { glyph: 'か', name: 'Ka-row', row: 1, story: 'The sign makes a little more sense now. Pada follows the road to find out where he is.' },
+            { glyph: 'さ', name: 'Sa-row', row: 2, story: 'More signs by the road. Pada reads them slowly, one letter at a time.' },
+            { glyph: 'た', name: 'Ta-row', row: 3, story: 'Pada still has the bottle from the beach. There is a note inside, and he wants to read it.' },
+            { glyph: 'な', name: 'Na-row', row: 4, story: 'Only five letters are left in the note that Pada can’t read.' },
+            { glyph: '★', name: 'Master level', hint: 'Read the bottle note', story: 'Pada opens the bottle and takes out the note.',
                 note: { jp: 'きたに いけ', romaji: 'kita ni ike', en: 'Go north.' } }
         ],
         map: {
-            art: 'yonaguni', box: [-1200, -900, 4200, 2960], view: [0, 0, 1780, 1160], fit: [60, 40, 1700, 1090], door: [70, 719, 0.13],
-            road: ['M240 965C280 949 365 902 450 880', 'C536 858 612 886 690 850', 'C768 814 799 753 860 690', 'C921 627 940 558 1010 520', 'C1080 482 1162 522 1230 490', 'C1298 458 1317 406 1370 350', 'C1423 294 1483 224 1510 195'],
-            stops: [[450, 880], [690, 850], [860, 690], [1010, 520], [1230, 490], [1370, 350]],
-            end: { panda: [1424, 196], sign: [1668, 196] }
+            art: 'okinawa', geo: [-178290.4, 39173.04, 1400], box: [-1200, -900, 4200, 3200], view: [0, 0, 1780, 1400], fit: [200, 0, 1400, 1400], door: [281.3, 821.6, 0.125],
+            road: ['M450 1271C459 1252 477 1202 501 1154', 'C525 1107 575 1041 595 987', 'C614 934 586 880 616 831', 'C645 783 714 745 770 695', 'C826 645 891 584 952 531', 'C1012 478 1089 427 1134 377', 'C1178 328 1206 257 1220 233'],
+            stops: [[501, 1154], [595, 987], [616, 831], [770, 695], [952, 531], [1134, 377]],
+            pandas: [[600, 1228], [716, 972], [738, 822], [892, 700], [1080, 522], [1272, 372]],
+            end: { panda: [1290, 214], sign: [822, 78] }
         }
     },
-    { id: 'ishigaki', name: 'Ishigaki', jp: '石垣島', stamp: '石', spot: [432, 704], tag: [380, 586, 'r'] },
-    { id: 'miyako', name: 'Miyako', jp: '宮古島', stamp: '宮', spot: [640, 820], tag: [548, 888, 'l'] },
-    { id: 'okinawa', name: 'Okinawa', jp: '沖縄', stamp: '沖', spot: [868, 566], tag: [926, 600, 'l'] },
-    { id: 'amami', name: 'Amami', jp: '奄美大島', stamp: '奄', spot: [1030, 330], tag: [1050, 378, 'l'] },
-    { id: 'yakushima', name: 'Yakushima', jp: '屋久島', stamp: '屋', spot: [846, 176], tag: [738, 84, 'r'] }
+    { id: 'yoron', name: 'Yoron', jp: '与論島', stamp: '与', spot: [548, 838], tag: [592, 806, 'l'] },
+    { id: 'okinoerabu', name: 'Okinoerabu', jp: '沖永良部島', stamp: '永', spot: [424, 712], tag: [378, 680, 'r'] },
+    { id: 'tokunoshima', name: 'Tokunoshima', jp: '徳之島', stamp: '徳', spot: [646, 684], tag: [690, 652, 'l'] },
+    { id: 'amami', name: 'Amami', jp: '奄美大島', stamp: '奄', spot: [560, 516], tag: [514, 484, 'r'] },
+    { id: 'yakushima', name: 'Yakushima', jp: '屋久島', stamp: '屋', spot: [762, 128], tag: [716, 96, 'r'] }
 ];
+
+// Learning mode: the same lessons in a plain list. A part and an island with the same id share their progress.
+const LEARN_COURSE = [
+    { title: 'Reading', parts: [
+        LEARN_UNITS[0],
+        { id: 'hiragana-2', topic: 'Hiragana, second half', levels: [
+            { glyph: 'は', name: 'Ha-row', row: 5 }, { glyph: 'ま', name: 'Ma-row', row: 6 }, { glyph: 'や', name: 'Ya-row', row: 7 },
+            { glyph: 'ら', name: 'Ra-row', row: 8 }, { glyph: 'わ', name: 'Wa-row', row: 9 },
+            { glyph: '★', name: 'Master level', hint: 'Read a line', note: { jp: 'ひろい うみと しろい やま', romaji: 'hiroi umi to shiroi yama', en: 'A wide sea and white mountains.' } }] },
+        { id: 'marks', topic: 'Marks and small letters', levels: [
+            { glyph: 'が', name: 'Ga-row', marks: ['がぎぐげご', 'かきくけこ', 'ga gi gu ge go'] }, { glyph: 'ざ', name: 'Za-row', marks: ['ざじずぜぞ', 'さしすせそ', 'za ji zu ze zo'] },
+            { glyph: 'だ', name: 'Da-row', marks: ['だぢづでど', 'たちつてと', 'da ji zu de do'] }, { glyph: 'ば', name: 'Ba-row', marks: ['ばびぶべぼ', 'はひふへほ', 'ba bi bu be bo'] },
+            { glyph: 'ぱ', name: 'Pa-row', marks: ['ぱぴぷぺぽ', 'はひふへほ', 'pa pi pu pe po'] },
+            { glyph: 'ゃ', name: 'Small letters', letters: [
+                { c: 'きゃ', r: 'kya', parts: 'きや' }, { c: 'しゅ', r: 'shu', parts: 'しゆ' }, { c: 'ちょ', r: 'cho', parts: 'ちよ' }, { c: 'にゃ', r: 'nya', parts: 'にや' }, { c: 'りょ', r: 'ryo', parts: 'りよ' },
+                { c: 'っ', r: '', parts: ' つ', say: 'きって', about: 'A small っ is a short stop before the next letter, as in きって, a stamp.' }] },
+            { glyph: '★', name: 'Master level', hint: 'Read a line', note: { jp: 'ちょっと まって ください', romaji: 'chotto matte kudasai', en: 'Please wait a moment.' } }] },
+        { id: 'katakana-1', topic: 'Katakana, first half', levels: [
+            { glyph: 'ア', name: 'A-row', script: 'katakana', row: 0 }, { glyph: 'カ', name: 'Ka-row', script: 'katakana', row: 1 }, { glyph: 'サ', name: 'Sa-row', script: 'katakana', row: 2 },
+            { glyph: 'タ', name: 'Ta-row', script: 'katakana', row: 3 }, { glyph: 'ナ', name: 'Na-row', script: 'katakana', row: 4 },
+            { glyph: '★', name: 'Master level', hint: 'Read three words', note: { jp: 'アイス テニス ネクタイ', romaji: 'aisu, tenisu, nekutai', en: 'Ice cream, tennis, necktie.' } }] },
+        { id: 'katakana-2', topic: 'Katakana, second half', levels: [
+            { glyph: 'ハ', name: 'Ha-row', script: 'katakana', row: 5 }, { glyph: 'マ', name: 'Ma-row', script: 'katakana', row: 6 }, { glyph: 'ヤ', name: 'Ya-row', script: 'katakana', row: 7 },
+            { glyph: 'ラ', name: 'Ra-row', script: 'katakana', row: 8 }, { glyph: 'ワ', name: 'Wa-row', script: 'katakana', row: 9 },
+            { glyph: 'ガ', name: 'Marks', letters: [
+                { c: 'ガ', r: 'ga', base: 'カ', mark: '゛' }, { c: 'ザ', r: 'za', base: 'サ', mark: '゛' }, { c: 'ダ', r: 'da', base: 'タ', mark: '゛' }, { c: 'バ', r: 'ba', base: 'ハ', mark: '゛' }, { c: 'パ', r: 'pa', base: 'ハ', mark: '゜' },
+                { c: 'ー', r: '', parts: 'ー', say: 'ケーキ', about: 'This line makes the sound before it longer, as in ケーキ, a cake.' }] },
+            { glyph: '★', name: 'Master level', hint: 'Read a line', note: { jp: 'ハンバーガーと ミルク', romaji: 'hanbaagaa to miruku', en: 'A hamburger and milk.' } }] },
+        { topic: 'First words', note: 'Greetings, your name, this and that, things you like, going places' }] },
+    { title: 'First Talks' }, { title: 'Airport Words' }, { title: 'Getting Around' }, { title: 'Activities' }
+];
+const LEARN_PARTS = [...new Set([...LEARN_UNITS, ...LEARN_COURSE.flatMap(chapter => chapter.parts || [])])].filter(part => part.levels);
+
+/** The letters that a level teaches. */
+function learnLetters(level) {
+    if (level.letters) return level.letters;
+    if (level.marks) {
+        const [letters, bases, sounds] = level.marks;
+        return [...letters].map((c, i) => ({ c, r: sounds.split(' ')[i], base: bases[i], mark: level.glyph === 'ぱ' ? '゜' : '゛' }));
+    }
+    const { rows, extra } = DATA[level.script || 'hiragana'];
+    return [...rows[level.row].filter(Boolean), ...(level.row === rows.length - 1 ? extra : [])];
+}
+
+/** "Ka-row", or "か-row" while romaji is turned off. */
+const learnLevelName = level => level.name.endsWith('-row')
+    ? `<span class="lesson-roma">${level.name.slice(0, -4)}</span><span class="lesson-kana" lang="ja">${level.glyph}</span>-row` : level.name;
 
 // box: what the picture covers. view: the part that carries the buttons. fit: what must be visible when zoomed all the way out.
 // door: where the picture sits on the wider map (left, top, scale), so zooming in runs from one into the other.
+// geo: turns real places into spots on the picture (x at longitude 0, y at the equator, units per degree).
+// over: a picture on top of the scenery.
+// roam: how far the middle of the screen can be dragged. The Islands and Kyushu join up, so one runs into the other.
 const LEARN_MAPS = {
-    japan: { art: 'japan', box: [-1700, -1100, 4700, 2640], view: [0, 0, 1280, 1070], fit: [130, 22, 970, 1024] },
-    islands: { art: 'islands', box: [-640, -1100, 2560, 2540], view: [0, 0, 1280, 1000], fit: [40, 6, 1220, 974], door: [141, 694, 0.42] },
+    japan: { art: 'japan', over: 'japan-routes', geo: [-4480.68, 1991.85, 38.2], box: [-1700, -1100, 4700, 2640], view: [0, 0, 1280, 1070], fit: [130, 22, 970, 1024] },
+    islands: { art: 'islands', geo: [-22005, 5718.23, 175], box: [-1700, -1100, 4600, 2900], view: [0, 0, 1280, 1040], fit: [70, 0, 1120, 1030], roam: [70, 0, 1120, 1030], door: [322.7, 743.64, 0.2183] },
     // Later chapters: scenery and town names only, until they get units
-    kyushu: { art: 'kyushu', box: [-1400, -1000, 4100, 3000], view: [0, 0, 1280, 1000], fit: [240, 0, 800, 1000], door: [417.97, 602.86, 0.15], panda: [640, 610],
+    kyushu: { art: 'kyushu', geo: [-32657.67, 9259.92, 254.667], box: [-1700, -2200, 5600, 4200], roam: [-530, -350, 2480, 1350], view: [0, 0, 1280, 1000], fit: [240, 0, 800, 1000], door: [417.97, 602.86, 0.15],
         towns: [['Fukuoka', '福岡', 556, 166], ['Nagasaki', '長崎', 416, 424], ['Kumamoto', '熊本', 637, 470], ['Kagoshima', '鹿児島', 592, 770], ['Miyazaki', '宮崎', 811, 678], ['Oita', '大分', 856, 276]] },
-    fukuoka: { art: 'fukuoka', box: [-1400, -1000, 4100, 3000], view: [0, 0, 1280, 1000], fit: [190, 90, 900, 820], door: [469.22, 599.31, 0.055], panda: [760, 690],
+    fukuoka: { art: 'fukuoka', geo: [-89998.18, 25318.89, 694.545], box: [-1400, -1000, 4100, 3000], view: [0, 0, 1280, 1000], fit: [190, 90, 900, 820], door: [469.22, 599.31, 0.055],
         towns: [['Fukuoka', '福岡', 584, 525], ['Kitakyushu', '北九州', 904, 308], ['Itoshima', '糸島', 432, 575], ['Saga', '佐賀', 501, 800], ['Dazaifu', '太宰府', 661, 610]] },
-    osaka: { art: 'osaka', box: [-1400, -1000, 4100, 3000], view: [0, 0, 1280, 1000], fit: [190, 90, 900, 890], door: [661.51, 552.88, 0.05], panda: [720, 720],
+    osaka: { art: 'osaka', geo: [-102843.8, 28779.38, 764], box: [-1400, -1000, 4100, 3000], view: [0, 0, 1280, 1000], fit: [190, 90, 900, 890], door: [661.51, 552.88, 0.05],
         towns: [['Osaka', '大阪', 678, 491], ['Kobe', '神戸', 441, 481], ['Kyoto', '京都', 877, 193], ['Nara', '奈良', 907, 500], ['Wakayama', '和歌山', 434, 917]] }
 };
 const LEARN_PROGRESS_KEY = 'hirakata-learn-progress';
 const LEARN_VIEW_KEY = 'hirakata-learn-view';
+const LEARN_MODE_KEY = 'hirakata-learn-mode';
 
 let learnView = 'japan';           // 'japan', a chapter id or a unit id
+let learnMode = 'story';           // 'story' (the map) or 'learning' (the list)
 let learnPictures = [];            // kept ready, so a zoom never opens on an empty sea
 let learnProgress = {};            // unit id → levels finished
 
 function loadLearnState() {
     try {
         const saved = JSON.parse(localStorage.getItem(LEARN_PROGRESS_KEY)) || {};
-        LEARN_UNITS.forEach(unit => {
+        saved.okinawa ??= saved.yonaguni;       // the first island used to be Yonaguni
+        LEARN_PARTS.forEach(unit => {
             const n = Math.floor(Number(saved[unit.id]));
-            if (unit.levels && n > 0) learnProgress[unit.id] = Math.min(n, unit.levels.length);
+            if (n > 0) learnProgress[unit.id] = Math.min(n, unit.levels.length);
         });
-        const view = localStorage.getItem(LEARN_VIEW_KEY);
+        if (localStorage.getItem(LEARN_MODE_KEY) === 'learning') learnMode = 'learning';
+        const view = localStorage.getItem(LEARN_VIEW_KEY)?.replace('yonaguni', 'okinawa');
         if (LEARN_CHAPTERS.some(c => c.id === view && learnChapterOpen(c)) || LEARN_UNITS.some(u => u.id === view && u.levels)) learnView = view;
     } catch (e) { /* storage unavailable */ }
 }
@@ -355,27 +411,45 @@ function saveLearnProgress() {
 
 const learnChapterOpen = chapter => chapter.open || LEARN_PREVIEW;
 const learnDone = unit => learnProgress[unit.id] || 0;
-const learnDoneTotal = () => LEARN_UNITS.reduce((n, unit) => n + learnDone(unit), 0);
+const learnDoneTotal = () => LEARN_PARTS.reduce((n, unit) => n + learnDone(unit), 0);
 
 /** Places a point of the picture on the stage, in percent. */
 function learnAt([vx, vy, vw, vh], x, y) {
     return `left:${((x - vx) / vw * 100).toFixed(2)}%;top:${((y - vy) / vh * 100).toFixed(2)}%`;
 }
 
+/** What stands on a map: each thing in learn/places/ is a picture from learn/assets/, put down by its bottom middle. */
+function learnPlaces({ art, box, geo: [x0, y0, unit] }) {
+    const { landmarks = [], scenery = [] } = window.LEARN_PLACES?.[art] || {};
+    return [...landmarks, ...scenery].sort((a, b) => b.lat - a.lat).map(({ asset, lat, lon, size }) => {     // north first, so nearer things cover farther ones
+        const x = x0 + lon * unit - box[0];
+        const y = y0 - Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) * 180 / Math.PI * unit - box[1];
+        return `<img decoding="sync" src="learn/assets/${asset}.svg" alt="" draggable="false" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;--size:${size}">`;
+    }).join('');
+}
+
 /** The picture reaches past the buttons on every side, so wide screens see more sea. */
-function learnStage(kind, { art, box, view }, lines, inner) {
+function learnStage(kind, map, lines, inner) {
+    const { art, over, box, view } = map;
+    const sheet = name => `<img class="trip-sheet" decoding="sync" src="learn/${name}.svg" alt="" width="${box[2]}" height="${box[3]}" draggable="false">`;
     return `
         <div class="trip-stage trip-stage--${kind}" id="trip-stage">
-            <img class="trip-art" decoding="sync" src="learn/${art}.svg" alt="" width="${box[2]}" height="${box[3]}" draggable="false">
+            <div class="trip-art" style="width:${box[2]}px;height:${box[3]}px" aria-hidden="true">${sheet(art)}${learnPlaces(map)}${over ? sheet(over) : ''}</div>
             <div class="trip-signs"><svg class="trip-lines" viewBox="${view.join(' ')}" aria-hidden="true" focusable="false">${lines}</svg>${inner}</div>
         </div>
+        ${kind === 'japan' ? '' : `<button type="button" class="trip-return" data-return hidden><img src="mascot/panda-wave.svg" alt="">${kind === 'unit' ? 'Back to current level' : 'Back to Pada'}</button>`}
         <div class="trip-tools" role="group" aria-label="Map view">
-            <span class="trip-hint" id="trip-hint" ${learnCam.used ? 'hidden' : ''}>${kind === 'japan' ? '' : 'Drag to move, '}${learnTouch.matches ? 'pinch to zoom' : 'scroll to zoom'}</span>
+            <span class="trip-hint" id="trip-hint" ${learnCam.used ? 'hidden' : ''}>${kind === 'japan' ? '' : kind === 'unit' ? 'Drag along the levels, ' : 'Drag to move, '}${learnTouch.matches ? 'pinch to zoom' : 'scroll to zoom'}</span>
             <button type="button" data-zoom="in" aria-label="Zoom in"><i class='bx bx-plus' aria-hidden="true"></i></button>
             <button type="button" data-zoom="out" aria-label="Zoom out"><i class='bx bx-minus' aria-hidden="true"></i></button>
             <button type="button" data-zoom="fit" aria-label="Show the whole map"><i class='bx bx-fullscreen' aria-hidden="true"></i></button>
         </div>`;
 }
+
+/** Story or Learning, at the top of both. */
+const learnModes = () => `
+        <div class="learn-modes" role="group" aria-label="Way to learn">${[['story', 'Story'], ['learning', 'Learning']].map(([id, name]) =>
+        `<button type="button" data-learn-mode="${id}" aria-pressed="${learnMode === id}">${name}</button>`).join('')}</div>`;
 
 const learnBadge = status => status === 'done' ? `<span class="spot-badge" aria-hidden="true"><i class='bx bx-check'></i></span>`
     : status === 'locked' ? `<span class="spot-badge" aria-hidden="true"><i class='bx bx-lock-keyhole'></i></span>` : '';
@@ -392,7 +466,7 @@ function learnJapanHtml() {
     const finished = done >= unit.levels.length;
     const { view } = LEARN_MAPS.japan;
     const lines = LEARN_CHAPTERS.map(c => `<path d="${c.line}"/>`).join('');
-    const names = [['Hokkaido', '北海道', 978, 172], ['Honshu', '本州', 869, 443], ['Shikoku', '四国', 617, 635], ['Kyushu', '九州', 522, 680]]
+    const names = [['Hokkaido', '北海道', 978, 172], ['Honshu', '本州', 869, 443], ['Tokyo', '東京', 940, 533], ['Shikoku', '四国', 617, 635], ['Kyushu', '九州', 522, 680]]
         .map(([en, jp, x, y]) => `<span class="trip-place" style="${learnAt(view, x, y)}">${en}<small lang="ja">${jp}</small></span>`).join('');
     const spots = LEARN_CHAPTERS.map((c, i) => {
         const open = learnChapterOpen(c);
@@ -405,11 +479,11 @@ function learnJapanHtml() {
                 <span><small>Chapter ${i + 1} · ${state}</small><strong>${c.title}</strong></span>
             </button>`;
     }).join('');
-    const panda = `<img class="trip-panda" src="mascot/panda-wave.svg" alt="" style="${learnAt(view, 190, 1012)}">`;
+    const panda = `<img class="trip-panda" src="mascot/panda-wave.svg" alt="" style="${learnAt(view, 350, 1002)}">`;
     const button = finished ? `<button type="button" class="trip-btn" data-go="islands">See the islands</button>`
         : `<button type="button" class="trip-btn" data-go="${unit.id}">${done ? `Continue: Level ${done + 1}` : 'Start the trip'}</button>`;
     return `
-        <header class="trip-card">
+        <header class="trip-card">${learnModes()}
             <span class="trip-kicker">Your journey</span>
             <h1 tabindex="-1">Across Japan</h1>
             <p>Pada washed ashore and forgot his Japanese. Travel up the country and learn it again with him.</p>
@@ -437,15 +511,15 @@ function learnIslandsHtml() {
     const stamps = LEARN_UNITS.map(unit => status(unit) === 'done'
         ? `<li class="is-in" lang="ja" aria-label="${unit.name} stamp">${unit.stamp}</li>` : '<li aria-hidden="true"></li>').join('');
     const got = LEARN_UNITS.filter(unit => status(unit) === 'done').length;
-    const panda = `<img class="trip-panda" src="mascot/panda-wave.svg" alt="" style="${learnAt(view, 268, 840)}">`;
+    const panda = `<img class="trip-panda" src="mascot/panda-wave.svg" alt="" style="${learnAt(view, 492, 952)}">`;
     const [tag, more, num] = LEARN_PREVIEW ? ['button', ' is-preview" type="button" data-go="kyushu', 2] : ['span', ' is-static', `<i class='bx bx-lock-keyhole'></i>`];
     const chapter2 = `<${tag} class="chapter-tag is-r${more}" style="${learnAt(view, 1250, 60)}"><span class="chapter-num">${num}</span><span><small>Chapter 2</small><strong>The Struggle</strong></span></${tag}>`;
     return `
-        <header class="trip-card">
+        <header class="trip-card">${learnModes()}
             <button type="button" class="trip-back" data-go="japan"><i class='bx bx-arrow-left' aria-hidden="true"></i>Across Japan</button>
             <span class="trip-kicker">Chapter 1</span>
             <h1 tabindex="-1">The Islands</h1>
-            <p>Read your first Japanese, one island at a time.</p>
+            <div class="trip-at" id="trip-at" aria-live="polite"></div>
             <ul class="trip-stamps" aria-label="Island stamps">${stamps}</ul>
             <span class="trip-note">Island stamps: ${got} of ${LEARN_UNITS.length}</span>
         </header>
@@ -454,23 +528,52 @@ function learnIslandsHtml() {
 
 /** A later chapter that has no units yet. */
 function learnChapterHtml(chapter) {
-    const map = LEARN_MAPS[chapter.id], i = LEARN_CHAPTERS.indexOf(chapter), next = LEARN_CHAPTERS[i + 1];
+    const map = LEARN_MAPS[chapter.id];
     const towns = map.towns.map(([en, jp, x, y]) => `<span class="trip-place" style="${learnAt(map.view, x, y)}">${en}<small lang="ja">${jp}</small></span>`).join('');
-    const panda = `<img class="trip-panda" src="mascot/panda-wave.svg" alt="" style="${learnAt(map.view, ...map.panda)}">`;
+    // Kyushu is also the way to the other chapters, so they are marked on it
+    const signs = chapter.id !== 'kyushu' ? '' : [['islands', 560, 1010, 620, 975, 'l'], ['fukuoka', 556, 120, 500, 60, 'r'], ['osaka', 1849, -172, 1900, -235, 'l']].map(([id, x, y, tx, ty, side]) => {
+        const i = LEARN_CHAPTERS.findIndex(c => c.id === id), open = learnChapterOpen(LEARN_CHAPTERS[i]);
+        return `<span class="chapter-dot" style="${learnAt(map.view, x, y)}" aria-hidden="true"></span>
+            <button type="button" class="chapter-tag is-${side}${open ? ' is-preview' : ''}" style="${learnAt(map.view, tx, ty)}" ${open ? `data-go="${id}"` : 'disabled'}>
+                <span class="chapter-num" aria-hidden="true">${open ? i + 1 : `<i class='bx bx-lock-keyhole'></i>`}</span>
+                <span><small>Chapter ${i + 1}</small><strong>${LEARN_CHAPTERS[i].title}</strong></span>
+            </button>`;
+    }).join('');
     return `
-        <header class="trip-card">
+        <header class="trip-card">${learnModes()}
             <button type="button" class="trip-back" data-go="japan"><i class='bx bx-arrow-left' aria-hidden="true"></i>Across Japan</button>
-            <span class="trip-kicker">Chapter ${i + 1}</span>
+            <div id="trip-at"></div>
+        </header>
+        ${learnStage('chapter', map, '', towns + signs)}`;
+}
+
+/** What the card says about a later chapter. near: looked at from Kyushu, not opened yet. */
+function learnChapterAbout(chapter, near) {
+    const i = LEARN_CHAPTERS.indexOf(chapter), next = LEARN_CHAPTERS[i + 1];
+    const [go, label] = near ? [chapter, 'Look closer'] : [next, next && `Next: ${next.title}`];
+    return `<span class="trip-kicker">Chapter ${i + 1}</span>
             <h1 tabindex="-1">${chapter.title}</h1>
             <p>${chapter.note}</p>
-            <span class="trip-note">Preview: units and levels are not made yet.</span>
-            ${next ? `<div><button type="button" class="trip-btn" data-go="${next.id}">Next: ${next.title}</button></div>` : ''}
-        </header>
-        ${learnStage('chapter', map, '', towns + panda)}`;
+            <span class="trip-note">Coming soon: units and levels are not made yet.</span>
+            ${go && learnChapterOpen(go) ? `<div><button type="button" class="trip-btn" data-go="${go.id}">${label}</button></div>` : ''}`;
+}
+
+/** What the card says about a level of the open island. */
+function learnLevelAbout(unit, i) {
+    const level = unit.levels[i], done = learnDone(unit), finished = done >= unit.levels.length;
+    const state = i < done ? 'Finished' : i === done ? 'Up next' : 'Not there yet';
+    const text = finished && i === done - 1 ? `You finished ${unit.name}! The boat to ${unit.next} is coming soon.` : !done && !i ? unit.story : level.story;
+    return `<strong>Level ${i + 1} · ${learnLevelName(level)}</strong><small>${state}</small><p>${text}</p>`;
+}
+
+/** What the card says about an island on the map of islands. */
+function learnUnitAbout(unit, i) {
+    const state = !unit.levels ? 'Coming soon' : learnDone(unit) >= unit.levels.length ? 'Finished' : 'Pada is here';
+    return `<strong>Unit ${i + 1} · ${unit.name} <span lang="ja">${unit.jp}</span></strong><small>${state}</small><p>${unit.topic || 'This island is not made yet.'}</p>`;
 }
 
 function learnUnitHtml(unit) {
-    const { view, stops, end, road } = unit.map;
+    const { view, stops, pandas, end, road } = unit.map;
     const total = unit.levels.length;
     const done = learnDone(unit);
     const finished = done >= total;
@@ -478,35 +581,77 @@ function learnUnitHtml(unit) {
     const spots = unit.levels.map((level, i) => {
         const state = i < done ? 'done' : i === done ? 'current' : LEARN_PREVIEW ? 'open' : 'locked';
         const at = learnAt(view, ...stops[i]);
-        const hint = level.hint || DATA.hiragana.rows[level.row].map(k => k.c).join('');
+        const hint = level.hint || learnLetters(level).map(k => k.c).join('');
         const open = state === 'locked' ? '' : `data-level="${i}"`;
         const says = state === 'done' ? 'finished' : state === 'current' ? 'up next' : state;
         return `<button type="button" class="spot spot--level is-${state}${level.note ? ' is-master' : ''}" style="${at}" ${open || 'disabled'} aria-label="Level ${i + 1}: ${level.name}, ${says}">
                 ${state === 'current' ? `<span class="spot-callout" aria-hidden="true">${done ? 'Next up' : 'Start here'}</span>` : ''}
                 <span class="spot-num" aria-hidden="true">${i + 1}</span><span lang="ja">${level.glyph}</span>${learnBadge(state)}
             </button>
-            <span class="spot-tag is-under${level.note ? ' is-master' : ''} is-${state}" style="${at}" ${open} aria-hidden="true">
-                <small>Level ${i + 1}</small><strong>${level.name}</strong><em${level.hint ? '' : ' lang="ja"'}>${hint}</em>
+            <span class="spot-tag is-beside${level.note ? ' is-master' : ''} is-${state}" style="${at}" ${open} aria-hidden="true">
+                <small>Level ${i + 1}</small><strong>${learnLevelName(level)}</strong><em${level.hint ? '' : ' lang="ja"'}>${hint}</em>
             </span>`;
     }).join('');
-    const [px, py] = finished ? end.panda : [stops[done][0] - (done === total - 1 ? 142 : 128), stops[done][1] - 34];
+    const [px, py] = finished ? end.panda : pandas[done];
     const panda = `<img class="trip-panda" src="mascot/panda-${finished ? 'cheer' : 'wave'}.svg" alt="" draggable="false" style="${learnAt(view, px, py)}">`;
     const boat = `<span class="spot-tag is-under is-boat" style="${learnAt(view, ...end.sign)}"><small>Next unit</small><strong>Boat to ${unit.next}</strong><em>Coming soon</em></span>`;
     return `
-        <header class="trip-card">
+        <header class="trip-card">${learnModes()}
             <button type="button" class="trip-back" data-go="islands"><i class='bx bx-arrow-left' aria-hidden="true"></i>The Islands</button>
-            <span class="trip-kicker">Chapter 1 · Unit ${LEARN_UNITS.indexOf(unit) + 1}</span>
+            <span class="trip-kicker">Chapter 1 · Unit ${LEARN_UNITS.indexOf(unit) + 1} · ${unit.topic}</span>
             <h1 tabindex="-1">${unit.name} <span lang="ja">${unit.jp}</span></h1>
-            <p>${finished ? `Finished! The boat to ${unit.next} is coming soon.` : unit.topic}</p>
+            <div class="trip-at" id="trip-at" aria-live="polite"></div>
             ${learnBar(done, total)}
         </header>
         ${learnStage('unit', unit.map, walked, spots + panda + boat)}`;
 }
 
+/** Learning mode: chapters, their parts and their levels in a list. */
+function learnListHtml() {
+    const part = (p, i) => {
+        if (!p.levels) return `<article class="course-part is-soon"><header><div><small>Part ${i + 1} · Coming soon</small><h3>${p.topic}</h3><p>${p.note}</p></div></header></article>`;
+        const done = learnDone(p), total = p.levels.length;
+        const levels = p.levels.map((level, n) => {
+            const state = n < done ? 'done' : n === done ? 'current' : LEARN_PREVIEW ? 'open' : 'locked';
+            const says = state === 'done' ? 'finished' : state === 'current' ? 'up next' : state;
+            const hint = level.hint || learnLetters(level).map(k => k.c).join(level.letters ? ' ' : '');
+            return `<li><button type="button" class="course-level is-${state}${level.note ? ' is-master' : ''}" data-part="${p.id}" data-level="${n}" ${state === 'locked' ? 'disabled' : ''} aria-label="Level ${n + 1}: ${level.name}, ${says}">
+                    <span class="course-glyph" lang="ja" aria-hidden="true">${level.glyph}</span>
+                    <span class="course-text"><strong>${learnLevelName(level)}</strong><em${level.hint ? '' : ' lang="ja"'}>${hint}</em></span>
+                    ${state === 'done' ? `<i class='bx bx-check' aria-hidden="true"></i>` : state === 'locked' ? `<i class='bx bx-lock-keyhole' aria-hidden="true"></i>` : state === 'current' ? '<b aria-hidden="true">Next</b>' : ''}
+                </button></li>`;
+        }).join('');
+        return `<article class="course-part">
+                <header><div><small>Part ${i + 1}</small><h3>${p.topic}</h3></div>${learnBar(done, total)}</header>
+                <ol class="course-levels">${levels}</ol>
+            </article>`;
+    };
+    return `
+        <header class="page-header">
+            <div class="page-header-text">
+                <h1 tabindex="-1">Learn <span class="accent" lang="ja">学ぶ</span></h1>
+                <p>Every lesson in order, without the story.</p>
+            </div>
+            ${learnModes()}
+        </header>
+        ${LEARN_COURSE.map((chapter, i) => chapter.parts
+            ? `<section class="course-chapter"><h2><small>Chapter ${i + 1}</small>${chapter.title}</h2>${chapter.parts.map(part).join('')}</section>`
+            : `<section class="course-chapter is-soon"><h2><small>Chapter ${i + 1}</small>${chapter.title}</h2><span>Coming soon</span></section>`).join('')}`;
+}
+
+function setLearnMode(mode) {
+    if (mode === learnMode) return;
+    learnMode = mode;
+    try { localStorage.setItem(LEARN_MODE_KEY, mode); } catch (e) { /* storage unavailable */ }
+    initLearnPage();
+    window.scrollTo(0, 0);
+    document.querySelector(`${mode === 'story' ? '#learn-trip' : '#learn-list'} [data-learn-mode="${mode}"]`).focus({ preventScroll: true });
+}
+
 // ---------- Moving around the map ----------
 // learnCam holds the point of the map in the middle of the free space, and the zoom (screen pixels per map unit).
 const learnTouch = window.matchMedia('(pointer: coarse)');
-const learnCam = { x: 0, y: 0, s: 0, look: '', goal: null, frame: 0, drawn: 0, used: false };
+const learnCam = { x: 0, y: 0, s: 0, look: '', goal: null, frame: 0, drawn: 0, used: false, raw: null, top: 0 };   // raw: where a drag would be without limits
 const learnRoot = () => document.getElementById('learn-trip');
 const learnUnitOpen = () => LEARN_UNITS.find(u => u.id === learnView && u.levels);
 const learnChapterView = () => LEARN_CHAPTERS.find(c => c.id === learnView && c.id !== 'islands');
@@ -514,31 +659,94 @@ const learnClosest = () => !!(learnUnitOpen() || learnChapterView());    // noth
 const learnMap = () => { const unit = learnUnitOpen(); return unit ? unit.map : LEARN_MAPS[learnView]; };
 const clampTo = (n, lo, hi) => lo > hi ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, n));
 
+const learnWide = () => learnView === 'islands' || learnView === 'kyushu';      // these two join up
+const learnNearest = (spots, x, y) => spots.reduce((best, [a, b], i) => Math.hypot(a - x, b - y) < Math.hypot(spots[best][0] - x, spots[best][1] - y) ? i : best, 0);
+
+/** The closest point of the line through the levels. */
+function learnOnPath(stops, x, y) {
+    let best = null, far = Infinity;
+    for (let i = 1; i < stops.length; i++) {
+        const [ax, ay] = stops[i - 1], dx = stops[i][0] - ax, dy = stops[i][1] - ay;
+        const t = clampTo(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy), 0, 1);
+        const px = ax + dx * t, py = ay + dy * t, d = Math.hypot(px - x, py - y);
+        if (d < far) { far = d; best = [px, py]; }
+    }
+    return best;
+}
+
+/** What is in the middle of the screen: a level, an island or a chapter. */
+function learnHere() {
+    const unit = learnUnitOpen(), { x, y } = learnCam;
+    if (unit && learnCam.s < learnSpace().min * 1.08) return Math.min(learnDone(unit), unit.levels.length - 1);     // all in view: the current level
+    if (unit) return learnNearest(unit.map.stops, x, y);
+    if (learnView === 'islands') return learnNearest(LEARN_UNITS.map(u => u.spot), x, y);
+    if (learnView !== 'kyushu') return learnView;
+    return x > 1250 ? 'osaka' : y < 330 ? 'fukuoka' : 'kyushu';
+}
+
+/** Keeps the card on what is in the middle, and offers the way back once Pada is out of sight. */
+function updateLearnCard() {
+    const at = document.getElementById('trip-at');
+    if (!at) return;
+    const unit = learnUnitOpen(), here = learnHere();
+    if (at.dataset.here !== String(here)) {
+        at.dataset.here = here;
+        const focused = at.contains(document.activeElement);
+        at.innerHTML = unit ? learnLevelAbout(unit, here) : learnView === 'islands' ? learnUnitAbout(LEARN_UNITS[here], here)
+            : learnChapterAbout(LEARN_CHAPTERS.find(c => c.id === here), here !== learnView);
+        if (focused) learnRoot().querySelector('h1').focus({ preventScroll: true });
+    }
+    const back = learnRoot().querySelector('.trip-return'), root = learnRoot(), space = learnSpace();
+    const [x, y] = learnFocus(), px = space.left + space.w / 2 + (x - learnCam.x) * learnCam.s, py = space.top + space.h / 2 + (y - learnCam.y) * learnCam.s;
+    back.hidden = !learnChapterView() && px > 30 && py > (root.clientWidth < 1000 ? space.top : 60) && px < root.clientWidth - 30 && py < root.clientHeight - 30;
+}
+
 /** The part of the screen that the menu and the title card leave free, with the zoom limits for it. */
 function learnSpace() {
     const root = learnRoot(), card = root.querySelector('.trip-card');
     const W = root.clientWidth, H = root.clientHeight;
     const narrow = W < 1000;
-    const left = narrow ? 10 : learnView === 'japan' ? 200 : learnChapterView() ? 380 : 24;
-    const top = narrow ? card.offsetTop + card.offsetHeight + 10 : 86;
+    const left = narrow ? 10 : learnView === 'japan' ? 200 : learnUnitOpen() ? 24 : 380;
+    if (!learnCam.top) learnCam.top = card.offsetTop + card.offsetHeight + 10;     // kept, so new card text never moves the map
+    const top = narrow ? learnCam.top : 86;
     const w = Math.max(80, W - left - (narrow ? 10 : 24)), h = Math.max(80, H - top - 18);
-    const [, , fw, fh] = learnMap().fit;
-    const min = Math.min(w / fw, h / fh);
-    return { left, top, w, h, min, max: Math.max(learnClosest() ? 1.7 : 1.1, min * 1.8) };
+    const whole = ([, , fw, fh]) => Math.min(w / fw, h / fh);
+    const fit = whole(learnMap().fit);
+    // Kyushu can be as far away as The Islands, so crossing over keeps the same zoom
+    const min = learnView === 'kyushu' ? Math.min(fit, whole(LEARN_MAPS.islands.fit) * LEARN_MAPS.kyushu.door[2] / LEARN_MAPS.islands.door[2]) : fit;
+    return { left, top, w, h, W, H, fit, min, max: Math.max(learnClosest() ? 1.7 : 1.1, min * 1.8) };
 }
 
 /** Keeps the zoom in range and the map on the screen. */
 function learnLimit(cam, space = learnSpace()) {
-    const [fx, fy, fw, fh] = learnMap().fit;
+    const { fit, roam, box, stops } = learnMap(), unit = learnUnitOpen();
     const s = clampTo(cam.s, space.min, space.max);
-    const hw = space.w / 2 / s, hh = space.h / 2 / s;
-    return { s, x: clampTo(cam.x, fx + hw, fx + fw - hw), y: clampTo(cam.y, fy + hh, fy + fh - hh) };
+    const [fx, fy, fw, fh] = fit;
+    if (learnView === 'japan') {
+        const hw = space.w / 2 / s, hh = space.h / 2 / s;
+        return { s, x: clampTo(cam.x, fx + hw, fx + fw - hw), y: clampTo(cam.y, fy + hh, fy + fh - hh) };
+    }
+    if (unit) {
+        // On an island the screen follows the levels. Zoomed all the way out, the whole island is in view.
+        if (s < space.min * 1.08) return { s, x: fx + fw / 2, y: fy + fh / 2 };
+        const [px, py] = learnOnPath(stops, cam.x, cam.y), far = Math.hypot(cam.x - px, cam.y - py), k = far > 45 ? 45 / far : 1;
+        return { s, x: px + (cam.x - px) * k, y: py + (cam.y - py) * k };
+    }
+    // Chapters: anywhere, as long as the picture still fills the screen
+    const [rx, ry, rw, rh] = roam || fit, mx = space.left + space.w / 2, my = space.top + space.h / 2;
+    // From the islands, the way north leads to Kyushu's land instead of along the empty sea. Both edges meet at the crossing.
+    const west = learnView === 'kyushu' ? 300 - 830 * clampTo((cam.y - 700) / 512, 0, 1) : learnView === 'islands' ? rx + 300 * clampTo((400 - cam.y) / 400, 0, 1) : rx;
+    const north = learnView === 'kyushu' ? ry * clampTo((cam.x - 700) / 600, 0, 1) : ry;
+    const x = clampTo(clampTo(cam.x, west, rx + rw), box[0] + mx / s, box[0] + box[2] - (space.W - mx) / s);
+    const y = clampTo(clampTo(cam.y, north, ry + rh), box[1] + my / s, box[1] + box[3] - (space.H - my) / s);
+    return { s, x, y };
 }
 
 /** live: mid-move, so only stretch what is already drawn. Drawing it all again on every frame is slow. */
 function drawLearnCam(live = false) {
     const stage = document.getElementById('trip-stage');
     const { box, view } = learnMap(), { x, y, s } = learnCam, space = learnSpace();
+    updateLearnCard();
     if (live && learnCam.drawn) {
         stage.style.willChange = 'transform';
         stage.style.transform = `translate(${space.left + space.w / 2 - (x - view[0]) * s}px, ${space.top + space.h / 2 - (y - view[1]) * s}px) scale(${s / learnCam.drawn})`;
@@ -556,17 +764,17 @@ function drawLearnCam(live = false) {
     stage.classList.toggle('is-tiny', s < 0.36 && !!learnUnitOpen());
     stage.querySelector('.trip-art').style.transform = `translate(${(box[0] - view[0]) * s}px, ${(box[1] - view[1]) * s}px) scale(${s})`;
     const root = learnRoot();
-    root.querySelector('[data-zoom="in"]').disabled = learnClosest() && s >= space.max - 0.001;
+    root.querySelector('[data-zoom="in"]').disabled = learnView !== 'japan' && s >= space.max - 0.001 && !learnCloser();
     root.querySelector('[data-zoom="out"]').disabled = learnView === 'japan' && s <= space.min + 0.001;
 }
 
 const learnStill = () => document.documentElement.dataset.motion === 'reduced' || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Moves the map, gliding there unless motion is reduced. */
-function moveLearnCam(to, glide = false) {
+/** Moves the map, gliding there unless motion is reduced. magnet: snap there with a small bounce. */
+function moveLearnCam(to, glide = false, magnet = false) {
     const goal = learnLimit(to);
     cancelAnimationFrame(learnCam.frame);
-    learnCam.goal = null;
+    learnCam.goal = learnCam.raw = null;
     if (!glide || learnStill()) {
         Object.assign(learnCam, goal);
         drawLearnCam(learnRoot().classList.contains('is-dragging'));
@@ -582,16 +790,92 @@ function moveLearnCam(to, glide = false) {
     drawLearnCam(true);
     learnCam.goal = goal;
     let last = performance.now();
+    const speed = { x: 0, y: 0, s: 0 };
     const step = now => {
-        const k = 1 - Math.exp(-Math.min(50, Math.max(0, now - last)) / 70);
+        const ms = Math.min(32, Math.max(0, now - last)), k = 1 - Math.exp(-ms / 70);
         last = now;
-        const near = Math.abs(goal.s - learnCam.s) < 0.001 && Math.hypot(goal.x - learnCam.x, goal.y - learnCam.y) < 0.4;
-        ['x', 'y', 's'].forEach(key => { learnCam[key] = near ? goal[key] : learnCam[key] + (goal[key] - learnCam[key]) * k; });
+        const near = !(magnet && Math.hypot(speed.x, speed.y) * learnCam.s > 12) && Math.abs(goal.s - learnCam.s) < 0.001 && Math.hypot(goal.x - learnCam.x, goal.y - learnCam.y) < 0.4;
+        ['x', 'y', 's'].forEach(key => {
+            const gap = goal[key] - learnCam[key];
+            speed[key] += (gap * 260 - speed[key] * 18) * ms / 1000;
+            learnCam[key] = near ? goal[key] : learnCam[key] + (magnet ? speed[key] * ms / 1000 : gap * k);
+        });
         if (near) learnCam.goal = null;
         else learnCam.frame = requestAnimationFrame(step);
         drawLearnCam(!near);
     };
     learnCam.frame = requestAnimationFrame(step);
+}
+
+/** Drags the map by screen pixels. Past the limit it pulls back harder and harder, like a magnet. Returns false when the drag has to end. */
+function dragLearn(dx, dy) {
+    const raw = learnCam.raw || { x: learnCam.x, y: learnCam.y };
+    raw.x -= dx / learnCam.s;
+    raw.y -= dy / learnCam.s;
+    const chapter = learnChapterView();
+    if (learnWide()) crossLearn(raw);
+    else if (chapter) {
+        // Dragged out of a close look: back to the wide map, at the same place
+        const [fx, fy, fw, fh] = LEARN_MAPS[chapter.id].fit;
+        if (raw.x < fx || raw.y < fy || raw.x > fx + fw || raw.y > fy + fh) {
+            const [x, y] = learnCarry(LEARN_MAPS[chapter.id], LEARN_MAPS.kyushu, raw.x, raw.y);
+            goLearn('kyushu', false, null, { x, y });
+            return false;
+        }
+    }
+    const goal = learnLimit({ ...raw, s: learnCam.s });
+    const over = Math.hypot(raw.x - goal.x, raw.y - goal.y) * learnCam.s, give = 90 / (over + 180);
+    cancelAnimationFrame(learnCam.frame);
+    learnCam.goal = null;
+    learnCam.raw = raw;
+    learnCam.x = goal.x + (raw.x - goal.x) * give;
+    learnCam.y = goal.y + (raw.y - goal.y) * give;
+    drawLearnCam(true);
+    return true;
+}
+
+/** Let go: when it was dragged too far, it snaps back. On an island it snaps to the closest level. */
+function dropLearn() {
+    const { raw, s } = learnCam;
+    if (!raw) return;
+    const goal = learnLimit({ ...raw, s });
+    if (Math.hypot(raw.x - goal.x, raw.y - goal.y) * s < 1) { learnCam.raw = null; return; }
+    const unit = learnUnitOpen();
+    const [x, y] = unit ? unit.map.stops[learnNearest(unit.map.stops, goal.x, goal.y)] : [goal.x, goal.y];
+    moveLearnCam({ x, y, s }, true, true);
+}
+
+/** A point of one picture, on another one. */
+const learnCarry = (from, to, x, y) => [(from.door[0] + x * from.door[2] - to.door[0]) / to.door[2], (from.door[1] + y * from.door[2] - to.door[1]) / to.door[2]];
+
+/** Dragged over the line between The Islands and Kyushu: swaps the picture under the same spot. */
+function crossLearn(at) {
+    const from = learnMap(), y = from.door[1] + at.y * from.door[2];
+    const view = learnView === 'islands' ? y < 745 && 'kyushu' : y > 751 && at.x < 1094 && 'islands';
+    if (!view) return;
+    const to = LEARN_MAPS[view], ghost = document.getElementById('trip-stage');
+    [at.x, at.y] = learnCarry(from, to, at.x, at.y);
+    const [x, y2] = learnCarry(from, to, learnCam.x, learnCam.y);
+    cancelAnimationFrame(learnCam.frame);
+    Object.assign(learnCam, { x, y: y2, s: learnCam.s * to.door[2] / from.door[2], look: view });
+    learnView = view;
+    try { localStorage.setItem(LEARN_VIEW_KEY, view); } catch (e) { /* storage unavailable */ }
+    const focused = learnRoot().contains(document.activeElement);
+    initLearnPage();
+    if (focused) learnRoot().querySelector('h1').focus({ preventScroll: true });
+    if (learnStill()) return;
+    ghost.removeAttribute('id');
+    ghost.inert = true;
+    learnRoot().append(ghost);
+    ghost.animate({ opacity: [1, 0] }, { duration: 200, fill: 'forwards' }).finished.then(() => ghost.remove(), () => ghost.remove());
+}
+
+/** Back to the level Pada is on. */
+function returnLearn() {
+    const [x, y] = learnFocus();
+    if (learnChapterView()) goLearn('islands');
+    else moveLearnCam({ x, y, s: Math.max(learnCam.s, learnOpenZoom()) }, true);
+    learnRoot().querySelector('h1').focus({ preventScroll: true });
 }
 
 /** Zooms while the map point under (px, py) stays where it is. */
@@ -608,16 +892,17 @@ function learnFocus() {
     const unit = learnUnitOpen(), chapter = learnChapterView();
     if (chapter) { const [x, y, w, h] = LEARN_MAPS[chapter.id].fit; return [x + w / 2, y + h / 2]; }
     if (!unit) return learnView === 'islands' ? LEARN_UNITS[0].spot : [0, 0];
-    return unit.map.stops[learnDone(unit)] || unit.map.end.panda;
+    return unit.map.stops[Math.min(learnDone(unit), unit.levels.length - 1)];
 }
 
 /** The zoom a look opens with. */
 function learnOpenZoom() {
     const space = learnSpace();
-    return learnView === 'japan' || learnChapterView() ? space.min : Math.max(space.min * 1.3, clampTo(space.w / 900, learnView === 'islands' ? 0.4 : 0.6, 1));
+    return learnView === 'japan' || learnChapterView() ? space.fit : Math.max(space.min * 1.3, clampTo(space.w / 900, learnView === 'islands' ? 0.4 : 0.6, 1));
 }
 
 function openLearnCam() {
+    learnCam.top = 0;
     const [x, y] = learnFocus();
     moveLearnCam({ x, y, s: learnOpenZoom() });
     learnCam.look = learnView;
@@ -634,6 +919,11 @@ function initLearnPage() {
     const root = learnRoot();
     if (!root) return;
     endLearnShift();
+    const list = document.getElementById('learn-list');
+    document.getElementById('page-learn').dataset.mode = learnMode;
+    root.hidden = learnMode !== 'story';
+    list.hidden = !root.hidden;
+    list.innerHTML = list.hidden ? '' : learnListHtml();
     cancelAnimationFrame(learnCam.frame);
     learnCam.goal = null;
     learnCam.drawn = 0;
@@ -645,8 +935,8 @@ function initLearnPage() {
     else openLearnCam();
 }
 
-/** Opens another look. zoomed: came here by zooming in, so start with the whole map in view. */
-function goLearn(view, zoomed = false, then = null) {
+/** Opens another look. zoomed: came here by zooming in, so start with the whole map in view. at: the point to open on. */
+function goLearn(view, zoomed = false, then = null, at = null) {
     if (view === learnView) return;
     const depth = v => v === 'japan' ? 0 : LEARN_MAPS[v] ? 1 : 2;
     // Japan to an island passes through The Islands
@@ -654,8 +944,9 @@ function goLearn(view, zoomed = false, then = null) {
         goLearn('islands', true, () => goLearn(view));
         return;
     }
-    // One chapter to another goes out to Japan and in again
-    if (depth(learnView) === 1 && depth(view) === 1 && !learnStill()) {
+    // One chapter to another goes out to Japan and in again. Kyushu's map already shows Fukuoka and Osaka.
+    const inside = (wide, near) => wide === 'kyushu' && (near === 'fukuoka' || near === 'osaka');
+    if (!inside(learnView, view) && !inside(view, learnView) && depth(learnView) === 1 && depth(view) === 1 && !learnStill()) {
         goLearn('japan', false, () => goLearn(view));
         return;
     }
@@ -664,15 +955,17 @@ function goLearn(view, zoomed = false, then = null) {
     learnRoot().classList.remove('is-dragging');
     if (learnCam.s) drawLearnCam();
     const from = { stage: document.getElementById('trip-stage'), map: learnMap(), space: learnSpace(), x: learnCam.x, y: learnCam.y, s: learnCam.s };
-    const closer = depth(view) > depth(learnView);
+    const closer = depth(view) > depth(learnView) || inside(learnView, view);
     learnView = view;
     learnCam.look = '';
+    learnCam.raw = null;
     try { localStorage.setItem(LEARN_VIEW_KEY, view); } catch (e) { /* storage unavailable */ }
     initLearnPage();
     if (zoomed) {
         const [x, y] = learnFocus();
         moveLearnCam({ x, y, s: from.s * learnMap().door[2] * 1.2 });
     }
+    if (at) moveLearnCam({ ...at, s: learnCam.s });
     document.querySelector('#learn-trip h1').focus({ preventScroll: true });
     if (from.s && learnCam.s && !learnStill()) shiftLearn(from, closer, then);
     else if (then) then();
@@ -694,7 +987,11 @@ function shiftLearn(from, closer, then) {
     const root = learnRoot(), ghost = from.stage;
     const to = { stage: document.getElementById('trip-stage'), map: learnMap(), space: learnSpace(), x: learnCam.x, y: learnCam.y, s: learnCam.s };
     const [wide, near] = closer ? [from, to] : [to, from];
-    const [doorX, doorY, doorK] = near.map.door;
+    let [doorX, doorY, doorK] = near.map.door;
+    if (near.map.towns && wide.map.towns) {      // both are measured on Japan, so work it out on the wider one
+        [doorX, doorY] = learnCarry(near.map, wide.map, 0, 0);
+        doorK /= wide.map.door[2];
+    }
     const at = { x: doorX + near.x * doorK, y: doorY + near.y * doorK };    // middle of the near look, on the wide map
     const middle = look => [look.space.left + look.space.w / 2, look.space.top + look.space.h / 2];
     const [nx, ny] = middle(near), [mx, my] = middle(wide);
@@ -750,30 +1047,55 @@ function zoomLearnOn(factor, px, py, glide = true) {
     return leaveLearnLook(closer, px, py);
 }
 
+/** The map point under a place on the screen, or in the middle of it. */
+function learnPoint(px, py) {
+    const space = learnSpace(), mx = space.left + space.w / 2, my = space.top + space.h / 2;
+    return { x: learnCam.x + ((px ?? mx) - mx) / learnCam.s, y: learnCam.y + ((py ?? my) - my) / learnCam.s };
+}
+
+/** What zooming in opens: the closest place to the pointer (or to the middle of the screen), or nothing. */
+function learnCloser(px, py) {
+    if (!learnWide()) return null;
+    const { x, y } = learnPoint(px, py);
+    if (learnView === 'islands') {
+        if (y < -20) return 'kyushu';
+        // Islands with levels reach further than the ones that are not made yet
+        const far = unit => Math.hypot(unit.spot[0] - x, unit.spot[1] - y) * (unit.levels ? 0.6 : 1);
+        const unit = LEARN_UNITS.reduce((best, u) => far(u) < far(best) ? u : best);
+        return unit.levels ? unit.id : null;
+    }
+    if (y > 940 && x < 1250) return 'islands';
+    const here = x > 1250 ? 'osaka' : y < 330 ? 'fukuoka' : null;
+    return here && learnChapterOpen(LEARN_CHAPTERS.find(c => c.id === here)) ? here : null;
+}
+
 /** Goes to the closer or wider look. Returns false when there is none. */
 function leaveLearnLook(closer, px, py) {
-    const space = learnSpace();
     if (!closer) {
         if (learnView === 'japan') return false;
         goLearn(learnUnitOpen() ? 'islands' : 'japan');
         return true;
     }
-    if (learnClosest()) return false;
-    // The open chapter or island closest to the pointer
-    const x = learnCam.x + ((px ?? space.left + space.w / 2) - space.left - space.w / 2) / learnCam.s;
-    const y = learnCam.y + ((py ?? space.top + space.h / 2) - space.top - space.h / 2) / learnCam.s;
-    const far = place => Math.hypot(place.spot[0] - x, place.spot[1] - y);
-    if (learnView === 'japan') {
-        goLearn(LEARN_CHAPTERS.filter(learnChapterOpen).sort((a, b) => far(a) - far(b))[0].id, true);
-        return true;
+    if (learnView !== 'japan') {
+        const view = learnCloser(px, py);
+        if (view === 'islands' || view === 'kyushu') {       // these join up: slide over to the pointer
+            const at = learnPoint(px, py);
+            at.y = view === 'islands' ? Math.max(at.y, 1000) : Math.min(at.y, -20);
+            crossLearn(at);
+            moveLearnCam({ ...at, s: Math.max(learnCam.s, learnOpenZoom()) }, true);
+        } else if (view) goLearn(view, true);
+        return !!view;
     }
-    goLearn(LEARN_UNITS.filter(unit => unit.levels).sort((a, b) => far(a) - far(b))[0].id, true);
+    // The open chapter closest to the pointer
+    const { x, y } = learnPoint(px, py);
+    const far = place => Math.hypot(place.spot[0] - x, place.spot[1] - y);
+    goLearn(LEARN_CHAPTERS.filter(learnChapterOpen).sort((a, b) => far(a) - far(b))[0].id, true);
     return true;
 }
 
 /** One scroll: the next look, or on an island between its normal view and close up. */
 function stepLearn(closer, px, py) {
-    if (learnClosest()) {
+    if (learnView !== 'japan' && !(closer && learnCloser(px, py)) && (closer || learnClosest())) {
         const home = learnOpenZoom(), space = learnSpace();
         if (closer) { zoomLearn((learnCam.s < home * 0.95 ? home : space.max) / learnCam.s, px, py, true); return; }
         if (learnCam.s > home * 1.05) { zoomLearn(home / learnCam.s, px, py, true); return; }
@@ -804,19 +1126,24 @@ function setupLearnCam(root) {
 
     // Drag to move; two fingers to zoom.
     const fingers = new Map();
-    let dragged = false, start = null, pinch = 1;
+    let dragged = false, start = null, pinch = 1, caught = false;
     const middle = () => {
         const all = [...fingers.values()], rect = root.getBoundingClientRect();
         const x = all.reduce((n, p) => n + p.x, 0) / all.length - rect.left, y = all.reduce((n, p) => n + p.y, 0) / all.length - rect.top;
         return { x, y, gap: all.length > 1 ? Math.hypot(all[0].x - all[1].x, all[0].y - all[1].y) : 0 };
     };
     root.addEventListener('pointerdown', ev => {
-        if (ev.button || learnShift || ev.target.closest('.trip-card, .trip-tools')) return;
+        if (ev.button || learnShift || ev.target.closest('.trip-card, .trip-tools, .trip-return')) return;
         if (!fingers.size) dragged = false;
         fingers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
         start = middle();
         pinch = 1;
-        if (learnCam.goal) moveLearnCam(learnCam);
+        if (learnCam.goal) {                     // catch it mid-glide
+            cancelAnimationFrame(learnCam.frame);
+            learnCam.goal = null;
+            drawLearnCam();
+        }
+        caught = true;
     });
     root.addEventListener('pointermove', ev => {
         if (!fingers.has(ev.pointerId)) return;
@@ -840,15 +1167,24 @@ function setupLearnCam(root) {
             }
             zoomLearn(factor, start.x, start.y);
         }
-        moveLearnCam({ s: learnCam.s, x: learnCam.x - (at.x - start.x) / learnCam.s, y: learnCam.y - (at.y - start.y) / learnCam.s });
+        if (learnView === 'japan') moveLearnCam({ s: learnCam.s, x: learnCam.x - (at.x - start.x) / learnCam.s, y: learnCam.y - (at.y - start.y) / learnCam.s });
+        else if (!dragLearn(at.x - start.x, at.y - start.y)) {
+            fingers.clear();
+            root.classList.remove('is-dragging');
+            return;
+        }
         start = at;
     });
     const lift = ev => {
         if (!fingers.delete(ev.pointerId)) return;
         if (fingers.size) start = middle();
-        else if (root.classList.contains('is-dragging')) {
+        else {
+            const moved = root.classList.contains('is-dragging');
             root.classList.remove('is-dragging');
-            if (!learnCam.goal) drawLearnCam();
+            if (moved) dropLearn();
+            else if (caught && !learnShift) moveLearnCam(learnCam, true);     // a tap that stopped a glide
+            caught = false;
+            if (moved && !learnCam.goal) drawLearnCam();
         }
     };
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => root.addEventListener(type, lift));
@@ -864,7 +1200,16 @@ function setupLearnCam(root) {
         if (ev.ctrlKey || ev.metaKey || ev.altKey || learnShift) return;
         const from = learnCam.goal || learnCam, d = 120 / from.s;
         const by = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, -d], ArrowDown: [0, d] }[ev.key];
-        if (by) moveLearnCam({ s: from.s, x: from.x + by[0], y: from.y + by[1] }, true);
+        const unit = learnUnitOpen();
+        if (by && unit) {                        // on an island: one level forward or back
+            const { stops } = unit.map, i = learnNearest(stops, from.x, from.y) + (by[0] > 0 || by[1] < 0 ? 1 : -1);
+            const [x, y] = stops[clampTo(i, 0, stops.length - 1)];
+            moveLearnCam({ s: Math.max(from.s, learnOpenZoom()), x, y }, true);
+        } else if (by) {
+            const to = { x: from.x + by[0], y: from.y + by[1] };
+            if (learnWide()) crossLearn(to);
+            moveLearnCam({ s: learnCam.s, ...to }, true);
+        }
         else if (ev.key === '+' || ev.key === '=') zoomLearnOn(1.3);
         else if (ev.key === '-') zoomLearnOn(1 / 1.3);
         else return;
@@ -883,6 +1228,7 @@ function setupLearnCam(root) {
     // Opening the page or turning the phone: fit again.
     new ResizeObserver(() => {
         if (!root.clientWidth) { learnCam.look = ''; return; }
+        learnCam.top = 0;
         if (learnCam.look !== learnView || learnView === 'japan') openLearnCam();
         else moveLearnCam(learnCam);
     }).observe(root);
@@ -892,23 +1238,44 @@ function setupLearnCam(root) {
 let lessonRow = [];
 let lessonAt = 0;
 
+let lessonPart = null;              // the island or part that the open level belongs to
+
+/** A letter on the 200 x 200 grid: its own shape, or built from others (marks and small letters). */
+function letterShape({ c, base, mark, parts }) {
+    const path = (ch, move) => `<path transform="${move}" d="${LETTER_ART[ch].shape}"/>`;
+    if (LETTER_ART[c]) return path(c, 'translate(0 0)');
+    if (base) return path(base, 'translate(0 24) scale(0.88)') + (mark === '゜'
+        ? '<circle class="letter-mark" cx="178" cy="24" r="15"/>' : '<path class="letter-mark" d="M154 12L166 38M180 2L192 28"/>');
+    if (parts === 'ー') return '<rect x="18" y="82" width="164" height="36" rx="12"/>';
+    return (parts[0] === ' ' ? '' : path(parts[0], 'translate(0 34) scale(0.66)')) + path(parts[1], parts[0] === ' ' ? 'translate(40 62) scale(0.6)' : 'translate(118 84) scale(0.42)');
+}
+
+function letterSay({ c, r, base, mark, parts, about }) {
+    const word = LETTER_ART[c]?.word, same = /[ァ-ヶ]/.test(c[0]) ? String.fromCharCode(c.charCodeAt(0) - 0x60) : '';
+    const ja = text => `<span lang="ja">${text}</span>`;
+    if (about) return about;
+    if (word && !word[0] && !word[2]) return `${ja(c)} sounds like “${word[1]}”.`;
+    if (word) return `${ja(c)} sounds like the “${word[1]}” in “${word[0]}<u>${word[1]}</u>${word[2]}”.`;
+    const how = base ? `${ja(c)} is ${ja(base)} with ${mark === '゜' ? 'a small circle' : 'two small lines'}.`
+        : parts ? `${ja(parts[0])} and a small ${ja(parts[1])}, said as one sound.`
+        : same ? `${ja(c)} has the same sound as ${ja(same)}.` : `<span class="lesson-kana">Press the button to hear ${ja(c)}.</span>`;
+    return `${how} <span class="lesson-roma">${base || parts || same ? 'It' : ja(c)} is read “${r}”${r === 'wo' ? ', but people say “o”' : ''}.</span>`;
+}
+
 function showLessonLetter(at) {
     const dialog = document.getElementById('level-dialog');
     lessonAt = Math.max(0, Math.min(lessonRow.length - 1, at));
-    const { c, r } = lessonRow[lessonAt];
-    const art = LETTER_ART[c];
-    const plain = `<svg viewBox="0 0 200 200" role="img" aria-label="${c}"><path class="letter-plain" d="${art.shape}"/></svg>`;
+    const letter = lessonRow[lessonAt], { c, r } = letter, art = LETTER_ART[c] || {}, shape = letterShape(letter);
+    const plain = `<svg viewBox="0 0 200 200" role="img" aria-label="${c}"><g class="letter-plain">${shape}</g></svg>`;
     const picture = art.art
-        ? `<svg viewBox="-4 -4 208 208" role="img" aria-label="${art.hint}"><path class="letter-pale" d="${art.shape}"/><g class="letter-art">${art.art}</g></svg>` : '';
+        ? `<svg viewBox="-6 -12 212 212" role="img" aria-label="${art.hint}"><g class="letter-pale">${shape}</g><g class="letter-art">${art.art}</g></svg>` : '';
     dialog.querySelector('.letter-stage').innerHTML = `
         <div class="letter-pair${picture ? '' : ' is-single'}">${plain}${picture}</div>
-        <p class="letter-say">${art.word
-            ? `<span lang="ja">${c}</span> sounds like the “${art.word[1]}” in “${art.word[0]}<u>${art.word[1]}</u>${art.word[2]}”.`
-            : `<span lang="ja">${c}</span> is read “${r}”.`}</p>
+        <p class="letter-say">${letterSay(letter)}</p>
         ${art.hint ? `<p class="letter-hint">${art.hint}</p>` : ''}`;
-    dialog.querySelector('.letter-play span').textContent = c;
+    dialog.querySelector('.letter-play span').textContent = letter.say || c;
     dialog.querySelector('.letter-play small').textContent = r;
-    dialog.querySelector('.letter-play').setAttribute('aria-label', `Play the sound of ${c}, ${r}`);
+    dialog.querySelector('.letter-play').setAttribute('aria-label', `Play the sound of ${letter.say || c}${r && prefs.romaji ? `, ${r}` : ''}`);
     dialog.querySelector('.letter-note').textContent = '';
     dialog.querySelectorAll('[data-letter]').forEach((b, i) => {
         if (i === lessonAt) b.setAttribute('aria-current', 'true');
@@ -947,32 +1314,34 @@ function speakJapanese(text) {
     speechSynthesis.speak(line);
 }
 
-function openLearnLevel(index) {
-    const unit = LEARN_UNITS.find(u => u.id === learnView);
+function openLearnLevel(unit, index) {
     const level = unit && unit.levels[index];
     const done = learnDone(unit);
     if (!level || (index > done && !LEARN_PREVIEW)) return;
     const dialog = document.getElementById('level-dialog');
+    const story = learnMode === 'story', back = story ? 'Back to the island' : 'Back to the list';
+    lessonPart = unit;
     const again = index !== done;           // finished before, or opened early in preview
-    const body = level.note
-        ? `<p>Pada opens the bottle. You know every letter in this note, so try to read it.</p>
+    const intro = story && level.story ? `<p class="level-story">${level.story}</p>` : '';
+    const body = intro + (level.note
+        ? `<p>You know every letter here, so try to read it.</p>
             <div class="level-paper"><span lang="ja">${level.note.jp}</span></div>
-            <details class="level-answer"><summary>Check your reading</summary><p><strong>${level.note.romaji}</strong> ${level.note.en}</p></details>`
-        : `<div class="letter-tabs">${DATA.hiragana.rows[level.row].map((k, i) => `<button type="button" data-letter="${i}" lang="ja">${k.c}</button>`).join('')}</div>
+            <details class="level-answer"><summary>Check your reading</summary><p><strong class="lesson-roma">${level.note.romaji}</strong> ${level.note.en}</p></details>`
+        : `<div class="letter-tabs" style="--letters:${learnLetters(level).length}">${learnLetters(level).map((k, i) => `<button type="button" data-letter="${i}" lang="ja">${k.c}</button>`).join('')}</div>
             <div class="letter-stage" aria-live="polite"></div>
-            <button type="button" class="letter-play"><i class='bx bx-volume-full' aria-hidden="true"></i><span lang="ja"></span><small></small></button>
-            <p class="letter-note" role="status"></p>`;
+            <button type="button" class="letter-play"><i class='bx bx-volume-full' aria-hidden="true"></i><span lang="ja"></span><small class="lesson-roma"></small></button>
+            <p class="letter-note" role="status"></p>`);
     const actions = level.note
-        ? (again ? '<button type="button" class="trip-btn" data-close>Back to the island</button>'
+        ? (again ? `<button type="button" class="trip-btn" data-close>${back}</button>`
             : `<button type="button" class="trip-btn trip-btn--quiet" data-close>Not yet</button>
                 <button type="button" class="trip-btn" data-finish="${index}">I read it</button>`)
         : `<button type="button" class="trip-btn trip-btn--quiet" data-step="-1">Back</button>
                 <button type="button" class="trip-btn" data-step="1">Next letter</button>
-                ${again ? '<button type="button" class="trip-btn letter-end" data-close>Back to the island</button>'
+                ${again ? `<button type="button" class="trip-btn letter-end" data-close>${back}</button>`
                     : `<button type="button" class="trip-btn letter-end" data-finish="${index}">I can read these</button>`}`;
     dialog.innerHTML = `
         <header class="level-head">
-            <div><small>${unit.name} · Level ${index + 1}</small><h2 id="level-title">${level.name}</h2></div>
+            <div><small>${story ? unit.name : unit.topic} · Level ${index + 1}</small><h2 id="level-title">${learnLevelName(level)}</h2></div>
             <button type="button" class="level-close" data-close aria-label="Close"><i class='bx bx-x' aria-hidden="true"></i></button>
         </header>
         <div class="level-body">
@@ -982,14 +1351,14 @@ function openLearnLevel(index) {
             </div>
         </div>`;
     if (!level.note) {
-        lessonRow = DATA.hiragana.rows[level.row];
+        lessonRow = learnLetters(level);
         showLessonLetter(0);
     }
     dialog.showModal();
 }
 
 function finishLearnLevel(index) {
-    const unit = LEARN_UNITS.find(u => u.id === learnView);
+    const unit = lessonPart;
     if (!unit || index !== learnDone(unit)) return;
     learnProgress[unit.id] = index + 1;
     saveLearnProgress();
@@ -998,7 +1367,11 @@ function finishLearnLevel(index) {
     document.getElementById('level-dialog').close();
     initLearnPage();
     document.getElementById('learn-status').textContent = finished
-        ? `${unit.name} finished. You earned its stamp.` : `Level ${index + 1} finished. Level ${index + 2} is open.`;
+        ? learnMode === 'story' ? `${unit.name} finished. You earned its stamp.` : `${unit.topic} finished.` : `Level ${index + 1} finished. Level ${index + 2} is open.`;
+    if (learnMode === 'learning') {
+        document.querySelector(`#learn-list [data-part="${unit.id}"][data-level="${Math.min(index + 1, unit.levels.length - 1)}"]`).focus();
+        return;
+    }
     const next = document.querySelector(finished ? '#learn-trip .trip-back' : '#learn-trip .spot--level.is-current');
     next.focus({ preventScroll: true });
     const [x, y] = learnFocus();
@@ -1010,14 +1383,25 @@ function setupLearnPage() {
     const dialog = document.getElementById('level-dialog');
     if (!root || !dialog) return;
     loadLearnState();
-    learnPictures = ['japan', ...LEARN_CHAPTERS.filter(learnChapterOpen).map(c => c.id), ...LEARN_UNITS.filter(u => u.map).map(u => u.map.art)].map(art => Object.assign(new Image(), { src: `learn/${art}.svg` }));
+    const maps = [...Object.values(LEARN_MAPS), ...LEARN_UNITS.filter(u => u.map).map(u => u.map)];
+    const assets = Object.values(window.LEARN_PLACES || {}).flatMap(p => [...p.landmarks, ...p.scenery]).map(p => `assets/${p.asset}`);
+    learnPictures = [...new Set([...maps.flatMap(m => [m.art, m.over]), ...assets])].filter(Boolean).map(name => Object.assign(new Image(), { src: `learn/${name}.svg` }));
     setupLearnCam(root);
+    document.getElementById('page-learn').addEventListener('click', ev => {
+        const mode = ev.target.closest('[data-learn-mode]'), level = ev.target.closest('#learn-list [data-level]');
+        if (mode) setLearnMode(mode.dataset.learnMode);
+        else if (level) openLearnLevel(LEARN_PARTS.find(part => part.id === level.dataset.part), Number(level.dataset.level));
+    });
     root.addEventListener('click', ev => {
-        const target = ev.target.closest('[data-go], [data-level], [data-zoom]');
+        const target = ev.target.closest('[data-go], [data-level], [data-zoom], [data-return]');
         if (!target || learnShift) return;
+        if (target.matches('[data-return]')) { returnLearn(); return; }
         if (target.dataset.zoom) {
             learnUsed();
-            if (target.dataset.zoom === 'fit') moveLearnCam({ x: 0, y: 0, s: 0 }, true);
+            if (target.dataset.zoom === 'fit') {
+                const [x, y, w, h] = learnMap().fit;
+                moveLearnCam({ x: x + w / 2, y: y + h / 2, s: learnSpace().fit }, true);
+            }
             else if (zoomLearnOn(target.dataset.zoom === 'in' ? 1.4 : 1 / 1.4)) {
                 const same = root.querySelector(`[data-zoom="${target.dataset.zoom}"]`);
                 if (!same.disabled) same.focus({ preventScroll: true });
@@ -1025,7 +1409,7 @@ function setupLearnPage() {
             return;
         }
         if (target.dataset.go) goLearn(target.dataset.go);
-        else openLearnLevel(Number(target.dataset.level));
+        else openLearnLevel(learnUnitOpen(), Number(target.dataset.level));
     });
     dialog.addEventListener('click', ev => {
         const finish = ev.target.closest('[data-finish]');
@@ -1033,7 +1417,7 @@ function setupLearnPage() {
         const letter = ev.target.closest('[data-letter]');
         if (step) showLessonLetter(lessonAt + Number(step.dataset.step));
         else if (letter) showLessonLetter(Number(letter.dataset.letter));
-        else if (ev.target.closest('.letter-play')) speakJapanese(lessonRow[lessonAt].c);
+        else if (ev.target.closest('.letter-play')) speakJapanese(lessonRow[lessonAt].say || lessonRow[lessonAt].c);
         else if (finish) finishLearnLevel(Number(finish.dataset.finish));
         else if (ev.target === dialog || ev.target.closest('[data-close]')) dialog.close();
     });
@@ -1045,16 +1429,16 @@ function setupLearnPage() {
 // Letter shapes (M PLUS Rounded 1c) on a 200 x 200 grid. Letters with a picture hint also have
 // the English word that carries the sound: [before, sound, after]. All pictures are original.
 const LETTER_ART = {
-    'あ': { shape: 'M112 105Q112 104 112 104Q112 103 111 103Q106 103 98 104Q96 104 96 106L96 128Q96 128 96 128Q97 129 97 128Q106 118 112 105M50 135Q50 148 60 149Q61 149 62 149Q62 148 62 147L62 117Q62 116 61 117Q50 125 50 135M112 71Q148 71 167 87Q186 102 186 129Q186 150 173 166Q161 181 139 188Q134 190 130 187Q126 185 125 180L121 170Q120 166 122 161Q124 157 129 155Q138 151 144 144Q150 137 150 129Q150 120 146 115Q146 114 145 114Q145 114 144 115Q130 147 107 164Q84 181 58 181Q38 181 26 170Q14 158 14 139Q14 119 26 103Q38 88 61 79Q62 79 62 77L62 63Q62 61 60 61L35 61Q31 61 27 58Q24 54 24 50L24 43Q24 38 27 35Q31 31 35 31L60 31Q62 31 62 29L62 23Q62 18 65 15Q69 11 73 11L85 11Q89 11 93 15Q96 18 96 23L96 29Q96 31 98 31L165 31Q169 31 173 35Q176 38 176 43L176 50Q176 54 173 58Q169 61 165 61L98 61Q96 61 96 63L96 70Q96 72 98 72Q104 71 112 71', word: ["y","a","rn"], hint: "A ball of yarn with two knitting needles.",
-        art: '<path class="w" d="M99 74C146 68 183 90 183 129C183 166 148 186 100 186C52 186 17 170 17 134C17 98 55 78 99 74z"/><path d="M124 74C118 116 86 158 42 176M148 82C144 128 112 166 72 184M80 82C76 112 78 140 88 166M62 88C58 116 60 144 70 170M150 104C166 128 160 156 128 172"/><path class="n" d="M80 18V80M36 47H164"/><path class="k" d="M80 20V78M38 47H162"/><circle class="r" cx="80" cy="15" r="9"/><circle class="r" cx="32" cy="47" r="9"/><path d="M148 178Q168 196 188 184"/>' },
-    'い': { shape: 'M133 27L146 24Q151 22 155 24Q160 26 161 31Q182 81 184 143Q184 148 181 151Q177 155 173 155L157 155Q153 155 149 151Q146 148 146 143Q144 90 126 41Q125 37 127 33Q129 29 133 27M105 105L115 109Q120 110 122 115Q124 119 122 123Q111 149 96 163Q81 177 66 177Q48 177 32 153Q16 129 16 95Q16 64 24 34Q25 29 29 26Q33 23 38 24L53 25Q57 26 60 30Q62 33 61 38Q54 68 54 95Q54 104 56 113Q57 121 59 127Q62 132 64 135Q67 139 69 139Q72 139 78 132Q83 124 90 111Q92 107 96 105Q100 103 105 105', word: ["l","ea","f"], hint: "Two leaves, one long and one short.",
-        art: '<path class="g" d="M42 14C62 40 54 80 58 108C62 138 72 146 82 124C88 110 96 102 124 104C120 146 96 182 68 180C26 174 12 100 20 62C24 42 32 26 42 14z"/><path d="M42 40C32 96 40 142 68 160C84 160 98 142 106 122M37 78L52 70M37 78L24 68M40 108L55 100M40 108L24 100M50 138L62 130M50 138L34 134"/><path class="g" d="M140 14C168 34 190 98 178 168C156 154 144 126 143 96C142 66 126 46 140 14z"/><path d="M144 38C158 76 168 116 176 150M154 70L148 56M154 70L166 60M163 100L150 88M163 100L176 90M170 126L156 116"/>' },
-    'う': { shape: 'M114 67Q145 67 161 79Q178 91 178 113Q178 173 73 184Q68 184 65 181Q61 178 60 174L58 163Q58 158 61 155Q63 151 68 150Q107 145 123 137Q140 128 140 115Q140 108 133 104Q127 101 112 101Q88 101 39 111Q34 112 30 110Q26 107 25 103L22 92Q21 87 24 83Q26 79 31 78Q78 67 114 67M63 16Q102 20 139 21Q143 21 147 24Q150 28 150 32L150 43Q150 48 146 52Q143 55 138 55Q99 54 59 49Q55 49 52 45Q49 41 49 37L50 26Q51 21 55 19Q59 16 63 16', word: ["m","oo","n"], hint: "A sleepy moon under a small cloud.",
-        art: '<path class="y" d="M22 98C62 64 122 54 156 76C190 100 186 146 144 168C120 181 92 186 62 178C104 168 140 146 140 122C140 96 88 96 22 98z"/><path d="M146 98q7 7 14 1M160 122q7 6 13 -1M146 138q8 4 12 -3"/><path class="w" d="M58 56C38 56 38 34 56 34C58 16 82 10 94 22C106 12 126 16 128 30C148 26 160 40 152 50C148 58 138 57 132 57z"/><path class="y" d="M50 128l4 9l9 1l-7 6l2 9l-8 -5l-8 5l2 -9l-7 -6l9 -1z"/>' },
-    'え': { shape: 'M179 160L181 169Q182 174 179 178Q176 182 172 183Q161 184 151 184Q130 184 120 179Q109 173 107 160Q105 152 103 149Q101 146 99 146Q96 146 88 151Q81 156 44 180Q40 183 35 182Q31 181 28 177L21 168Q19 164 19 159Q20 155 24 152L113 95Q114 95 114 95Q114 94 113 94L42 94Q37 94 34 91Q31 88 31 83L31 74Q31 69 34 66Q37 62 42 62L153 62Q158 62 161 66Q165 69 165 74L165 88Q165 100 155 106L128 124L128 124Q131 124 134 128Q137 132 139 138Q141 147 143 149Q146 151 155 151Q158 151 165 151Q170 150 174 153Q178 155 179 160M62 16Q101 20 137 20Q142 20 145 24Q149 27 149 32L149 42Q149 47 145 50Q142 53 137 53Q98 52 58 48Q53 47 50 44Q47 40 48 35L49 26Q50 21 54 18Q57 15 62 16', word: ["","e","xit"], hint: "The running person on an exit sign.",
-        art: '<circle class="w" cx="98" cy="36" r="21"/><path d="M108 36v4M114 47q-6 3 -9 0"/><path class="r" d="M74 30C74 6 118 4 122 24L148 28Q150 34 144 36Z"/><path class="g" d="M42 64H150Q164 64 164 78Q163 92 146 101L122 120Q138 122 142 148H168Q180 149 180 165Q180 181 166 181H134Q116 180 112 164L106 147Q100 142 92 149L44 182Q32 186 24 170Q18 158 28 151L108 95H44Q32 94 32 79Q32 65 42 64z"/><path d="M60 64V95M160 148V181M28 151L46 181"/>' },
-    'お': { shape: 'M63 145L63 123Q63 122 62 122Q62 122 61 122Q45 128 45 140Q45 145 49 149Q53 153 57 153Q61 153 62 151Q63 150 63 145M101 82L105 82Q134 82 153 96Q171 111 171 132Q171 176 124 186Q120 187 116 184Q111 182 110 177L108 167Q107 162 109 158Q112 155 116 153Q126 151 130 146Q134 141 134 134Q134 126 126 121Q118 116 105 116L101 116Q99 116 99 118L99 148Q99 170 91 178Q83 186 61 186Q39 186 24 173Q9 160 9 140Q9 122 23 108Q36 94 61 87Q63 87 63 85L63 67Q63 66 61 66L30 66Q26 66 22 62Q19 59 19 54L19 47Q19 43 22 39Q26 36 30 36L61 36Q63 36 63 34L63 25Q63 21 66 17Q70 14 74 14L88 14Q92 14 96 17Q99 21 99 25L99 34Q99 36 101 36L126 36Q130 36 134 39Q137 43 137 47L137 54Q137 59 134 62Q130 66 126 66L101 66Q99 66 99 67L99 80Q99 82 101 82M189 67Q192 71 190 75Q189 80 185 82L179 85Q175 87 170 86Q166 85 163 80Q156 67 147 53Q144 49 145 44Q146 39 150 37L156 34Q160 31 165 32Q169 33 172 37Q180 51 189 67', word: ["gh","o","st"], hint: "A little ghost in a headband, with its blue flame.",
-        art: '<path class="w" d="M80 10C112 10 126 34 130 62C134 82 178 96 174 138C173 152 170 164 164 176Q146 192 134 174Q118 196 100 176Q82 196 64 176Q46 194 28 172C6 150 10 116 26 102C34 92 32 78 34 62C38 32 52 10 80 10z"/><path class="o" d="M22 38H134Q139 50 134 62H22Q17 50 22 38z"/><path class="o" d="M58 63L79 20L100 63z"/><ellipse class="f" cx="62" cy="104" rx="8" ry="12"/><ellipse class="f" cx="108" cy="104" rx="8" ry="12"/><path d="M77 124q8 9 16 0"/><path class="b" d="M164 20C166 36 176 34 178 24C194 42 200 62 190 76C180 88 162 84 158 68C156 52 166 44 164 20z"/><path d="M178 74C170 68 174 60 180 54"/>' },
+    'あ': { shape: 'M112 105Q112 104 112 104Q112 103 111 103Q106 103 98 104Q96 104 96 106L96 128Q96 128 96 128Q97 129 97 128Q106 118 112 105M50 135Q50 148 60 149Q61 149 62 149Q62 148 62 147L62 117Q62 116 61 117Q50 125 50 135M112 71Q148 71 167 87Q186 102 186 129Q186 150 173 166Q161 181 139 188Q134 190 130 187Q126 185 125 180L121 170Q120 166 122 161Q124 157 129 155Q138 151 144 144Q150 137 150 129Q150 120 146 115Q146 114 145 114Q145 114 144 115Q130 147 107 164Q84 181 58 181Q38 181 26 170Q14 158 14 139Q14 119 26 103Q38 88 61 79Q62 79 62 77L62 63Q62 61 60 61L35 61Q31 61 27 58Q24 54 24 50L24 43Q24 38 27 35Q31 31 35 31L60 31Q62 31 62 29L62 23Q62 18 65 15Q69 11 73 11L85 11Q89 11 93 15Q96 18 96 23L96 29Q96 31 98 31L165 31Q169 31 173 35Q176 38 176 43L176 50Q176 54 173 58Q169 61 165 61L98 61Q96 61 96 63L96 70Q96 72 98 72Q104 71 112 71', word: ["c","a","r"], hint: "A capital A hides in the middle. Park your car next to it.",
+        art: '<path class="t" d="M58 158L98 76L142 158M74 130H126"/><path class="r" d="M26 46Q28 34 42 34H62L76 14H118L136 34H158Q172 34 172 46V54H26z"/><path class="w" d="M72 34L82 21H96V34zM104 34V21H114L125 34z"/><ellipse class="f" cx="58" cy="56" rx="12" ry="12"/><ellipse class="f" cx="140" cy="56" rx="12" ry="12"/><ellipse class="o" cx="58" cy="56" rx="4" ry="4"/><ellipse class="o" cx="140" cy="56" rx="4" ry="4"/>' },
+    'い': { shape: 'M133 27L146 24Q151 22 155 24Q160 26 161 31Q182 81 184 143Q184 148 181 151Q177 155 173 155L157 155Q153 155 149 151Q146 148 146 143Q144 90 126 41Q125 37 127 33Q129 29 133 27M105 105L115 109Q120 110 122 115Q124 119 122 123Q111 149 96 163Q81 177 66 177Q48 177 32 153Q16 129 16 95Q16 64 24 34Q25 29 29 26Q33 23 38 24L53 25Q57 26 60 30Q62 33 61 38Q54 68 54 95Q54 104 56 113Q57 121 59 127Q62 132 64 135Q67 139 69 139Q72 139 78 132Q83 124 90 111Q92 107 96 105Q100 103 105 105', word: ["","ee","l"], hint: "Two eels stand up side by side.",
+        art: '<path class="g" d="M28 40C24 18 60 14 60 42C54 80 54 112 64 132C74 138 84 120 94 108C108 98 126 108 120 124C108 154 92 176 68 176C32 172 18 130 18 92C18 70 24 56 28 40z"/><ellipse class="f" cx="38" cy="38" rx="5" ry="5"/><ellipse class="f" cx="52" cy="38" rx="5" ry="5"/><path d="M38 54q7 6 13 0M26 84L40 86M26 108L42 108M34 134L48 128"/><path class="g" d="M128 44C122 20 154 14 162 36C178 76 184 112 184 146C182 160 150 160 146 146C146 108 140 76 128 44z"/><ellipse class="f" cx="138" cy="38" rx="5" ry="5"/><ellipse class="f" cx="152" cy="35" rx="5" ry="5"/><path d="M140 54q8 5 13 -2M150 84L166 80M156 110L176 108M158 134L178 134"/>' },
+    'う': { shape: 'M114 67Q145 67 161 79Q178 91 178 113Q178 173 73 184Q68 184 65 181Q61 178 60 174L58 163Q58 158 61 155Q63 151 68 150Q107 145 123 137Q140 128 140 115Q140 108 133 104Q127 101 112 101Q88 101 39 111Q34 112 30 110Q26 107 25 103L22 92Q21 87 24 83Q26 79 31 78Q78 67 114 67M63 16Q102 20 139 21Q143 21 147 24Q150 28 150 32L150 43Q150 48 146 52Q143 55 138 55Q99 54 59 49Q55 49 52 45Q49 41 49 37L50 26Q51 21 55 19Q59 16 63 16', word: ["","U","NO"], hint: "The letter U lies on its side and wears a hat.",
+        art: '<path class="t" d="M36 92C90 72 156 76 158 118C158 152 112 164 76 168"/><path class="b" d="M70 38Q72 -4 104 2Q136 4 132 44z"/><path class="b" d="M42 36Q96 36 158 48Q166 58 148 58Q90 46 48 48Q36 44 42 36z"/><path class="r" d="M71 28Q100 26 133 32V42Q100 36 70 38z"/>' },
+    'え': { shape: 'M179 160L181 169Q182 174 179 178Q176 182 172 183Q161 184 151 184Q130 184 120 179Q109 173 107 160Q105 152 103 149Q101 146 99 146Q96 146 88 151Q81 156 44 180Q40 183 35 182Q31 181 28 177L21 168Q19 164 19 159Q20 155 24 152L113 95Q114 95 114 95Q114 94 113 94L42 94Q37 94 34 91Q31 88 31 83L31 74Q31 69 34 66Q37 62 42 62L153 62Q158 62 161 66Q165 69 165 74L165 88Q165 100 155 106L128 124L128 124Q131 124 134 128Q137 132 139 138Q141 147 143 149Q146 151 155 151Q158 151 165 151Q170 150 174 153Q178 155 179 160M62 16Q101 20 137 20Q142 20 145 24Q149 27 149 32L149 42Q149 47 145 50Q142 53 137 53Q98 52 58 48Q53 47 50 44Q47 40 48 35L49 26Q50 21 54 18Q57 15 62 16', word: ["","e","gg"], hint: "A fancy bird with long feathers sits next to its egg.",
+        art: '<path class="y" d="M40 66Q66 52 92 64H148Q166 66 162 84L128 122Q138 128 142 148L176 154Q184 168 174 180L140 180Q118 178 110 148L48 180Q24 182 26 164L102 96H52Q30 92 40 66z"/><path class="r" d="M70 50Q68 28 50 20Q78 16 84 44Q92 14 116 16Q100 26 98 48z"/><ellipse class="w" cx="70" cy="76" rx="26" ry="26"/><ellipse class="f" cx="62" cy="72" rx="5" ry="5"/><path class="y" d="M44 72L24 82L46 88z"/><path d="M126 80q12 8 24 0M118 96q10 8 22 2M52 166q18 -4 30 -18M126 142q8 20 22 24"/><ellipse class="o" cx="60" cy="128" rx="15" ry="20" transform="rotate(-12 60 128)"/><path d="M52 124l8 5l8 -5"/>' },
+    'お': { shape: 'M63 145L63 123Q63 122 62 122Q62 122 61 122Q45 128 45 140Q45 145 49 149Q53 153 57 153Q61 153 62 151Q63 150 63 145M101 82L105 82Q134 82 153 96Q171 111 171 132Q171 176 124 186Q120 187 116 184Q111 182 110 177L108 167Q107 162 109 158Q112 155 116 153Q126 151 130 146Q134 141 134 134Q134 126 126 121Q118 116 105 116L101 116Q99 116 99 118L99 148Q99 170 91 178Q83 186 61 186Q39 186 24 173Q9 160 9 140Q9 122 23 108Q36 94 61 87Q63 87 63 85L63 67Q63 66 61 66L30 66Q26 66 22 62Q19 59 19 54L19 47Q19 43 22 39Q26 36 30 36L61 36Q63 36 63 34L63 25Q63 21 66 17Q70 14 74 14L88 14Q92 14 96 17Q99 21 99 25L99 34Q99 36 101 36L126 36Q130 36 134 39Q137 43 137 47L137 54Q137 59 134 62Q130 66 126 66L101 66Q99 66 99 67L99 80Q99 82 101 82M189 67Q192 71 190 75Q189 80 185 82L179 85Q175 87 170 86Q166 85 163 80Q156 67 147 53Q144 49 145 44Q146 39 150 37L156 34Q160 31 165 32Q169 33 172 37Q180 51 189 67', word: ["","o","rigami"], hint: "Two round letter o’s hide in this paper crane.",
+        art: '<path class="w" d="M20 46L80 20L134 52L98 64L80 110L62 64z"/><path d="M80 20L62 64M80 20L98 64M62 64H98"/><path class="r" d="M140 30L192 76L160 72z"/><path d="M140 30L172 74"/><path class="t" d="M62 96A32 36 0 1 0 62 168A32 36 0 1 0 62 96M128 104A30 32 0 1 0 128 168A30 32 0 1 0 128 104"/>' },
     'か': { shape: 'M76 49L83 49Q94 49 100 49Q105 49 112 50Q119 51 121 52Q123 53 127 57Q130 62 131 65Q131 68 132 77Q133 86 133 93Q133 100 133 115Q133 155 124 172Q114 189 95 189Q82 189 62 184Q58 183 55 179Q53 174 54 170L56 160Q58 155 62 153Q66 151 70 152Q83 155 87 155Q95 155 95 109Q95 88 94 84Q92 81 83 81L69 81Q68 81 67 82Q56 131 39 180Q37 185 33 187Q29 189 24 187L15 184Q11 183 9 179Q6 175 8 170Q22 127 33 83Q33 81 31 81L19 81Q14 81 11 77Q7 74 7 69L7 60Q7 56 11 52Q14 49 19 49L38 49Q40 49 40 47Q41 40 44 22Q45 17 49 14Q53 11 58 11L68 12Q72 13 75 16Q78 20 78 24Q76 36 74 47Q74 49 76 49M169 48Q182 85 192 126Q194 130 191 134Q189 138 184 139L171 143Q167 144 163 141Q159 139 158 134Q148 98 134 56Q133 52 135 48Q137 44 141 43L154 40Q159 38 163 41Q167 43 169 48' },
     'き': { shape: 'M138 68L170 67Q175 67 178 70Q182 73 182 78L182 85Q182 89 179 93Q176 97 171 97Q164 97 150 98Q148 98 149 99Q154 109 158 116Q160 120 159 124Q158 128 154 130L136 137Q126 141 115 138Q102 133 90 133Q66 133 66 143Q66 150 75 153Q84 156 108 156Q122 156 145 154Q149 153 153 156Q157 159 157 163L159 172Q159 177 156 180Q153 184 149 185Q128 187 108 187Q67 187 47 176Q28 165 28 143Q28 126 44 115Q60 105 90 105Q103 105 114 107L114 107L114 107Q114 106 113 104Q112 102 111 100Q110 99 109 99Q73 100 29 100Q24 100 21 97Q18 93 18 89L18 82Q18 77 21 74Q24 70 29 70Q60 70 99 69Q100 69 100 67Q100 67 99 65Q99 63 99 62Q98 61 97 61Q49 62 39 62Q34 62 31 59Q28 55 28 50L28 43Q28 39 31 35Q34 32 39 32Q56 32 92 31Q94 31 93 29Q93 29 93 28Q93 26 93 26Q92 21 96 18Q99 14 103 14L117 13Q121 13 125 16Q128 19 129 24Q129 24 129 26Q129 27 129 28Q129 30 131 30Q153 29 164 28Q169 28 172 31Q176 35 176 39L176 46Q176 51 173 55Q170 58 165 58Q156 59 136 60Q135 60 135 61Q135 62 136 64Q136 66 136 66Q137 68 138 68' },
     'く': { shape: 'M160 157Q164 160 165 165Q165 169 162 173L153 183Q150 187 145 188Q140 188 136 185Q108 164 75 141Q55 128 48 121Q41 115 38 110Q35 105 35 96Q35 83 42 76Q48 69 75 52Q106 33 132 15Q136 12 141 13Q145 13 148 17L157 29Q159 33 159 37Q158 42 154 44Q130 61 99 80Q87 88 83 91Q79 94 79 96Q79 98 83 101Q86 104 97 112Q132 135 160 157' },
@@ -1074,7 +1458,120 @@ const LETTER_ART = {
     'に': { shape: 'M101 29L165 29Q169 29 173 32Q176 36 176 40L176 51Q176 55 173 59Q169 62 165 62L101 62Q96 62 93 59Q89 55 89 51L89 40Q89 36 93 32Q96 29 101 29M40 17L55 19Q60 19 62 23Q65 27 64 31Q57 63 57 100Q57 137 64 169Q65 173 62 177Q60 181 55 181L40 183Q36 183 32 180Q28 178 27 173Q19 139 19 100Q19 61 27 27Q28 22 32 19Q36 17 40 17M179 149L181 160Q181 165 179 168Q176 172 171 173Q153 177 133 177Q104 177 88 165Q71 154 71 134Q71 127 76 117Q80 107 88 97Q91 94 96 93Q101 93 105 96L113 102Q117 105 117 109Q118 114 115 118Q108 126 108 131Q108 137 114 140Q120 143 133 143Q148 143 166 140Q171 139 174 142Q178 145 179 149' },
     'ぬ': { shape: 'M146 151Q147 149 145 148Q142 146 138 146Q135 146 133 148Q130 150 130 153Q130 155 132 157Q134 159 136 159Q143 159 146 151M93 73Q93 72 92 72Q92 71 92 71Q83 73 75 76Q74 76 74 78Q76 85 80 97Q80 98 81 98Q81 98 81 98Q89 82 93 73M48 145Q52 145 58 137Q59 135 59 134Q53 117 48 102Q48 102 47 102Q47 102 47 102Q42 112 42 123Q42 129 43 135Q44 140 45 142Q47 145 48 145M183 145Q189 153 190 153Q192 157 192 162Q191 167 187 170L180 176Q177 178 173 178Q169 177 167 174Q166 173 165 174Q152 187 136 187Q121 187 110 177Q100 168 100 153Q100 138 111 128Q121 119 138 119Q144 119 148 119Q150 120 150 118L150 111Q150 100 145 92Q139 83 130 78Q128 77 128 78Q107 129 86 155Q65 181 48 181Q30 181 19 166Q8 151 8 123Q8 86 34 62Q35 61 35 59Q34 57 32 49Q30 40 29 36Q28 31 30 27Q33 23 37 22L47 20Q52 19 56 21Q60 24 61 29Q61 31 62 35Q64 40 64 41Q64 43 66 43Q83 37 102 37L105 37Q106 37 107 35L111 22Q113 18 117 15Q121 13 125 14L137 16Q141 16 144 20Q146 24 145 29Q144 31 143 36Q141 41 141 42Q140 44 142 44Q162 53 174 71Q186 89 186 111Q186 127 182 141Q182 143 183 145' },
     'ね': { shape: 'M144 139Q145 138 144 137Q137 130 130 130Q123 130 120 133Q116 136 116 140Q116 145 119 148Q123 151 128 151Q135 151 139 149Q142 146 144 139M182 136Q184 138 186 141Q189 145 190 146Q192 150 192 155Q191 159 188 163L181 168Q178 171 174 171Q169 170 167 167Q166 165 165 167Q150 181 128 181Q108 181 96 170Q84 159 84 141Q84 123 96 112Q108 101 128 101Q138 101 146 104Q147 105 147 104Q147 80 143 73Q138 66 126 66Q118 66 108 73Q97 79 79 96Q78 97 78 98L78 176Q78 180 75 184Q71 187 67 187L56 187Q51 187 48 184Q44 180 44 176L44 133Q44 133 44 133Q43 132 43 133L36 141Q33 144 28 144Q23 145 20 141L12 134Q8 130 8 126Q8 121 11 117Q29 97 43 83Q44 82 44 80L44 71Q44 69 42 69L22 69Q17 69 14 66Q10 62 10 58L10 50Q10 46 14 42Q17 39 22 39L42 39Q44 39 44 37L44 24Q44 20 48 16Q51 13 56 13L67 13Q71 13 75 16Q78 20 78 24L78 49Q78 51 80 50Q105 31 128 31Q158 31 171 48Q184 65 184 107Q184 122 182 133Q181 135 182 136' },
-    'の': { shape: 'M50 131Q55 142 58 142Q61 142 65 134Q69 127 74 107Q79 88 84 59Q84 58 84 58Q83 57 83 57Q65 63 56 77Q46 90 46 110Q46 121 50 131M108 20Q143 20 167 42Q190 65 190 100Q190 132 175 153Q159 174 133 180Q128 181 124 178Q120 175 119 171L117 159Q116 154 118 150Q121 147 125 145Q154 135 154 100Q154 84 146 72Q138 61 124 56Q122 55 122 57Q116 94 110 118Q103 142 95 155Q87 168 78 173Q70 178 58 178Q40 178 25 158Q10 138 10 110Q10 70 37 45Q64 20 108 20' }
+    'の': { shape: 'M50 131Q55 142 58 142Q61 142 65 134Q69 127 74 107Q79 88 84 59Q84 58 84 58Q83 57 83 57Q65 63 56 77Q46 90 46 110Q46 121 50 131M108 20Q143 20 167 42Q190 65 190 100Q190 132 175 153Q159 174 133 180Q128 181 124 178Q120 175 119 171L117 159Q116 154 118 150Q121 147 125 145Q154 135 154 100Q154 84 146 72Q138 61 124 56Q122 55 122 57Q116 94 110 118Q103 142 95 155Q87 168 78 173Q70 178 58 178Q40 178 25 158Q10 138 10 110Q10 70 37 45Q64 20 108 20' },
+    'は': { shape: 'M121 141L121 138Q121 136 119 135Q115 133 109 133Q95 133 95 143Q95 153 109 153Q115 153 118 150Q121 147 121 141M159 43L176 43Q180 43 184 46Q187 50 187 54L187 64Q187 68 184 72Q180 75 176 75L159 75Q157 75 157 77L157 121Q157 122 158 124Q166 131 181 147Q185 150 185 155Q184 160 181 163L174 170Q171 173 166 173Q161 173 158 170Q157 168 154 165Q153 164 152 165Q141 185 111 185Q87 185 74 174Q61 163 61 143Q61 124 74 112Q87 101 111 101Q115 101 119 102Q121 102 121 100L121 77Q121 75 119 75L80 75Q76 75 72 72Q69 68 69 64L69 54Q69 50 72 46Q76 43 80 43L119 43Q121 43 121 41L121 26Q121 22 124 18Q128 15 132 15L146 15Q150 15 154 18Q157 22 157 26L157 41Q157 43 159 43M34 18L47 20Q52 20 54 24Q57 28 56 32Q49 64 49 101Q49 138 56 170Q57 174 54 178Q52 182 47 182L34 184Q29 184 25 182Q21 179 20 174Q13 140 13 101Q13 62 20 28Q21 23 25 20Q29 18 34 18' },
+    'ひ': { shape: 'M183 63Q187 66 188 70Q188 75 185 79L179 88Q176 91 172 92Q167 93 163 90Q159 86 151 79L151 79Q150 79 150 79Q156 99 156 118Q156 148 137 165Q118 182 84 182Q53 182 34 165Q15 148 15 118Q15 102 24 84Q33 67 48 52L48 52Q48 52 48 52L24 52Q19 52 16 48Q12 45 12 40L12 31Q12 27 16 23Q19 20 24 20L77 20Q81 20 85 23Q88 27 88 31L88 42Q88 53 79 61Q68 72 60 87Q53 102 53 116Q53 132 62 141Q70 150 84 150Q119 150 119 108Q119 89 117 76Q115 64 108 46Q104 36 113 28L122 21Q125 18 130 18Q135 18 138 22Q161 45 183 63' },
+    'ふ': { shape: 'M110 74Q110 78 112 84Q115 89 123 98Q133 111 137 120Q142 129 142 138Q142 160 128 172Q114 184 90 184Q77 184 62 179Q58 177 56 173Q54 168 56 163L60 154Q61 149 66 147Q70 145 74 147Q82 150 88 150Q94 150 97 147Q101 144 101 138Q101 132 98 127Q95 121 86 112Q77 102 73 94Q70 86 70 78Q70 64 86 49Q86 48 86 48Q86 48 86 48L53 48Q48 48 45 45Q42 41 42 37L42 27Q42 23 45 19Q48 16 53 16L142 16Q147 16 150 19Q154 23 154 27L154 37Q154 41 150 45Q147 49 142 50Q127 53 118 60Q110 67 110 74M173 87Q184 112 194 140Q196 145 193 149Q191 153 187 154L175 158Q171 159 167 157Q163 155 161 150Q152 124 141 101Q139 97 140 93Q142 88 146 86L157 82Q162 80 166 81Q171 83 173 87M39 84L51 86Q55 87 58 91Q60 95 59 100Q51 126 38 153Q36 157 32 159Q27 161 23 159L12 154Q8 152 6 148Q4 144 6 140Q16 116 24 92Q26 87 30 85Q34 83 39 84' },
+    'へ': { shape: 'M145 84Q184 120 190 126Q193 129 193 134Q194 138 191 142L179 155Q176 158 172 159Q167 159 164 156Q141 135 106 101Q92 88 88 85Q84 81 81 81Q78 81 74 84Q71 87 62 99Q46 121 37 133Q34 136 30 136Q25 137 22 134L10 123Q7 120 7 115Q6 110 9 107Q16 99 30 81Q45 61 52 53Q60 46 65 44Q71 41 82 41Q92 41 97 44Q103 46 113 54Q123 62 145 84' },
+    'ほ': { shape: 'M118 140L118 139Q118 137 117 137Q113 136 110 136Q96 136 96 144Q96 148 99 150Q101 152 108 152Q118 152 118 140M175 52L156 52Q154 52 154 54L154 62Q154 64 156 64L175 64Q179 64 183 67Q186 71 186 75L186 84Q186 88 183 92Q179 95 175 95L156 95Q154 95 154 97L154 118Q154 120 155 121Q166 129 182 146Q185 149 185 154Q185 159 182 162L175 169Q172 172 167 172Q162 172 159 169Q154 163 152 161Q151 160 150 162Q145 172 136 178Q126 184 112 184Q62 184 62 144Q62 105 112 105L116 105Q118 105 118 103L118 97Q118 95 116 95L81 95Q77 95 73 92Q70 88 70 84L70 75Q70 71 73 67Q77 64 81 64L116 64Q118 64 118 62L118 54Q118 52 116 52L81 52Q77 52 73 49Q70 45 70 41L70 31Q70 27 73 23Q77 20 81 20L175 20Q179 20 183 23Q186 27 186 31L186 41Q186 45 183 49Q179 52 175 52M35 16L48 18Q53 18 55 22Q58 26 57 30Q50 62 50 99Q50 136 57 168Q58 172 55 176Q53 180 48 180L35 182Q30 182 26 180Q22 177 21 172Q14 138 14 99Q14 60 21 26Q22 21 26 18Q30 16 35 16' },
+    'ま': { shape: 'M78 155Q88 155 92 153Q95 151 96 143Q96 141 95 141Q87 139 82 139Q66 139 66 147Q66 155 78 155M134 29L169 29Q173 29 177 32Q180 36 180 40L180 50Q180 54 177 58Q173 61 169 61L134 61Q132 61 132 63L132 67Q132 69 134 69L161 69Q165 69 169 72Q172 76 172 80L172 89Q172 93 169 97Q165 100 161 100L134 100Q132 100 132 102L132 123Q132 124 134 125Q150 136 168 151Q171 155 171 159Q172 164 168 167L162 175Q158 178 154 178Q149 179 146 175Q138 168 130 162Q129 161 128 163Q123 176 111 181Q99 187 78 187Q55 187 43 177Q30 166 30 147Q30 129 42 118Q55 108 78 108Q87 108 94 109Q96 110 96 108L96 102Q96 100 94 100L39 100Q35 100 31 97Q28 93 28 89L28 80Q28 76 31 72Q35 69 39 69L94 69Q96 69 96 67L96 63Q96 61 94 61L31 61Q27 61 23 58Q20 54 20 50L20 40Q20 36 23 32Q27 29 31 29L94 29Q96 29 96 27L96 24Q96 20 99 16Q103 13 107 13L121 13Q125 13 129 16Q132 20 132 24L132 27Q132 29 134 29' },
+    'み': { shape: 'M55 142Q63 142 68 112Q69 111 68 110Q68 110 67 110Q46 115 46 128Q46 133 49 137Q52 142 55 142M184 97Q188 99 190 103Q191 108 189 112L184 123Q182 127 177 128Q173 130 169 127Q168 127 166 126Q164 125 163 124Q162 124 162 125Q158 146 150 158Q142 169 126 180Q122 183 117 182Q112 180 110 176L104 166Q101 162 102 157Q104 153 108 150Q117 144 122 136Q126 128 128 113Q128 111 127 111Q119 109 108 108Q107 108 106 109Q103 127 99 140Q95 153 91 161Q87 168 82 173Q77 177 72 179Q66 180 59 180Q40 180 25 164Q10 148 10 128Q10 109 26 95Q42 81 72 76Q73 76 73 74Q74 66 75 52Q75 50 74 50L36 50Q32 50 28 47Q25 43 25 39L25 30Q25 25 28 22Q32 18 36 18L103 18Q108 18 111 22Q115 25 115 30L115 50Q115 52 114 61Q113 69 112 73Q112 75 113 75Q119 75 128 77Q129 77 129 77Q130 76 130 75Q130 67 130 46Q130 41 133 38Q137 34 141 34L154 34Q159 34 162 38Q166 41 166 46Q166 63 165 86Q165 88 167 88Q175 92 184 97' },
+    'む': { shape: 'M42 123Q44 126 48 126Q52 126 54 123Q56 119 56 110Q56 101 54 98Q52 94 48 94Q44 94 42 98Q40 101 40 110Q40 119 42 123M140 101L153 98Q158 97 162 100Q166 102 167 107Q172 134 172 151Q172 166 167 173Q162 181 149 184Q136 188 110 188Q82 188 67 186Q53 184 48 181Q44 177 44 170Q44 165 47 159Q50 152 50 151Q50 150 50 150L50 150Q44 152 40 152Q25 152 17 142Q8 131 8 110Q8 89 16 78Q25 68 40 68Q46 68 54 70L54 70Q54 70 54 70L54 64Q54 62 52 62L26 62Q21 62 18 59Q14 55 14 51L14 41Q14 37 18 33Q21 30 26 30L52 30Q54 30 54 28L54 23Q54 19 58 15Q61 12 66 12L79 12Q83 12 87 15Q90 19 90 23L90 28Q90 30 92 30L107 30Q111 30 115 33Q118 37 118 41L118 51Q118 55 115 59Q111 62 107 62L92 62Q90 62 90 64L90 112Q90 128 86 142Q84 150 84 152Q84 155 88 155Q91 156 110 156Q127 156 131 154Q135 151 135 143Q135 138 131 114Q130 110 133 106Q136 102 140 101M187 52Q191 55 192 59Q193 64 190 68L184 76Q182 80 177 81Q173 82 169 80Q150 68 136 60Q132 57 131 53Q130 48 132 44L138 36Q141 32 145 31Q150 29 154 32Q168 40 187 52' },
+    'め': { shape: 'M103 74Q104 73 102 73Q91 73 83 75Q81 76 82 78Q82 79 85 89Q88 98 90 103Q90 103 90 103Q91 103 91 103Q98 90 103 74M44 125Q44 146 54 146Q59 146 65 140Q66 139 66 138Q58 116 52 99Q52 98 52 98Q51 98 51 99Q44 110 44 125M151 47Q169 56 180 73Q190 90 190 111Q190 173 135 187Q131 188 126 185Q122 182 121 178L118 167Q117 163 119 159Q122 155 126 153Q140 149 147 139Q154 128 154 111Q154 93 139 83Q138 82 137 83Q120 131 96 156Q73 181 50 181Q32 181 21 166Q10 152 10 125Q10 105 18 88Q25 72 39 60Q40 58 40 57Q37 47 35 36Q34 31 36 27Q39 23 43 23L55 20Q59 19 64 22Q68 24 69 29Q69 30 70 34Q71 38 71 40Q72 41 73 41Q88 37 104 37Q107 37 114 37Q116 37 116 36Q117 33 118 28Q119 23 119 22Q120 17 124 15Q128 12 133 13L145 16Q150 16 152 21Q154 25 153 29Q151 38 150 45Q149 46 151 47' },
+    'も': { shape: 'M184 122Q186 133 186 139Q186 164 170 176Q155 187 118 187Q82 187 68 175Q54 162 54 131Q54 120 54 114Q54 112 53 112L25 112Q21 112 17 109Q14 105 14 101L14 91Q14 87 17 83Q21 80 25 80L54 80Q56 80 56 78Q56 77 56 73Q56 69 56 67Q56 65 55 65L31 65Q27 65 23 62Q20 58 20 54L20 44Q20 40 23 36Q27 33 31 33L57 33Q59 33 59 31L59 24Q59 19 63 16Q67 13 71 13L87 14Q91 14 94 17Q97 21 97 25L97 31Q97 33 98 33L149 33Q153 33 157 36Q160 40 160 44L160 54Q160 58 157 62Q153 65 149 65L96 65Q94 65 94 67Q94 71 94 78Q94 80 95 80L133 80Q137 80 141 83Q144 87 144 91L144 101Q144 105 141 109Q137 112 133 112L94 112Q92 112 92 114Q92 120 92 131Q92 145 97 149Q101 153 118 153Q132 153 139 151Q146 150 148 147Q150 143 150 136Q150 134 149 130Q149 125 151 121Q153 117 158 116L171 114Q176 113 180 115Q183 118 184 122' },
+    'や': { shape: 'M143 36Q166 36 179 50Q193 64 193 86Q193 112 178 127Q163 141 137 141Q131 141 124 141Q119 140 116 137Q113 133 113 128L114 117Q115 112 118 109Q122 106 127 107Q129 107 133 107Q143 107 149 102Q155 97 155 88Q155 70 137 70Q136 70 136 72Q137 73 137 76Q138 79 139 81Q140 85 137 89Q135 93 131 95L118 98Q114 100 110 97Q106 95 104 90Q104 88 101 82Q101 80 99 81Q99 81 94 82Q89 84 86 85Q84 86 85 88Q99 137 108 169Q109 174 106 178Q104 182 99 183L84 187Q80 188 76 185Q72 183 71 178Q59 135 49 101Q49 99 47 100Q44 101 37 104Q31 107 27 108Q22 110 18 108Q14 106 12 102L8 91Q6 87 8 82Q9 78 14 76Q37 67 38 67Q39 66 39 65Q37 60 35 52Q32 44 31 40Q29 36 31 32Q34 27 38 26L53 22Q57 20 61 22Q65 25 67 29Q69 36 74 52Q74 53 76 53Q82 50 90 48Q91 47 91 46Q89 41 86 31Q84 27 87 23Q89 19 93 17L107 13Q112 12 116 14Q120 17 122 21Q126 35 126 36Q126 38 128 38Q137 36 143 36' },
+    'ゆ': { shape: 'M131 118Q151 113 151 92Q151 70 131 65Q130 65 130 67L130 116L130 117Q130 118 131 118M131 30Q159 34 174 49Q189 65 189 92Q189 120 173 135Q157 151 126 153Q125 153 124 155Q116 177 90 188Q85 189 81 188Q76 186 74 182L68 171Q66 167 67 163Q69 159 73 157Q80 153 83 150Q84 149 83 148Q73 144 63 137Q59 134 59 129Q58 124 61 120L68 112Q70 108 75 108Q80 107 83 110Q88 112 91 114Q91 114 92 114Q93 114 93 113L93 70Q93 69 92 69Q92 68 91 68Q72 76 60 95Q47 114 45 140Q45 145 41 148Q38 152 33 152L23 152Q18 152 15 148Q12 145 12 140L12 43Q12 38 15 35Q18 32 23 32L34 32Q39 32 42 35Q46 38 46 43L46 63Q46 64 46 64Q46 64 46 63Q63 41 91 33Q93 33 93 31L93 23Q93 18 96 15Q99 12 104 12L118 12Q123 12 126 15Q130 18 130 23L130 29Q130 30 131 30' },
+    'よ': { shape: 'M86 139L86 133Q86 132 84 131Q81 131 74 131Q56 131 56 143Q56 149 60 152Q64 155 74 155Q81 155 83 152Q86 148 86 139M169 73L126 73Q124 73 124 75L124 109Q124 111 126 111Q144 120 175 145Q179 148 179 152Q180 157 176 160L169 170Q165 173 161 174Q156 174 152 171Q135 157 125 150Q124 149 123 151Q118 187 74 187Q48 187 34 175Q20 163 20 143Q20 123 34 111Q48 99 74 99Q77 99 84 99Q86 99 86 98L86 24Q86 20 89 16Q93 13 97 13L113 13Q117 13 121 16Q124 20 124 24L124 39Q124 41 126 41L169 41Q173 41 177 44Q180 48 180 52L180 62Q180 66 177 70Q173 73 169 73' },
+    'ら': { shape: 'M117 74Q149 74 163 87Q177 99 177 124Q177 151 154 167Q131 182 89 182Q69 182 49 181Q45 180 42 177Q39 173 39 168L40 159Q40 154 44 151Q48 148 52 149Q74 150 89 150Q110 150 122 143Q134 136 134 124Q134 106 111 106Q95 106 65 122Q55 127 44 125L32 123Q28 122 25 118Q22 114 23 109Q26 91 29 70Q30 65 34 62Q38 59 42 59L57 60Q61 61 64 65Q67 68 67 73Q66 76 65 82Q64 88 64 91L64 91L64 91Q93 74 117 74M63 18Q105 22 142 22Q146 22 150 26Q153 29 153 34L153 43Q153 48 150 51Q146 54 142 54Q98 54 59 50Q55 49 52 46Q49 42 49 37L51 28Q51 23 55 20Q59 17 63 18' },
+    'り': { shape: 'M115 20Q141 20 157 38Q173 56 173 88Q173 136 146 159Q120 182 62 184Q57 184 54 181Q50 177 50 173L49 161Q49 157 52 153Q55 150 60 150Q101 148 117 135Q133 121 133 88Q133 56 111 56Q94 56 81 70Q68 84 64 107Q64 111 60 115Q57 118 52 118L39 118Q34 118 31 115Q28 111 28 107L28 27Q28 23 31 19Q34 16 39 16L53 16Q58 16 61 19Q65 23 65 27L65 44L65 44Q86 20 115 20' },
+    'る': { shape: 'M97 152Q99 148 99 145Q99 141 96 139Q92 137 84 137Q70 137 70 145Q70 154 95 154Q97 154 97 152M124 75Q149 75 164 88Q180 101 180 122Q180 151 158 167Q137 183 98 183Q36 183 36 145Q36 131 49 121Q63 111 86 111Q108 111 119 118Q130 126 130 141Q130 142 130 143Q129 144 129 145Q129 146 131 145Q141 138 141 124Q141 114 132 108Q123 102 106 102Q86 102 72 105Q58 107 40 115Q36 116 31 115Q27 113 25 109L22 103Q19 99 21 94Q22 90 26 87L96 48L96 48L41 48Q36 48 33 45Q30 41 30 37L30 28Q30 24 33 20Q36 17 41 17L152 17Q157 17 160 20Q164 24 164 28L164 38Q164 49 153 54L110 76L110 76Q118 75 124 75' },
+    'れ': { shape: 'M185 138L190 146Q193 150 193 155Q192 160 188 163Q168 179 150 179Q133 179 125 168Q118 158 118 131Q118 120 121 108Q124 95 124 85Q124 71 119 71Q117 71 115 72Q113 74 106 80Q100 86 86 99Q85 101 85 102L85 176Q85 180 81 184Q78 187 73 187L60 187Q55 187 52 184Q49 180 49 176L49 137Q49 137 48 137Q48 136 47 137Q43 140 35 149Q31 152 27 152Q22 152 19 149L11 141Q7 138 7 133Q7 129 11 125Q27 109 47 89Q49 88 49 86L49 73Q49 71 47 71L20 71Q15 71 12 68Q9 64 9 60L9 50Q9 46 12 42Q15 39 20 39L47 39Q49 39 49 37L49 24Q49 20 52 16Q55 13 60 13L73 13Q78 13 81 16Q85 20 85 24L85 52Q85 53 85 53Q86 53 86 53Q102 39 109 36Q117 33 129 33Q146 33 154 43Q162 53 162 81Q162 91 159 104Q156 116 156 127Q156 141 161 141Q163 141 170 136Q173 133 178 134Q182 135 185 138' },
+    'ろ': { shape: 'M122 78Q150 78 165 89Q180 101 180 121Q180 150 159 165Q138 181 99 181Q80 181 62 180Q57 180 54 176Q50 172 50 168L50 156Q50 152 53 149Q56 146 61 146Q78 147 96 147Q138 147 138 124Q138 114 130 110Q122 105 104 105Q77 105 40 121Q35 123 31 122Q27 120 25 116L22 110Q20 106 21 101Q22 97 26 94L96 50L96 50L45 50Q40 50 37 47Q34 43 34 39L34 30Q34 26 37 22Q40 19 45 19L150 19Q155 19 158 22Q162 26 162 30L162 41Q162 52 151 57L108 79L108 79Q116 78 122 78' },
+    'わ': { shape: 'M132 33Q162 33 175 50Q188 66 188 107Q188 142 173 161Q157 179 130 179Q118 179 106 175Q101 173 99 169Q97 164 99 159L103 149Q104 144 108 142Q112 140 117 142Q125 144 130 144Q140 144 146 135Q151 127 151 107Q151 90 149 82Q147 73 143 71Q139 68 130 68Q123 68 112 74Q102 80 85 96Q84 97 84 98L84 176Q84 180 81 184Q77 187 73 187L62 187Q57 187 54 184Q50 180 50 176L50 133Q50 133 50 132Q49 132 49 133Q48 134 44 138Q41 141 40 143Q37 146 32 146Q27 147 24 143L16 136Q12 132 12 128Q12 123 15 119Q32 100 49 83Q50 82 50 80L50 71Q50 69 49 69L26 69Q21 69 18 66Q14 62 14 58L14 50Q14 46 18 42Q21 39 26 39L49 39Q50 39 50 37L50 24Q50 20 54 16Q57 13 62 13L73 13Q77 13 81 16Q84 20 84 24L84 50Q84 50 85 51Q85 51 86 51Q110 33 132 33' },
+    'を': { shape: 'M103 31L169 31Q173 31 177 35Q180 38 180 43L180 50Q180 54 177 58Q173 61 169 61L90 61Q88 61 87 63L84 69L84 69L84 69L84 69Q92 67 98 67Q127 67 138 88Q139 90 141 89Q150 88 167 85Q171 85 175 88Q179 91 179 95L180 104Q180 109 177 112Q174 116 170 116Q161 118 149 120Q147 120 147 122Q147 125 148 132Q148 136 145 140Q141 143 137 143L121 143Q117 143 113 140Q110 137 110 132Q110 130 108 131Q90 139 90 145Q90 151 97 154Q104 156 124 156Q136 156 164 153Q168 152 172 155Q176 158 176 162L177 172Q177 177 174 180Q171 184 167 185Q144 187 124 187Q86 187 69 178Q52 168 52 149Q52 135 64 122Q76 110 100 101Q101 100 101 100Q101 99 100 99Q96 95 88 95Q79 95 72 100Q65 106 53 122Q50 126 45 127Q40 128 36 126L26 121Q22 119 21 114Q20 110 22 106Q38 83 48 63Q48 62 48 62Q48 61 47 61L31 61Q27 61 23 58Q20 54 20 50L20 43Q20 38 23 35Q27 31 31 31L59 31Q61 31 62 29Q62 29 63 26Q64 23 64 22Q66 17 70 15Q74 12 79 13L95 15Q99 16 101 20Q104 24 102 28L102 30Q101 31 103 31' },
+    'ん': { shape: 'M167 112L178 115Q182 116 185 121Q187 125 186 129Q176 161 166 173Q155 184 138 184Q119 184 109 174Q99 163 95 138Q94 127 92 124Q90 120 88 120Q81 120 72 133Q63 145 49 178Q47 182 43 184Q38 186 34 184L21 180Q17 179 15 174Q13 170 15 166Q45 85 70 23Q72 18 77 16Q81 14 86 15L99 19Q103 20 105 24Q107 29 105 33Q85 84 85 86L85 86L85 86Q95 82 101 82Q114 82 121 92Q128 101 131 126Q132 138 134 142Q136 146 139 146Q145 146 153 120Q154 116 158 113Q162 111 167 112' },
+    'ア': { shape: 'M28 22L172 22Q176 22 180 25Q183 29 183 33L183 43Q183 56 179 65Q166 93 140 114Q137 117 132 117Q127 116 124 112L114 101Q111 98 112 93Q113 89 116 86Q134 71 141 57Q141 56 141 55Q141 55 140 55L28 55Q24 55 20 51Q17 48 17 43L17 33Q17 29 20 25Q24 22 28 22M73 68L89 68Q93 68 97 71Q100 74 100 79Q99 121 90 141Q80 162 56 176Q52 179 47 178Q42 177 39 173L32 161Q29 157 30 153Q31 148 35 146Q50 136 56 123Q61 109 62 79Q62 74 65 71Q69 68 73 68', word: ["c","a","r"], hint: "Look for a capital A with one leg cut short.",
+        art: '<path class="t" d="M42 176L98 30L140 138M68 110H130"/><path class="d" d="M143 146L154 178"/>' },
+    'イ': { shape: 'M172 24L180 34Q183 38 183 42Q182 47 179 50Q158 68 133 81Q131 82 131 84L131 168Q131 173 128 176Q125 180 120 180L102 180Q97 180 94 176Q90 173 90 168L90 102Q90 102 90 101Q89 101 89 101Q60 112 33 117Q28 118 24 115Q20 112 19 107L17 95Q17 90 19 87Q22 83 27 82Q62 75 96 60Q130 45 156 23Q159 20 164 20Q169 21 172 24', word: ["","ea","gle"], hint: "An eagle sits up straight on a branch and opens its wing.",
+        art: '<path d="M58 184H164"/><path class="y" d="M92 92Q84 140 96 172L110 186L124 172Q136 130 130 84z"/><path class="y" d="M18 104Q60 50 120 54Q160 40 184 18Q188 66 132 94Q70 112 18 104z"/><path d="M40 102Q74 84 104 82M64 104Q92 94 118 92"/><ellipse class="w" cx="112" cy="52" rx="23" ry="23"/><ellipse class="f" cx="118" cy="48" rx="5" ry="5"/><path class="r" d="M132 46L154 56L132 64z"/><path d="M102 182v8M118 182v8"/>' },
+    'ウ': { shape: 'M120 42L169 42Q173 42 177 46Q180 49 180 54L180 84Q180 176 71 186Q66 186 63 183Q59 180 58 175L57 164Q56 159 59 156Q62 152 66 152Q107 148 125 132Q142 116 142 84L142 77Q142 75 140 75L59 75Q57 75 57 77L57 103Q57 108 54 111Q50 114 46 114L31 114Q27 114 23 111Q20 108 20 103L20 54Q20 49 23 46Q27 42 31 42L78 42Q80 42 80 41L80 26Q80 21 83 18Q87 14 91 14L107 14Q111 14 115 18Q118 21 118 26L118 41Q118 42 120 42', word: ["","U","NO"], hint: "Another U on its side with a hat, like う but with straight lines.",
+        art: '<path class="t" d="M38 100V60H162C164 122 128 158 78 166"/><path class="b" d="M62 36Q62 -6 100 -4Q138 -6 138 36z"/><path class="b" d="M34 34H166Q176 44 164 50H36Q24 44 34 34z"/><path class="r" d="M62 22H138V34H62z"/>' },
+    'エ': { shape: 'M122 140L169 140Q173 140 177 143Q180 147 180 151L180 163Q180 167 177 171Q173 174 169 174L31 174Q27 174 23 171Q20 167 20 163L20 151Q20 147 23 143Q27 140 31 140L78 140Q80 140 80 138L80 62Q80 60 78 60L37 60Q33 60 29 57Q26 53 26 49L26 37Q26 33 29 29Q33 26 37 26L163 26Q167 26 171 29Q174 33 174 37L174 49Q174 53 171 57Q167 60 163 60L122 60Q120 60 120 62L120 138Q120 140 122 140', word: ["","e","levator"], hint: "The elevator doors are closed. You see the line between them.",
+        art: '<path class="w" d="M26 60H174V140H26z"/><path class="b" d="M34 62H92V138H34zM108 62H166V138H108z"/><path d="M100 60V140M22 44H174M22 156H178"/><path class="r" d="M78 50L90 34L102 50zM108 34H132L120 50z"/>' },
+    'オ': { shape: 'M150 43L173 43Q177 43 181 46Q184 50 184 54L184 65Q184 69 181 73Q177 76 173 76L150 76Q148 76 148 78L148 145Q148 155 148 161Q147 167 146 172Q144 177 142 179Q140 181 135 183Q129 184 124 185Q118 185 108 185Q102 185 86 184Q82 184 78 180Q75 176 76 172L76 161Q77 157 80 154Q84 151 88 151Q99 152 104 152Q109 152 110 151Q111 150 111 145L111 111Q111 110 111 110Q110 110 110 110Q76 138 42 159Q38 162 33 160Q29 159 26 155L21 145Q18 141 20 136Q21 132 25 129Q62 107 97 77Q97 77 97 76Q97 76 97 76L27 76Q23 76 19 73Q16 69 16 65L16 54Q16 50 19 46Q23 43 27 43L109 43Q111 43 111 41L111 26Q111 22 114 18Q118 15 122 15L137 15Q141 15 145 18Q148 22 148 26L148 41Q148 43 150 43', word: ["","o","pera"], hint: "An opera singer stretches out both arms and sings.",
+        art: '<path class="r" d="M112 62H148L160 176H84L112 112L40 152L30 136L106 78z"/><path class="o" d="M22 50H112V70H22Q14 60 22 50zM146 50H176Q186 60 176 70H146z"/><ellipse class="w" cx="130" cy="30" rx="24" ry="24"/><ellipse class="f" cx="122" cy="26" rx="3.5" ry="3.5"/><ellipse class="f" cx="138" cy="26" rx="3.5" ry="3.5"/><ellipse class="r" cx="130" cy="40" rx="7" ry="9"/><path d="M108 20Q128 -6 152 20M52 36V8L70 4V30"/><ellipse class="f" cx="46" cy="36" rx="7" ry="5"/><ellipse class="f" cx="64" cy="30" rx="7" ry="5"/>' },
+    'カ': { shape: 'M106 44L167 44Q171 44 175 47Q178 51 178 55L178 74Q178 104 177 124Q175 143 173 155Q170 168 165 174Q160 180 154 182Q149 184 139 184Q129 184 106 182Q102 182 99 178Q96 174 96 170L97 158Q97 154 101 151Q105 148 109 148Q121 149 127 149Q131 149 133 146Q135 142 137 130Q138 118 138 93L138 80Q138 78 136 78L104 78Q102 78 102 80Q97 116 85 139Q74 162 53 181Q49 184 44 184Q40 183 36 180L28 170Q24 167 25 162Q25 158 29 155Q44 141 53 124Q61 107 65 80Q65 78 63 78L33 78Q29 78 25 75Q22 71 22 67L22 55Q22 51 25 47Q29 44 33 44L66 44Q68 44 68 42Q68 33 68 27Q68 23 71 19Q75 16 79 16L94 16Q98 16 102 19Q105 23 105 28Q105 33 105 42Q105 44 106 44', hint: "This is か without its small extra line.",
+        art: '<path class="d" d="M182 24L198 62"/><path class="t" d="M88 20C86 120 64 158 38 178M28 62H160C158 130 152 176 106 166"/>' },
+    'キ': { shape: 'M123 109L172 107Q177 107 180 110Q184 114 184 118L184 130Q184 134 181 138Q178 141 173 141L126 143Q124 143 124 145L127 174Q127 178 124 182Q121 185 117 186L99 187Q95 188 91 184Q87 181 87 177L84 146Q84 145 82 145L28 147Q23 147 20 143Q16 140 16 136L16 124Q16 120 19 116Q22 113 27 113L79 111Q81 111 81 109L78 80Q78 79 76 79L36 80Q31 80 28 77Q24 74 24 69L24 58Q24 53 27 50Q30 46 35 46L73 45Q75 45 75 43L73 26Q73 22 76 18Q79 15 83 14L101 13Q105 12 109 15Q113 19 113 23L115 42Q115 43 117 43L164 42Q169 42 172 45Q176 48 176 53L176 64Q176 69 173 72Q170 76 165 76L120 77Q118 77 118 79L121 108Q121 109 123 109', word: ["","key",""], hint: "A key with two big teeth on each side.",
+        art: '<path class="y" d="M90 52H116L122 180Q112 192 100 182z"/><path class="y" d="M26 50L92 48V74L26 76zM112 48L182 46V70L114 74zM20 120L96 114V138L20 144zM118 114L188 112V136L120 138z"/><ellipse class="y" cx="103" cy="28" rx="27" ry="25"/><ellipse class="o" cx="103" cy="27" rx="11" ry="10"/>' },
+    'ク': { shape: 'M95 33L167 33Q172 33 175 37Q179 40 179 45Q178 112 148 144Q118 177 54 184Q49 185 45 182Q42 179 41 174L39 162Q38 158 41 154Q43 150 48 150Q92 144 112 126Q133 108 137 69Q138 67 136 67L84 67Q83 67 82 69Q71 93 52 114Q48 118 44 118Q39 118 35 115L25 107Q22 104 21 99Q21 94 24 91Q48 62 57 26Q58 22 61 19Q65 16 70 16L84 17Q89 17 92 20Q95 24 94 28Q94 29 94 30Q94 31 94 31Q93 33 95 33', word: ["","coo","k"], hint: "A cook in a tall hat, seen from the side.",
+        art: '<path class="w" d="M62 62L54 96L36 108L58 120Q60 166 104 156Q160 130 160 62z"/><path class="o" d="M56 60Q30 50 42 26Q54 6 80 16Q100 -8 126 12Q160 2 172 28Q182 52 162 62z"/><path d="M58 50H164M84 34V46M112 30V46M138 34V46"/><ellipse class="f" cx="82" cy="86" rx="5" ry="5"/><path d="M72 128q14 8 26 -2"/><path class="r" d="M62 156Q96 172 138 134L150 156Q110 190 58 182z"/>' },
+    'ケ': { shape: 'M79 42L174 42Q179 42 182 45Q186 48 186 53L186 64Q186 69 182 72Q179 76 174 76L147 76Q146 76 146 77Q145 124 127 149Q109 174 71 183Q66 184 62 182Q58 179 56 175L52 163Q51 159 53 155Q55 151 60 150Q85 144 96 128Q106 111 107 77Q107 76 105 76L68 76Q67 76 66 77Q59 94 47 110Q44 114 39 114Q34 115 30 113L19 106Q15 103 15 99Q14 94 16 90Q35 62 42 27Q43 22 47 19Q50 16 55 16L69 17Q74 17 77 21Q80 24 79 29Q78 36 77 40Q77 42 79 42', word: ["","K",""], hint: "The letter K has fallen over to one side.",
+        art: '<path class="t" d="M66 24L34 104M50 62H182M104 62C134 90 122 150 70 170"/>' },
+    'コ': { shape: 'M37 26L163 26Q167 26 171 29Q174 33 174 37L174 163Q174 167 171 171Q167 174 163 174L37 174Q33 174 29 171Q26 167 26 163L26 151Q26 147 29 143Q33 140 37 140L134 140Q136 140 136 138L136 62Q136 60 134 60L37 60Q33 60 29 57Q26 53 26 49L26 37Q26 33 29 29Q33 26 37 26', word: ["","co","rners"], hint: "A shape with two corners.",
+        art: '<path class="t" d="M36 43H156V157H36"/><path d="M128 43V71H156M128 157V129H156"/><ellipse class="r" cx="156" cy="43" rx="10" ry="10"/><ellipse class="r" cx="156" cy="157" rx="10" ry="10"/>' },
+    'サ': { shape: 'M160 48L177 48Q181 48 185 51Q188 54 188 59L188 70Q188 75 185 78Q181 82 177 82L160 82Q158 82 158 83L158 92Q158 135 137 157Q116 179 67 184Q62 185 59 182Q55 179 54 175L51 163Q50 158 53 155Q55 151 60 150Q78 148 89 144Q100 141 107 133Q114 126 116 117Q119 107 119 92L119 83Q119 82 117 82L81 82Q79 82 79 83L79 106Q79 111 76 114Q72 118 68 118L53 118Q49 118 45 114Q42 111 42 106L42 83Q42 82 40 82L23 82Q19 82 15 78Q12 75 12 70L12 59Q12 54 15 51Q19 48 23 48L40 48Q42 48 42 46L42 27Q42 22 45 19Q49 16 53 16L68 16Q72 16 76 19Q79 22 79 27L79 46Q79 48 81 48L117 48Q119 48 119 46L119 27Q119 22 122 19Q126 16 130 16L147 16Q151 16 155 19Q158 22 158 27L158 46Q158 48 160 48', hint: "Two fish on a stick. Fish is さかな in Japanese.",
+        art: '<path class="k" d="M2 67H196"/><path d="M196 60L212 67L196 74z"/><path class="b" d="M62 18Q88 50 64 100L78 120H46L58 100Q36 50 62 18z"/><path class="b" d="M138 14Q172 60 140 128L142 158L108 150L128 124Q106 60 138 14z"/><ellipse class="f" cx="62" cy="42" rx="5" ry="5"/><ellipse class="f" cx="139" cy="40" rx="5" ry="5"/><path d="M50 66q12 8 24 0M50 80q12 8 22 0M124 70q14 8 28 0M124 90q14 8 26 0M58 176q24 -6 44 -18"/>' },
+    'シ': { shape: 'M160 46L174 48Q178 49 181 53Q184 56 183 61Q170 120 137 147Q105 175 40 183Q35 183 32 180Q28 177 27 173L25 159Q24 155 27 151Q30 147 34 147Q87 141 112 121Q137 101 147 55Q148 50 152 48Q156 45 160 46M71 106Q44 101 26 98Q22 97 19 93Q16 89 17 85L20 75Q21 70 25 68Q29 65 33 66Q51 69 78 74Q83 75 85 79Q88 83 87 88L84 98Q83 102 79 105Q76 107 71 106M43 18Q61 21 89 26Q93 27 96 31Q99 35 98 40L95 51Q94 55 90 58Q86 60 82 59Q67 56 36 51Q32 50 29 46Q26 42 27 38L30 27Q31 22 34 19Q38 17 43 18', word: ["","she",""], hint: "She smiles, with both eyes on one side of her face.",
+        art: '<ellipse class="y" cx="100" cy="102" rx="97" ry="92"/><ellipse class="f" cx="66" cy="42" rx="26" ry="10" transform="rotate(10 66 42)"/><ellipse class="f" cx="52" cy="88" rx="26" ry="10" transform="rotate(10 52 88)"/><path class="t" d="M46 160C110 152 150 118 166 66"/><path d="M152 58q16 -2 24 10"/>' },
+    'ス': { shape: 'M134 110Q154 127 176 148Q179 151 180 156Q180 160 176 164L166 174Q163 177 158 177Q154 177 150 174Q130 155 108 136Q107 135 106 136Q77 161 44 177Q39 179 35 178Q30 176 28 172L22 161Q20 157 21 152Q23 148 27 146Q89 114 122 58Q123 58 123 57Q122 57 122 57L46 57Q41 57 38 53Q34 50 34 45L34 33Q34 29 38 25Q41 22 46 22L155 22Q160 22 163 25Q166 29 166 33L166 45Q166 57 161 67Q149 89 133 107Q132 108 134 110', word: ["","su","perhero"], hint: "A superhero’s suit, ready to fly.",
+        art: '<path class="r" d="M66 38L138 40L152 58Q110 150 32 176Q24 166 30 152Q72 124 66 38z"/><path class="b" d="M42 30H158L166 56L134 62L128 98L176 158L156 176L112 128L72 172L52 156L92 104L86 62L38 52z"/><path class="y" d="M110 54L116 68L130 69L119 78L123 92L110 84L97 92L101 78L90 69L104 68z"/>' },
+    'セ': { shape: 'M187 46L189 59Q191 71 185 80Q170 105 148 126Q145 130 140 130Q135 129 132 126L122 116Q119 113 119 108Q119 104 122 100Q134 89 143 78Q144 77 142 77L91 85Q90 85 90 87L90 125Q90 142 93 145Q96 149 112 149Q142 149 170 146Q175 145 179 148Q182 151 182 155L183 167Q184 171 181 175Q177 179 173 179Q138 183 102 183Q73 183 63 172Q52 162 52 133L52 92Q52 92 51 91Q51 90 50 91L25 94Q20 95 17 92Q13 89 12 85L10 72Q10 68 13 64Q15 60 20 59L50 55Q52 55 52 53L52 28Q52 24 55 20Q59 17 63 17L78 17Q83 17 86 20Q90 24 90 28L90 47Q90 49 91 49L175 37Q179 36 183 39Q187 42 187 46', hint: "This is せ without its second line down.",
+        art: '<path class="d" d="M146 8V34"/><path class="t" d="M28 84L170 58Q160 92 138 116M72 30V142Q72 166 100 166H168"/>' },
+    'ソ': { shape: 'M155 21L170 22Q175 23 178 26Q182 29 182 34Q180 83 168 112Q155 142 130 158Q105 174 62 179Q57 179 53 176Q49 173 49 169L46 156Q45 152 48 148Q51 144 55 143Q88 139 106 127Q125 116 134 93Q143 71 144 32Q144 28 147 24Q151 21 155 21M72 98L57 104Q53 105 49 104Q44 102 42 97Q31 72 20 47Q18 43 19 38Q21 34 25 32L39 26Q44 24 48 26Q53 28 55 32Q66 57 78 83Q80 87 78 92Q77 96 72 98', word: ["","sew",""], hint: "One needle and a long thread. Time to sew.",
+        art: '<path class="o" d="M34 28L46 30L76 102z"/><ellipse class="f" cx="43" cy="42" rx="3" ry="6" transform="rotate(-22 43 42)"/><path class="t" d="M170 30C172 110 134 158 62 168"/><path class="b" d="M152 8H188V16H182V36H188V44H152V36H158V16H152z"/><path d="M76 102q-4 30 -14 66"/>' },
+    'タ': { shape: 'M93 31L168 31Q173 31 176 35Q180 38 180 43Q179 112 150 145Q120 179 55 186Q50 187 46 184Q43 181 42 176L40 164Q39 160 42 156Q44 152 49 152Q90 146 109 131Q110 131 109 130Q92 121 79 115Q75 113 73 109Q72 104 74 100L81 87Q83 83 88 81Q93 80 97 82Q116 91 130 98Q132 99 133 97Q137 84 138 67Q138 65 137 65L82 65Q81 65 80 67Q69 90 50 112Q46 116 42 116Q37 116 33 113L24 105Q21 102 20 97Q20 92 23 89Q47 60 56 24Q57 20 60 17Q64 14 69 14L82 15Q87 15 90 18Q93 22 92 26Q92 27 92 28Q92 29 92 29Q91 31 93 31', hint: "A kite in the wind. Kite is たこ in Japanese.",
+        art: '<path class="r" d="M100 12L176 62L122 140L48 90z"/><path d="M100 12L122 140M48 90L176 62"/><path class="y" d="M100 12L110 76L48 90z"/><path d="M122 140C124 168 84 154 78 172S44 176 40 192"/><path class="b" d="M84 156l18 -6l-4 18zM50 172l16 10l-18 8z"/>' },
+    'チ': { shape: 'M128 84L177 84Q181 84 185 88Q188 91 188 96L188 107Q188 112 185 115Q181 118 177 118L126 118Q124 118 124 120Q120 148 105 163Q90 178 61 184Q56 185 52 183Q48 180 46 176L43 164Q41 160 43 156Q46 152 50 151Q66 147 74 140Q82 133 85 120Q85 118 83 118L23 118Q19 118 15 115Q12 112 12 107L12 96Q12 91 15 88Q19 84 23 84L85 84Q87 84 87 83L87 63Q87 61 85 61Q66 62 45 62Q41 62 37 59Q34 56 34 51L34 40Q34 35 37 32Q41 28 45 28Q84 28 108 25Q132 22 151 16Q156 15 160 17Q164 19 166 23L169 35Q171 39 169 44Q167 48 162 49Q145 55 128 58Q126 58 126 60L126 83Q126 84 128 84', word: ["","chee","r"], hint: "A cheerleader holds out two pom-poms.",
+        art: '<path class="o" d="M20 92H180V108H20z"/><path class="b" d="M84 92H120L134 146H68z"/><path class="o" d="M84 146L60 182L42 172L66 146z"/><ellipse class="w" cx="102" cy="56" rx="24" ry="24"/><ellipse class="f" cx="94" cy="54" rx="3.5" ry="3.5"/><ellipse class="f" cx="110" cy="54" rx="3.5" ry="3.5"/><path d="M94 64q8 8 16 0"/><path class="y" d="M76 54Q74 26 102 26Q140 20 156 32Q140 44 126 46Q104 34 76 54z"/><ellipse class="r" cx="20" cy="100" rx="18" ry="18"/><ellipse class="r" cx="182" cy="100" rx="18" ry="18"/><path d="M10 94l10 6l10 -8M172 94l10 6l10 -8M20 100v12M182 100v12"/>' },
+    'ツ': { shape: 'M158 21L173 22Q178 23 181 26Q184 29 184 34Q183 71 176 96Q169 121 154 139Q139 156 117 165Q95 175 64 179Q59 179 55 176Q51 173 50 169L47 156Q47 152 49 148Q52 144 57 143Q82 140 98 133Q114 126 125 113Q136 100 141 80Q145 61 146 32Q146 27 150 24Q153 21 158 21M63 82Q65 86 62 90Q60 94 55 95L41 98Q37 99 33 97Q29 94 28 90Q21 61 16 45Q15 40 17 36Q20 32 24 31L37 28Q42 27 46 30Q50 32 51 37Q57 58 63 82M77 25L91 22Q96 21 100 24Q104 26 105 31Q112 55 117 77Q119 81 116 85Q114 89 109 90L95 93Q91 94 87 92Q83 89 81 85Q79 75 69 39Q68 34 70 30Q73 26 77 25', hint: "Two needles and one long thread. ソ has only one needle.",
+        art: '<path class="o" d="M28 32L40 30L56 98z"/><ellipse class="f" cx="36" cy="44" rx="3" ry="6" transform="rotate(-14 36 44)"/><path class="o" d="M82 26L94 24L110 92z"/><ellipse class="f" cx="90" cy="38" rx="3" ry="6" transform="rotate(-14 90 38)"/><path class="t" d="M172 28C174 108 136 156 54 166"/>' },
+    'テ': { shape: 'M47 18L153 18Q157 18 161 21Q164 25 164 29L164 41Q164 45 161 49Q157 52 153 52L47 52Q43 52 39 49Q36 45 36 41L36 29Q36 25 39 21Q43 18 47 18M23 72L177 72Q181 72 185 75Q188 79 188 83L188 95Q188 99 185 103Q181 106 177 106L128 106Q126 106 126 108Q125 167 61 182Q56 183 52 180Q48 178 47 173L42 161Q41 157 43 153Q46 149 50 148Q69 143 77 133Q86 124 86 108Q86 106 84 106L23 106Q19 106 15 103Q12 99 12 95L12 83Q12 79 15 75Q19 72 23 72', word: ["","te","lephone"], hint: "A telephone pole with its wires.",
+        art: '<path class="y" d="M90 20H116V104C116 150 92 172 56 180L48 162C80 150 90 138 90 104z"/><path class="y" d="M38 24H164V44H38zM16 80H184V100H16z"/><path d="M-4 8Q30 30 52 18M148 18Q176 30 206 8M-4 64Q16 84 34 74M166 74Q184 84 206 64"/><path class="b" d="M46 14h12v10h-12zM142 14h12v10h-12zM28 70h12v10h-12zM160 70h12v10h-12z"/>' },
+    'ト': { shape: 'M164 98Q168 100 170 104Q172 108 171 113L166 127Q165 132 160 134Q156 136 152 134Q111 120 70 109Q69 109 69 110Q68 110 68 111L68 173Q68 177 65 181Q62 184 57 184L40 184Q35 184 32 181Q28 177 28 173L28 27Q28 23 32 19Q35 16 40 16L57 16Q62 16 65 19Q68 23 68 27L68 68Q68 70 70 70Q120 83 164 98', word: ["","to","tem"], hint: "A totem pole with one wing.",
+        art: '<path class="y" d="M26 18H70V182H26z"/><path class="r" d="M70 70L170 100L156 134L70 108z"/><path d="M96 78L90 114M122 86L114 122M146 93L138 129M26 72H70M26 128H70"/><ellipse class="f" cx="39" cy="40" rx="4.5" ry="4.5"/><ellipse class="f" cx="57" cy="40" rx="4.5" ry="4.5"/><path d="M38 56h20M39 114q9 -10 18 0"/><ellipse class="f" cx="39" cy="92" rx="4.5" ry="4.5"/><ellipse class="f" cx="57" cy="92" rx="4.5" ry="4.5"/><ellipse class="f" cx="39" cy="146" rx="4.5" ry="4.5"/><ellipse class="f" cx="57" cy="146" rx="4.5" ry="4.5"/><path class="o" d="M38 160H58L48 172z"/>' },
+    'ナ': { shape: 'M128 50L175 50Q179 50 183 53Q186 57 186 61L186 75Q186 79 183 83Q179 86 175 86L128 86Q126 86 126 88L126 90Q126 129 108 152Q89 175 52 184Q47 185 43 182Q39 180 38 175L33 162Q32 157 34 153Q37 150 41 149Q65 143 76 129Q86 116 86 90L86 88Q86 86 84 86L25 86Q21 86 17 83Q14 79 14 75L14 61Q14 57 17 53Q21 50 25 50L84 50Q86 50 86 48L86 27Q86 23 89 19Q93 16 97 16L115 16Q119 16 123 19Q126 23 126 27L126 48Q126 50 128 50', word: ["","na","rwhal"], hint: "A narwhal swims up with its long horn in front.",
+        art: '<path class="o" d="M98 50L106 -2L114 50z"/><path d="M101 30l10 -4M100 42l12 -5"/><path class="b" d="M88 62L26 54Q12 66 24 84L86 86zM124 62L176 54Q194 66 180 84L124 86z"/><path class="b" d="M84 62Q106 32 128 62Q134 120 78 164L82 188L58 174L34 180L44 154Q88 122 84 62z"/><ellipse class="f" cx="95" cy="66" rx="4" ry="4"/><ellipse class="f" cx="117" cy="66" rx="4" ry="4"/><path d="M100 80q6 6 12 0"/>' },
+    'ニ': { shape: 'M43 26L157 26Q161 26 165 29Q168 33 168 37L168 52Q168 56 165 60Q161 63 157 63L43 63Q39 63 35 60Q32 56 32 52L32 37Q32 33 35 29Q39 26 43 26M29 137L171 137Q175 137 179 140Q182 144 182 148L182 163Q182 167 179 171Q175 174 171 174L29 174Q25 174 21 171Q18 167 18 163L18 148Q18 144 21 140Q25 137 29 137', word: ["","nee","dles"], hint: "Two needles lie next to each other.",
+        art: '<path class="o" d="M34 44Q36 34 50 36L172 45L50 54Q36 54 34 44z"/><ellipse class="f" cx="52" cy="45" rx="9" ry="3"/><path class="o" d="M20 156Q22 145 38 147L186 156L38 165Q22 166 20 156z"/><ellipse class="f" cx="40" cy="156" rx="10" ry="3"/><path class="t" d="M43 45C0 60 -6 110 30 156"/>' },
+    'ヌ': { shape: 'M174 142Q177 145 178 149Q178 154 175 158L166 169Q163 173 158 173Q154 174 150 171Q144 166 131 156Q119 147 113 142Q112 141 110 142Q83 163 44 179Q40 181 35 179Q31 178 29 173L23 161Q21 157 23 153Q25 148 29 147Q57 135 79 119Q81 118 79 117Q76 115 72 111Q68 108 64 105Q61 103 58 100Q54 98 53 93Q53 89 56 85L65 73Q68 69 72 68Q77 68 81 71L108 91Q109 92 110 91Q125 74 133 55Q134 54 132 54L45 54Q40 54 37 50Q34 47 34 42L34 31Q34 27 37 23Q40 20 45 20L163 20Q168 20 171 23Q175 27 175 31L175 42Q175 55 171 65Q159 93 141 114Q140 115 141 116Q167 137 174 142', word: ["","noo","dles"], hint: "Chopsticks pick up some noodles.",
+        art: '<path class="y" d="M44 30H168Q158 120 38 172L30 158Q118 116 134 50H44z"/><path d="M52 40H152Q136 120 34 166M110 32q10 8 24 4"/><path class="r" d="M50 74L60 66L182 158L174 168zM66 60L76 54L190 140L184 150z"/>' },
+    'ネ': { shape: 'M181 129Q185 132 185 136Q186 141 183 145L174 155Q171 159 166 160Q161 160 157 157Q137 140 123 130Q122 129 122 130Q121 130 121 130L121 177Q121 181 118 185Q114 188 110 188L93 188Q88 188 85 185Q81 181 81 177L81 145Q81 143 80 144Q56 152 32 158Q28 159 24 156Q20 154 18 149L15 136Q14 132 16 128Q19 124 23 123Q56 115 84 102Q112 89 131 73Q131 73 131 72Q131 72 130 72L38 72Q33 72 30 69Q26 65 26 61L26 49Q26 45 30 41Q33 38 38 38L79 38Q81 38 81 36L81 23Q81 19 85 15Q88 12 93 12L110 12Q114 12 118 15Q121 19 121 23L121 36Q121 38 123 38L169 38Q173 38 177 41Q180 45 180 49L180 61Q180 73 174 81Q165 93 152 104Q151 105 152 106Q171 120 181 129', word: ["","nei","gh"], hint: "A horse jumps over a fence and neighs.",
+        art: '<path class="o" d="M92 112H106V186H92zM22 134H178V146H22zM22 160H178V172H22zM26 120H38V186H26zM160 120H172V186H160z"/><path class="y" d="M36 92Q44 60 84 56Q112 52 126 30L128 12L140 20L168 42Q172 54 158 56L144 52Q136 84 116 94L146 110L138 122L100 104L62 104L38 130L26 122z"/><ellipse class="f" cx="143" cy="34" rx="3.5" ry="3.5"/><path d="M118 42Q104 30 120 14M38 84Q14 88 12 110"/>' },
+    'ノ': { shape: 'M143 20L163 22Q168 22 170 26Q173 29 173 34Q165 97 136 131Q107 164 48 180Q43 181 39 179Q35 177 33 172L28 156Q26 152 28 148Q31 144 35 143Q81 130 103 105Q125 80 131 30Q131 25 135 22Q139 19 143 20', word: ["","no","se"], hint: "What a long nose!",
+        art: '<ellipse class="w" cx="162" cy="32" rx="34" ry="34"/><path class="y" d="M146 34C142 86 104 132 36 142Q20 152 30 172Q36 182 50 178C132 166 176 112 178 40z"/><ellipse class="f" cx="150" cy="20" rx="4.5" ry="4.5"/><ellipse class="f" cx="174" cy="20" rx="4.5" ry="4.5"/><ellipse class="f" cx="46" cy="164" rx="7" ry="5" transform="rotate(-10 46 164)"/><path d="M142 8l14 2M168 8l14 -3"/>' },
+    'ハ': { shape: 'M152 31Q174 93 190 159Q191 164 188 168Q186 172 181 173L162 176Q158 177 154 175Q150 172 149 167Q135 104 115 42Q113 38 115 34Q118 30 122 28L137 24Q142 22 146 25Q150 27 152 31M56 25L73 26Q78 26 81 30Q84 33 84 38Q80 108 49 169Q46 173 42 174Q37 176 33 174L17 166Q12 164 11 160Q9 156 12 152Q39 98 44 36Q44 31 47 28Q51 25 56 25', hint: "A wide straw hat, the kind worn in rice fields.",
+        art: '<path class="y" d="M100 18L196 156Q100 192 4 156z"/><path d="M100 18L52 170M100 18L148 170M100 18V176M52 88Q100 104 148 88M28 124Q100 146 172 124"/>' },
+    'ヒ': { shape: 'M171 51L174 63Q176 68 173 72Q171 76 167 77Q118 92 66 101Q64 101 64 103L64 131Q64 139 67 142Q70 145 78 145Q118 145 159 143Q164 142 167 146Q171 149 171 153L171 166Q171 170 168 174Q165 177 160 178Q117 180 75 180Q48 180 37 169Q25 158 25 130L25 31Q25 27 29 23Q32 20 37 20L53 20Q58 20 61 23Q64 27 64 31L64 63Q64 65 66 65Q114 56 157 43Q161 42 165 44Q169 46 171 51', word: ["","he",""], hint: "He has a huge grin on his face.",
+        art: '<ellipse class="y" cx="104" cy="102" rx="92" ry="90"/><path class="o" d="M44 92Q50 152 96 160H176Q166 176 120 180Q40 176 44 92z"/><path d="M86 158v18M112 161v18M138 161v15"/><ellipse class="f" cx="74" cy="58" rx="6" ry="6"/><ellipse class="f" cx="138" cy="50" rx="6" ry="6"/><path class="t" d="M50 42V104M56 88L156 62"/>' },
+    'フ': { shape: 'M32 23L168 23Q172 23 176 26Q179 29 179 34Q178 101 147 136Q117 170 54 177Q50 178 46 175Q42 172 41 167L38 155Q37 150 40 147Q43 143 47 142Q90 137 111 118Q132 99 137 60Q137 60 137 59Q136 59 136 59L32 59Q28 59 24 55Q21 52 21 47L21 34Q21 29 24 26Q28 23 32 23', hint: "A flag blows in the wind: fuu, fuu.",
+        art: '<path class="k" d="M14 10V196"/><path class="r" d="M18 26Q70 14 112 30T184 32C184 110 130 162 52 174Q112 120 132 64Q70 50 18 62z"/><path d="M196 76q14 6 8 22M178 126q16 4 12 20"/>' },
+    'ヘ': { shape: 'M135 72Q164 104 190 131Q194 134 194 139Q194 144 190 147L178 160Q174 163 170 163Q165 163 162 160Q139 137 106 100Q95 86 90 82Q86 78 83 78Q81 78 77 83Q73 88 64 102Q43 133 41 137Q38 141 33 141Q28 142 25 140L11 131Q7 129 7 124Q6 120 8 116L30 84Q52 52 59 45Q66 38 75 37Q78 37 83 37Q97 37 104 42Q111 47 135 72', hint: "This looks almost the same as へ. Think of a hill.",
+        art: '<path class="g" d="M12 140Q60 44 86 42Q104 42 190 152L182 176H14z"/><path class="o" d="M62 72Q78 42 90 44Q102 46 118 68L104 62L92 74L80 62z"/><ellipse class="r" cx="158" cy="34" rx="15" ry="15"/>' },
+    'ホ': { shape: 'M184 50L184 62Q184 66 180 70Q177 73 172 73L124 73Q122 73 122 75L122 151Q122 160 121 165Q121 170 120 175Q118 180 116 182Q114 184 110 185Q105 186 100 187Q95 187 86 187Q80 187 65 186Q60 186 57 182Q54 178 54 174L55 163Q55 158 59 155Q62 152 67 153Q71 153 77 153Q81 153 82 152Q83 151 83 146L83 75Q83 73 81 73L27 73Q23 73 19 70Q16 66 16 62L16 50Q16 46 19 42Q23 39 27 39L81 39Q83 39 83 37L83 24Q83 20 86 16Q90 13 94 13L110 13Q115 13 118 16Q122 20 122 24L122 37Q122 39 124 39L172 39Q177 39 180 42Q184 46 184 50M48 88L60 92Q65 93 67 97Q69 101 67 106Q58 131 45 160Q43 164 39 166Q35 168 30 166L18 161Q14 160 12 155Q11 151 12 147Q23 123 33 96Q34 91 39 89Q43 87 48 88M188 147Q189 152 187 156Q186 160 181 162L168 166Q164 168 160 166Q155 164 154 159Q142 127 133 105Q131 101 133 97Q135 93 139 91L151 87Q156 85 160 87Q165 89 166 93Q177 118 188 147', word: ["","ho","ly"], hint: "A holy cross that shines on both sides.",
+        art: '<path class="y" d="M88 16H114V52H174V72H114V180H88V72H28V52H88z"/><path class="t" d="M52 104L30 150M150 104L172 150"/><path d="M62 122L52 142M140 122L150 142M34 24l-10 -10M168 24l10 -10"/>' },
+    'マ': { shape: 'M29 21L171 21Q176 21 179 24Q183 28 183 32L183 45Q183 57 178 67Q169 88 153 104Q138 120 113 135Q111 135 112 137Q120 147 123 153Q126 156 125 161Q124 166 120 168L105 177Q101 180 97 179Q92 178 89 174Q68 143 44 110Q42 106 42 102Q43 97 47 95L61 85Q65 83 70 83Q75 84 77 88Q81 93 88 102Q89 104 90 103Q125 83 139 58Q140 57 139 57Q139 56 138 56L29 56Q24 56 21 53Q18 49 18 45L18 32Q18 28 21 24Q24 21 29 21', hint: "Lines and angles from your math homework.",
+        art: '<path class="t" d="M24 38H170C156 90 130 116 104 138M60 98L112 170"/><path d="M140 38A34 34 0 0 0 150 78M88 122A24 24 0 0 1 124 118"/><ellipse class="r" cx="170" cy="38" rx="7" ry="7"/><ellipse class="r" cx="98" cy="140" rx="7" ry="7"/><text class="f" x="14" y="172" font-size="34" font-weight="700" stroke="none">1+2</text>' },
+    'ミ': { shape: 'M170 144Q174 145 177 149Q180 152 180 157L178 172Q178 176 174 179Q170 182 165 181Q95 170 31 167Q27 167 23 164Q20 160 20 155L21 141Q22 137 25 133Q28 130 33 130Q100 133 170 144M52 73Q97 76 149 84Q153 85 156 89Q159 92 158 97L156 112Q156 116 152 119Q148 122 144 121Q94 113 49 110Q44 110 41 107Q38 103 39 98L40 84Q40 80 44 76Q47 73 52 73M173 42L171 55Q171 60 167 63Q163 65 158 65Q96 57 39 55Q34 55 31 51Q28 48 28 43L29 30Q30 25 33 22Q36 19 41 19Q101 21 162 29Q167 29 170 33Q173 37 173 42', hint: "Three missiles fly past in a row.",
+        art: '<g transform="translate(38 37) rotate(7) scale(1)"><path class="w" d="M0 -12H94Q122 -10 132 4Q120 16 94 16H0z"/><path class="r" d="M94 -12Q122 -10 132 4Q120 16 94 16zM0 -12L-8 -24H16L26 -12zM0 16L-8 28H16L26 16z"/><path class="y" d="M-4 -6L-24 2L-4 10z"/></g><g transform="translate(48 92) rotate(7) scale(0.86)"><path class="w" d="M0 -12H94Q122 -10 132 4Q120 16 94 16H0z"/><path class="r" d="M94 -12Q122 -10 132 4Q120 16 94 16zM0 -12L-8 -24H16L26 -12zM0 16L-8 28H16L26 16z"/><path class="y" d="M-4 -6L-24 2L-4 10z"/></g><g transform="translate(30 148) rotate(7) scale(1.12)"><path class="w" d="M0 -12H94Q122 -10 132 4Q120 16 94 16H0z"/><path class="r" d="M94 -12Q122 -10 132 4Q120 16 94 16zM0 -12L-8 -24H16L26 -12zM0 16L-8 28H16L26 16z"/><path class="y" d="M-4 -6L-24 2L-4 10z"/></g>' },
+    'ム': { shape: 'M156 87Q174 126 188 159Q189 164 188 168Q186 172 181 174L167 180Q162 181 158 179Q153 178 152 173Q151 172 150 170Q149 168 149 167Q148 166 147 166Q83 175 23 177Q19 178 15 174Q12 171 12 166L11 155Q11 151 15 147Q18 144 22 143Q26 143 28 143Q30 143 30 141Q51 84 64 29Q66 24 70 22Q74 19 78 20L95 23Q99 24 102 28Q104 31 103 36Q90 90 73 138Q73 139 75 139Q109 136 133 133Q134 133 134 131Q122 105 121 102Q119 98 120 94Q122 89 126 87L141 81Q145 79 149 81Q154 83 156 87', word: ["","moo",""], hint: "A cow’s face. Moo!",
+        art: '<path class="w" d="M84 34Q104 26 112 42L124 88Q176 100 182 150Q176 182 108 182Q30 184 24 152Q26 112 62 92z"/><path class="y" d="M74 44Q52 36 54 10Q66 24 88 30zM110 36Q130 28 130 4Q142 30 118 48z"/><path class="f" d="M62 92L84 34Q96 30 100 52Q92 84 70 90z"/><ellipse class="f" cx="82" cy="96" rx="6" ry="6"/><ellipse class="f" cx="122" cy="96" rx="6" ry="6"/><path class="r" d="M44 146Q52 120 104 122Q160 120 164 146Q160 170 104 170Q50 170 44 146z"/><ellipse class="f" cx="84" cy="142" rx="6" ry="6"/><ellipse class="f" cx="126" cy="142" rx="6" ry="6"/>' },
+    'メ': { shape: 'M138 101Q163 122 177 135Q180 139 181 143Q181 148 178 152L168 163Q165 167 160 167Q155 168 152 164Q133 147 114 131Q112 130 111 131Q84 159 47 180Q43 183 38 182Q34 181 31 177L21 163Q18 159 19 155Q20 151 24 148Q57 128 79 105Q80 104 79 103Q59 87 41 74Q37 71 36 66Q36 62 39 58L48 47Q51 43 56 42Q61 42 65 45Q83 58 103 73Q103 74 104 74Q105 74 105 73Q119 52 129 27Q130 22 135 20Q139 17 144 18L160 22Q165 23 167 27Q170 30 168 35Q158 68 137 99Q136 100 138 101', hint: "An X over an eye. Eye is め in Japanese.",
+        art: '<path class="o" d="M6 104Q100 20 196 104Q100 188 6 104z"/><ellipse class="b" cx="102" cy="104" rx="38" ry="38"/><ellipse class="f" cx="102" cy="104" rx="17" ry="17"/><path class="t" d="M42 58L166 154M154 32Q124 130 34 172"/>' },
+    'モ': { shape: 'M108 79L177 79Q181 79 185 82Q188 86 188 90L188 102Q188 106 185 110Q181 113 177 113L108 113Q106 113 106 115L106 128Q106 140 109 143Q112 146 124 146Q142 146 160 145Q164 145 168 148Q171 151 171 155L172 168Q172 172 169 176Q165 180 161 180Q138 181 116 181Q86 181 75 170Q64 159 64 129L64 115Q64 113 62 113L23 113Q19 113 15 110Q12 106 12 102L12 90Q12 86 15 82Q19 79 23 79L62 79Q64 79 64 77L64 56Q64 54 62 54L41 54Q37 54 33 51Q30 47 30 43L30 30Q30 26 33 22Q37 19 41 19L159 19Q163 19 167 22Q170 26 170 30L170 43Q170 47 167 51Q163 54 159 54L108 54Q106 54 106 56L106 77Q106 79 108 79', hint: "This is も, but the line starts at the top bar.",
+        art: '<path class="d" d="M88 -8V12"/><path class="t" d="M44 36H156M22 96H178M88 38V140Q92 164 124 164H158"/>' },
+    'ヤ': { shape: 'M186 41L188 55Q191 67 187 77Q176 107 157 131Q154 134 149 135Q144 135 140 132L128 123Q124 120 124 116Q123 111 126 107Q138 92 146 76Q147 75 146 75L97 84Q95 85 95 86L110 169Q110 173 108 177Q105 181 100 182L83 185Q78 186 74 183Q70 180 70 176L55 94Q55 92 53 93L27 98Q22 99 18 96Q14 93 13 89L11 75Q10 71 13 67Q15 63 20 62L47 56Q49 56 49 54L45 31Q44 27 47 23Q49 19 54 18L71 15Q76 14 80 17Q84 20 85 24L88 47Q89 49 90 48L172 32Q177 31 181 34Q185 37 186 41', hint: "This is や without its short line on top.",
+        art: '<path class="d" d="M112 4L128 32"/><path class="t" d="M26 84L168 54Q160 92 138 118M64 32L92 168"/>' },
+    'ユ': { shape: 'M151 140L175 140Q179 140 183 143Q186 147 186 151L186 163Q186 167 183 171Q179 174 175 174L25 174Q21 174 17 171Q14 167 14 163L14 151Q14 147 17 143Q21 140 25 140L105 140Q107 140 107 138L110 62Q110 60 109 60L45 60Q41 60 37 57Q34 53 34 49L34 37Q34 33 37 29Q41 26 45 26L143 26Q147 26 151 29Q154 33 154 37L149 138Q149 140 151 140', word: ["","you",""], hint: "“Hey, you!” A pirate points with his hook.",
+        art: '<path class="b" d="M52 34H146Q160 36 158 50L154 146H176Q186 158 176 168H28Q12 156 26 140L132 146L134 56H52z"/><path class="r" d="M6 20H50V70H6z"/><path d="M18 20V70M34 20V70"/>' },
+    'ヨ': { shape: 'M34 24L166 24Q170 24 174 27Q177 31 177 35L177 165Q177 169 174 173Q170 176 166 176L34 176Q30 176 26 173Q23 169 23 165L23 153Q23 149 26 145Q30 142 34 142L134 142Q136 142 136 140L136 115Q136 113 134 113L46 113Q42 113 38 110Q35 106 35 102L35 91Q35 87 38 83Q42 80 46 80L134 80Q136 80 136 78L136 59Q136 57 134 57L34 57Q30 57 26 54Q23 50 23 46L23 35Q23 31 26 27Q30 24 34 24', word: ["","yo","ga"], hint: "Someone sits up tall and stretches in yoga class.",
+        art: '<path class="b" d="M134 36H170V170H32Q22 158 32 146H134z"/><path class="o" d="M134 36H34Q24 44 34 54H134zM134 88H46Q36 98 46 108H134z"/><ellipse class="w" cx="152" cy="10" rx="22" ry="22"/><ellipse class="f" cx="140" cy="8" rx="3.5" ry="3.5"/><path d="M136 20q6 3 10 -1M134 54V88"/><path class="y" d="M156 -12Q182 -10 174 20Q190 30 180 44Q166 30 166 8z"/>' },
+    'ラ': { shape: 'M31 71L169 71Q174 71 177 75Q181 78 180 82Q179 128 151 153Q122 177 64 182Q59 182 55 179Q51 176 50 171L48 159Q48 155 50 152Q53 148 58 148Q92 145 111 135Q129 125 137 107Q137 105 136 105L31 105Q26 105 23 102Q19 98 19 94L19 83Q19 78 23 75Q26 71 31 71M45 18L158 18Q163 18 166 22Q169 25 169 30L169 41Q169 45 166 49Q163 52 158 52L45 52Q40 52 37 49Q33 45 33 41L33 30Q33 25 37 22Q40 18 45 18', hint: "A raptor in cool sunglasses.",
+        art: '<path class="g" d="M30 86Q30 50 76 36H132Q182 44 180 92C176 142 132 176 66 180L54 160C102 152 128 134 136 106H34z"/><path class="o" d="M44 106L52 122L60 106L68 122L76 106L84 122L92 106L100 122L108 106z"/><path class="f" d="M56 44H98L94 72H62zM108 44H152L146 72H112z"/><path d="M50 46H166M36 82v6"/><path class="g" d="M132 36L146 18L152 42zM154 44L172 30L172 58z"/>' },
+    'リ': { shape: 'M139 16L158 16Q162 16 166 20Q169 23 169 28L169 74Q169 124 144 151Q119 178 68 183Q63 184 60 181Q56 178 55 173L52 162Q51 157 54 154Q57 150 61 149Q99 144 114 128Q128 112 128 75L128 28Q128 23 131 20Q135 16 139 16M71 28L71 97Q71 102 68 105Q64 108 60 108L42 108Q38 108 34 105Q31 102 31 97L31 28Q31 23 34 20Q38 16 42 16L60 16Q64 16 68 20Q71 23 71 28', hint: "This is り with straighter lines. Think of reeds by a river.",
+        art: '<path class="g" d="M32 104Q28 50 52 18Q72 52 68 104z"/><path d="M50 34V104"/><path class="g" d="M130 90Q126 46 146 16Q170 50 168 92C166 142 126 178 66 184L58 164C106 158 132 136 130 90z"/><path d="M147 34C154 120 130 158 68 174"/><path class="b" d="M4 186q16 -12 32 0t32 0t32 0t32 0t32 0t32 0V200H4z"/>' },
+    'ル': { shape: 'M169 85L182 87Q187 87 190 91Q193 95 192 99Q186 142 165 161Q144 180 103 181Q98 182 95 178Q91 175 91 170L91 30Q91 25 95 22Q98 18 103 18L119 18Q124 18 127 22Q130 25 130 30L130 139Q130 141 132 140Q142 135 148 125Q153 114 156 95Q157 90 160 87Q164 84 169 85M49 18L64 18Q69 18 72 22Q75 25 75 30L75 60Q75 99 72 121Q68 143 59 156Q51 169 34 179Q30 181 26 180Q21 179 18 175L10 162Q7 158 8 154Q9 149 13 147Q21 142 26 136Q30 131 33 121Q36 111 37 98Q37 84 37 60L37 30Q37 25 41 22Q44 18 49 18', word: ["","rou","te"], hint: "Two routes that go different ways.",
+        art: '<path class="w" d="M42 20H74V90C74 134 54 168 24 180L12 158C34 142 42 120 42 90zM96 20H128V132Q150 120 160 88L190 98C178 144 148 172 104 176Q94 174 96 160z"/><g stroke-dasharray="10 11"><path d="M58 24V92C58 130 46 154 24 166M112 24V150C146 144 166 122 172 98"/></g><path class="r" d="M4 156L36 176L2 190zM158 92L180 66L198 100z"/>' },
+    'レ': { shape: 'M156 72L170 78Q174 80 176 84Q178 88 176 93Q157 141 124 161Q91 181 34 182Q29 182 26 179Q23 175 23 171L23 29Q23 25 26 21Q29 18 34 18L52 18Q57 18 60 21Q64 25 64 29L64 142Q64 144 65 144Q94 139 112 124Q129 109 142 79Q143 74 148 72Q152 71 156 72', word: ["","Ray",""], hint: "Ray has long red hair that swings to the side.",
+        art: '<path class="r" d="M26 64Q24 12 72 12Q116 14 114 58L66 62L62 140Q118 132 158 74Q184 78 186 92C160 148 108 176 42 180Q28 178 26 160z"/><ellipse class="w" cx="88" cy="66" rx="30" ry="30"/><ellipse class="f" cx="82" cy="62" rx="4" ry="4"/><ellipse class="f" cx="102" cy="62" rx="4" ry="4"/><path d="M84 78q8 7 16 0M42 60V160M50 150Q110 146 162 90"/><path class="r" d="M58 56Q72 28 116 46Q116 22 88 20Q58 20 58 56z"/>' },
+    'ロ': { shape: 'M142 140L142 60Q142 58 140 58L60 58Q58 58 58 60L58 140Q58 142 60 142L140 142Q142 142 142 140M29 24L171 24Q175 24 179 27Q182 31 182 35L182 165Q182 169 179 173Q175 176 171 176L58 176L29 176Q25 176 21 173Q18 169 18 165L18 35Q18 31 21 27Q25 24 29 24', word: ["","roa","d"], hint: "A road that goes around in a square.",
+        art: '<path class="w" d="M20 26H180V174H20zM58 62H142V138H58z"/><g stroke-dasharray="12 11"><path d="M39 44H161V156H39z"/></g><path class="g" d="M62 66H138V134H62z"/><path class="r" d="M66 148Q66 140 76 140L84 130H108L116 140Q128 140 128 150V160H66z"/><ellipse class="f" cx="80" cy="162" rx="7" ry="7"/><ellipse class="f" cx="114" cy="162" rx="7" ry="7"/>' },
+    'ワ': { shape: 'M31 21L169 21Q173 21 177 25Q180 28 180 33L180 71Q180 120 152 147Q123 174 63 179Q58 179 55 176Q51 173 50 168L49 156Q48 151 51 147Q54 144 58 144Q105 139 123 123Q141 107 141 71L141 59Q141 57 139 57L60 57Q58 57 58 59L58 90Q58 95 55 98Q51 101 47 101L31 101Q27 101 23 98Q20 95 20 90L20 33Q20 28 23 25Q27 21 31 21', word: ["","wha","t"], hint: "“What?” It looks like a question mark.",
+        art: '<path class="t" d="M36 104V44H162C164 110 138 136 104 150"/><ellipse class="r" cx="76" cy="176" rx="12" ry="12"/><ellipse class="f" cx="78" cy="72" rx="6" ry="6"/><ellipse class="f" cx="122" cy="72" rx="6" ry="6"/><ellipse class="w" cx="100" cy="100" rx="9" ry="11"/>' },
+    'ヲ': { shape: 'M33 21L167 21Q171 21 175 25Q178 28 178 33Q177 83 166 113Q154 143 129 159Q104 174 60 178Q56 179 52 176Q48 173 47 168L45 157Q44 152 47 148Q50 145 54 144Q83 141 99 134Q116 126 125 111Q125 111 125 110Q125 109 124 109L43 109Q39 109 35 106Q32 103 32 98L32 88Q32 83 35 80Q39 76 43 76L134 76Q136 76 136 75Q138 64 138 57Q138 55 137 55L33 55Q29 55 25 52Q22 49 22 44L22 33Q22 28 25 25Q29 21 33 21', hint: "A dog barks with its tongue out. Woof!",
+        art: '<path class="y" d="M28 32Q100 14 168 30Q182 40 178 74C172 130 134 168 64 180L52 160C90 150 118 130 130 104H30Q22 92 30 80H56Q24 66 28 32z"/><path class="r" d="M42 104H92Q94 142 70 144Q44 142 42 104z"/><path d="M68 106V126"/><path class="f" d="M22 32H46V48H26z"/><ellipse class="f" cx="92" cy="50" rx="6" ry="6"/><path class="w" d="M124 26Q148 6 160 30Q168 70 148 78Q128 68 124 26z"/>' },
+    'ン': { shape: 'M26 57Q22 55 21 51Q19 47 21 43L29 29Q31 25 35 23Q40 21 44 23Q66 33 87 44Q91 46 92 50Q94 55 91 59L84 73Q81 77 77 79Q72 80 68 78Q45 66 26 57M157 41L171 44Q176 45 178 49Q181 53 180 58Q168 111 133 141Q98 170 37 178Q32 178 29 175Q25 172 24 168L22 153Q21 149 24 145Q27 141 31 140Q80 134 106 112Q132 91 143 50Q145 45 149 43Q153 40 157 41', hint: "A man with only one eye. シ has two eyes.",
+        art: '<ellipse class="y" cx="100" cy="102" rx="97" ry="92"/><ellipse class="o" cx="62" cy="58" rx="34" ry="20" transform="rotate(24 62 58)"/><ellipse class="f" cx="62" cy="58" rx="12" ry="12"/><path d="M36 26Q62 18 88 38"/><path class="t" d="M46 162C112 152 150 116 168 62"/><path d="M112 76q14 8 6 22"/>' }
 };
 
 // =============================================

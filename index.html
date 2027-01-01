@@ -124,7 +124,7 @@
 
                     <section class="account-section" aria-labelledby="menu-settings">
                         <h2 id="menu-settings">Settings</h2>
-                        <label class="setting-row"><span>Show romaji<small>In words, phrases and kanji</small></span><input type="checkbox" role="switch" id="set-romaji"></label>
+                        <label class="setting-row"><span>Show romaji<small>In lessons, words, phrases and kanji</small></span><input type="checkbox" role="switch" id="set-romaji"></label>
                         <label class="setting-row"><span>Less motion<small>Turns off moving effects</small></span><input type="checkbox" role="switch" id="set-motion"></label>
                         <button type="button" class="reset-btn" id="reset-open">Reset learned items</button>
                         <div class="reset-confirm" id="reset-confirm" hidden>
@@ -176,7 +176,7 @@
                                 alt="Pada the panda waving and saying konnichiwa, hello"></div>
                         <div class="panda-story-text">
                             <h2>Help Pada get back home</h2>
-                            <p>He washed ashore on Yonaguni and can't read a single sign. Learn it all again with him, one
+                            <p>He washed ashore on Okinawa and can't read a single sign. Learn it all again with him, one
                                 island at a time, and travel up Japan together.</p>
                             <a href="#" class="card-btn"
                                 onclick="showPage('learn', document.getElementById('nav-learn'))">Join Pada's trip →</a>
@@ -269,6 +269,7 @@
             <section class="page" id="page-learn">
                 <!-- The maps and levels are drawn by initLearnPage() in script.js -->
                 <div class="learn-trip" id="learn-trip"></div>
+                <div class="learn-list" id="learn-list" hidden></div>
                 <p class="visually-hidden" id="learn-status" role="status"></p>
                 <dialog class="level-dialog" id="level-dialog" aria-labelledby="level-title"></dialog>
             </section>
@@ -881,6 +882,12 @@
          otherwise become the containing block for this viewport-fixed layer. -->
     <div class="flick-guide" id="flick-guide" aria-hidden="true"></div>
 
+    <script src="learn/places/japan.js"></script>
+    <script src="learn/places/islands.js"></script>
+    <script src="learn/places/okinawa.js"></script>
+    <script src="learn/places/kyushu.js"></script>
+    <script src="learn/places/fukuoka.js"></script>
+    <script src="learn/places/osaka.js"></script>
     <script src="script.js"></script>
 </body>
 

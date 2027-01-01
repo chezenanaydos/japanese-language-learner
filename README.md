@@ -12,11 +12,11 @@ A website for learning Japanese, created by [Chezen Anaydos](https://github.com/
 
 ## The story
 
-Pada the panda washes ashore on Yonaguni, the island at the far west of Japan, and has forgotten his Japanese. You learn it all again with him as he travels up the country.
+Pada the panda washes ashore on Okinawa, in the far south of Japan, and has forgotten his Japanese. You learn it all again with him as he travels up the country.
 
 ## What's inside
 
-- **Learn:** a map of Japan to travel through. The first island, Yonaguni, is open with 6 levels.
+- **Learn:** Story mode is a map of Japan to travel through, and its first island, Okinawa, is open with 6 levels. Learning mode is a plain list with lessons for all hiragana and katakana.
 - **Letters:** all 46 hiragana and 46 katakana, with romaji.
 - **Vocabulary:** 162 words, 70 travel and daily phrases, and 40 beginner kanji.
 - **Try Japanese!:** type with a 12-key Japanese flick pad or a QWERTY layout.
@@ -25,6 +25,8 @@ Pada the panda washes ashore on Yonaguni, the island at the far west of Japan, a
 ## Built with
 
 HTML, CSS and JavaScript. There is nothing to install: open `landing.html` or `index.html` in a browser.
+
+To move or change something on the Learn maps, see [learn/README.md](learn/README.md).
 
 ## Contributing
 
