@@ -285,7 +285,9 @@ const LEARN_CHAPTERS = [
     { id: 'fukuoka', title: 'The Airport', note: 'Fukuoka',
         spot: [501.4, 627.7], tag: [374, 557, 'r'], line: 'M501.400 627.700L368 582' },
     { id: 'osaka', title: 'The Landing', note: 'Osaka',
-        spot: [695.4, 577.4], tag: [690, 702, 'l'], line: 'M695.400 577.400L738 712' }
+        spot: [695.4, 577.4], tag: [690, 702, 'l'], line: 'M695.400 577.400L738 712' },
+    { id: 'tokyo', title: 'TOKYO!', note: 'Tokyo, where Pada lives',
+        spot: [855.5, 530.6], tag: [905, 610, 'l'], line: 'M855.500 530.600L955 614' }
 ];
 
 // Each island gets its own scenery picture. To open another one, give it
@@ -305,7 +307,7 @@ const LEARN_UNITS = [
                 note: { jp: 'きたに いけ', romaji: 'kita ni ike', en: 'Go north.' } }
         ],
         map: {
-            art: 'okinawa', geo: [-178290.4, 39173.04, 1400], box: [-1200, -900, 4200, 3200], view: [0, 0, 1780, 1400], fit: [200, 0, 1400, 1400], door: [281.3, 821.6, 0.125],
+            art: 'unit', geo: [-178290.4, 39173.04, 1400], box: [-1200, -900, 4200, 3200], view: [0, 0, 1780, 1400], fit: [200, 0, 1400, 1400], door: [281.3, 821.6, 0.125],
             road: ['M450 1271C459 1252 477 1202 501 1154', 'C525 1107 575 1041 595 987', 'C614 934 586 880 616 831', 'C645 783 714 745 770 695', 'C826 645 891 584 952 531', 'C1012 478 1089 427 1134 377', 'C1178 328 1206 257 1220 233'],
             stops: [[501, 1154], [595, 987], [616, 831], [770, 695], [952, 531], [1134, 377]],
             pandas: [[600, 1228], [716, 972], [738, 822], [892, 700], [1080, 522], [1272, 372]],
@@ -366,22 +368,36 @@ function learnLetters(level) {
 const learnLevelName = level => level.name.endsWith('-row')
     ? `<span class="lesson-roma">${level.name.slice(0, -4)}</span><span class="lesson-kana" lang="ja">${level.glyph}</span>-row` : level.name;
 
-// box: what the picture covers. view: the part that carries the buttons. fit: what must be visible when zoomed all the way out.
+// The closer maps are cuts of the map of Japan, drawn sharper: LEARN_ART says how each file is measured.
+// Everything that stands on them comes from one list, learn/places.js.
+const LEARN_ART = {
+    japan: { geo: [-4480.68, 1991.85, 38.2] },
+    chapter: { geo: [-32657.67, 9259.92, 254.667], box: [-4453, -5352, 10667, 9867] },     // the whole country
+    unit: { geo: [-178290.4, 39173.04, 1400] }
+};
+
+// art: the cut to use. box: how much of it this look shows. view: the part that carries the buttons. fit: what must be visible when zoomed all the way out.
 // door: where the picture sits on the wider map (left, top, scale), so zooming in runs from one into the other.
 // geo: turns real places into spots on the picture (x at longitude 0, y at the equator, units per degree).
 // over: a picture on top of the scenery.
-// roam: how far the middle of the screen can be dragged. The Islands and Kyushu join up, so one runs into the other.
+// Every chapter shows the whole country, so its box is worked out below. It opens on its own part, and can be dragged anywhere in Japan.
 const LEARN_MAPS = {
-    japan: { art: 'japan', over: 'japan-routes', geo: [-4480.68, 1991.85, 38.2], box: [-1700, -1100, 4700, 2640], view: [0, 0, 1280, 1070], fit: [130, 22, 970, 1024] },
-    islands: { art: 'islands', geo: [-22005, 5718.23, 175], box: [-1700, -1100, 4600, 2900], view: [0, 0, 1280, 1040], fit: [70, 0, 1120, 1030], roam: [70, 0, 1120, 1030], door: [322.7, 743.64, 0.2183] },
+    japan: { art: 'japan', over: 'japan-routes', geo: [-4480.68, 1991.85, 38.2], box: [-1700, -1100, 4700, 2640], view: [0, 0, 1280, 1070], fit: [130, 22, 970, 1024], door: [0, 0, 1] },
+    islands: { art: 'chapter', geo: [-22005, 5718.23, 175], view: [0, 0, 1280, 1040], fit: [70, 0, 1120, 1030], door: [322.7, 743.64, 0.2183] },
     // Later chapters: scenery and town names only, until they get units
-    kyushu: { art: 'kyushu', geo: [-32657.67, 9259.92, 254.667], box: [-1700, -2200, 5600, 4200], roam: [-530, -350, 2480, 1350], view: [0, 0, 1280, 1000], fit: [240, 0, 800, 1000], door: [417.97, 602.86, 0.15],
+    kyushu: { art: 'chapter', geo: [-32657.67, 9259.92, 254.667], view: [0, 0, 1280, 1000], fit: [240, 0, 800, 1000], door: [417.97, 602.86, 0.15],
         towns: [['Fukuoka', '福岡', 556, 166], ['Nagasaki', '長崎', 416, 424], ['Kumamoto', '熊本', 637, 470], ['Kagoshima', '鹿児島', 592, 770], ['Miyazaki', '宮崎', 811, 678], ['Oita', '大分', 856, 276]] },
-    fukuoka: { art: 'fukuoka', geo: [-89998.18, 25318.89, 694.545], box: [-1400, -1000, 4100, 3000], view: [0, 0, 1280, 1000], fit: [190, 90, 900, 820], door: [469.22, 599.31, 0.055],
+    fukuoka: { art: 'chapter', geo: [-89998.18, 25318.89, 694.545], view: [0, 0, 1280, 1000], fit: [190, 90, 900, 820], door: [469.22, 599.31, 0.055],
         towns: [['Fukuoka', '福岡', 584, 525], ['Kitakyushu', '北九州', 904, 308], ['Itoshima', '糸島', 432, 575], ['Saga', '佐賀', 501, 800], ['Dazaifu', '太宰府', 661, 610]] },
-    osaka: { art: 'osaka', geo: [-102843.8, 28779.38, 764], box: [-1400, -1000, 4100, 3000], view: [0, 0, 1280, 1000], fit: [190, 90, 900, 890], door: [661.51, 552.88, 0.05],
-        towns: [['Osaka', '大阪', 678, 491], ['Kobe', '神戸', 441, 481], ['Kyoto', '京都', 877, 193], ['Nara', '奈良', 907, 500], ['Wakayama', '和歌山', 434, 917]] }
+    osaka: { art: 'chapter', geo: [-102843.8, 28779.38, 764], view: [0, 0, 1280, 1000], fit: [190, 90, 900, 890], door: [661.51, 552.88, 0.05],
+        towns: [['Osaka', '大阪', 678, 491], ['Kobe', '神戸', 441, 481], ['Kyoto', '京都', 877, 193], ['Nara', '奈良', 907, 500], ['Wakayama', '和歌山', 434, 917]] },
+    tokyo: { art: 'chapter', geo: [-106090.8, 29695.33, 764], view: [0, 0, 1280, 1000], fit: [190, 90, 900, 890], door: [823.86, 507.08, 0.05],
+        towns: [['Tokyo', '東京', 634, 472], ['Yokohama', '横浜', 593, 703], ['Saitama', 'さいたま', 598, 311], ['Chiba', '千葉', 963, 550], ['Hachioji', '八王子', 347, 494]] }
 };
+Object.values(LEARN_MAPS).filter(map => map.art === 'chapter').forEach(map => {
+    const { geo, box } = LEARN_ART.chapter, k = map.geo[2] / geo[2];
+    map.box = [map.geo[0] + (box[0] - geo[0]) * k, map.geo[1] + (box[1] - geo[1]) * k, box[2] * k, box[3] * k].map(v => +v.toFixed(2));
+});
 const LEARN_PROGRESS_KEY = 'hirakata-learn-progress';
 const LEARN_VIEW_KEY = 'hirakata-learn-view';
 const LEARN_MODE_KEY = 'hirakata-learn-mode';
@@ -418,23 +434,45 @@ function learnAt([vx, vy, vw, vh], x, y) {
     return `left:${((x - vx) / vw * 100).toFixed(2)}%;top:${((y - vy) / vh * 100).toFixed(2)}%`;
 }
 
-/** What stands on a map: each thing in learn/places/ is a picture from learn/assets/, put down by its bottom middle. */
-function learnPlaces({ art, box, geo: [x0, y0, unit] }) {
-    const { landmarks = [], scenery = [] } = window.LEARN_PLACES?.[art] || {};
-    return [...landmarks, ...scenery].sort((a, b) => b.lat - a.lat).map(({ asset, lat, lon, size }) => {     // north first, so nearer things cover farther ones
+/** What stands on a map: each thing in learn/places.js is a picture from learn/assets/, put down by its bottom middle. It grows with the map, only slower,
+    so a castle never fills the screen. Things that would be tiny wait until the map is closer. */
+function learnPlaces({ box, geo: [x0, y0, unit] }) {
+    const zoom = (unit / LEARN_ART.japan.geo[2]) ** 0.6;
+    return [...(window.LEARN_PLACES || [])].sort((a, b) => b.lat - a.lat).map(({ asset, lat, lon, size }) => {     // north first, so nearer things cover farther ones
         const x = x0 + lon * unit - box[0];
         const y = y0 - Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) * 180 / Math.PI * unit - box[1];
-        return `<img decoding="sync" src="learn/assets/${asset}.svg" alt="" draggable="false" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;--size:${size}">`;
+        const reach = 200 * size * zoom;
+        if (size * zoom < 0.2 || x < -reach || y < 0 || x > box[2] + reach || y > box[3] + reach) return '';
+        return `<img decoding="sync" src="learn/assets/${asset}.svg" alt="" draggable="false" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;--size:${+(size * zoom).toFixed(3)}">`;
     }).join('');
+}
+
+/** The part of the background that a look shows, as a link that cuts it out of the file. */
+function learnCut({ art, box, geo }) {
+    const cut = LEARN_ART[art], k = cut.geo[2] / geo[2];
+    const part = [cut.geo[0] + (box[0] - geo[0]) * k, cut.geo[1] + (box[1] - geo[1]) * k, box[2] * k, box[3] * k];
+    return `learn/${art}.svg#svgView(viewBox(${part.map(v => +v.toFixed(2)).join(',')}))`;
+}
+
+/** The part of the map that is drawn: around a point for a chapter, because all of Japan at once is slow. Everything for the other maps. */
+function learnWindow({ art, box }, x, y) {
+    if (art !== 'chapter') return box;
+    const w = 4400, h = 3600;
+    return [Math.round(clampTo(x - w / 2, box[0], box[0] + box[2] - w)), Math.round(clampTo(y - h / 2, box[1], box[1] + box[3] - h)), w, h];
+}
+
+/** The background of that part, with everything that stands on it. */
+function learnArt(map, part) {
+    const sheet = src => `<img class="trip-sheet" decoding="sync" src="${src}" alt="" width="${part[2]}" height="${part[3]}" draggable="false">`;
+    return `<div class="trip-art" data-part="${part.join()}" style="width:${part[2]}px;height:${part[3]}px" aria-hidden="true">${sheet(learnCut({ ...map, box: part }))}${learnPlaces({ ...map, box: part })}${map.over ? sheet(`learn/${map.over}.svg`) : ''}</div>`;
 }
 
 /** The picture reaches past the buttons on every side, so wide screens see more sea. */
 function learnStage(kind, map, lines, inner) {
-    const { art, over, box, view } = map;
-    const sheet = name => `<img class="trip-sheet" decoding="sync" src="learn/${name}.svg" alt="" width="${box[2]}" height="${box[3]}" draggable="false">`;
+    const { view } = map, [x, y] = learnCam.look === learnView ? [learnCam.x, learnCam.y] : learnFocus();
     return `
         <div class="trip-stage trip-stage--${kind}" id="trip-stage">
-            <div class="trip-art" style="width:${box[2]}px;height:${box[3]}px" aria-hidden="true">${sheet(art)}${learnPlaces(map)}${over ? sheet(over) : ''}</div>
+            ${learnArt(map, learnWindow(map, x, y))}
             <div class="trip-signs"><svg class="trip-lines" viewBox="${view.join(' ')}" aria-hidden="true" focusable="false">${lines}</svg>${inner}</div>
         </div>
         ${kind === 'japan' ? '' : `<button type="button" class="trip-return" data-return hidden><img src="mascot/panda-wave.svg" alt="">${kind === 'unit' ? 'Back to current level' : 'Back to Pada'}</button>`}
@@ -493,6 +531,37 @@ function learnJapanHtml() {
         ${learnStage('japan', LEARN_MAPS.japan, lines, names + panda + spots)}`;
 }
 
+/** Town names for a chapter: its own, then those of the other chapters where there is room. */
+function learnTowns(id) {
+    const map = LEARN_MAPS[id], placed = [];
+    const add = (from, [en, jp, x, y]) => {
+        [x, y] = learnCarry(from, map, x, y);
+        if (from === map || !placed.some(p => p[0] === en || Math.abs(p[2] - x) < 100 && Math.abs(p[3] - y) < 48)) placed.push([en, jp, x, y]);
+    };
+    [map, ...Object.values(LEARN_MAPS)].forEach(from => (from.towns || []).forEach(town => add(from, town)));
+    [['Hokkaido', '北海道', 978, 172], ['Shikoku', '四国', 617, 635]].forEach(name => add(LEARN_MAPS.japan, name));
+    return placed.map(([en, jp, x, y]) => `<span class="trip-place" style="${learnAt(map.view, x, y)}">${en}<small lang="ja">${jp}</small></span>`).join('');
+}
+
+/** The other chapters, marked where they are. */
+function learnSigns(id) {
+    const map = LEARN_MAPS[id];
+    return LEARN_CHAPTERS.map((chapter, i) => {
+        if (chapter.id === id) return '';
+        const open = learnChapterOpen(chapter), left = chapter.id === 'fukuoka';
+        let [x, y] = learnCarry(LEARN_MAPS.japan, map, ...chapter.spot);
+        y -= 46;                                     // above the town name
+        if (id === 'kyushu' && chapter.id === 'islands') [x, y] = [560, 1010];      // closer by, as a signpost to the south
+        let at = [x + (left ? -56 : 60), y + (left ? -60 : -35)];
+        if (id === 'islands' && chapter.id === 'kyushu') at = [1250, 60];
+        return `<span class="chapter-dot" style="${learnAt(map.view, x, y)}" aria-hidden="true"></span>
+            <button type="button" class="chapter-tag is-${left ? 'r' : 'l'}${open ? ' is-preview' : ''}" style="${learnAt(map.view, ...at)}" ${open ? `data-go="${chapter.id}"` : 'disabled'}>
+                <span class="chapter-num" aria-hidden="true">${open ? i + 1 : `<i class='bx bx-lock-keyhole'></i>`}</span>
+                <span><small>Chapter ${i + 1}</small><strong>${chapter.title}</strong></span>
+            </button>`;
+    }).join('');
+}
+
 function learnIslandsHtml() {
     const { view } = LEARN_MAPS.islands;
     const status = unit => !unit.levels ? 'locked' : learnDone(unit) >= unit.levels.length ? 'done' : 'current';
@@ -512,49 +581,37 @@ function learnIslandsHtml() {
         ? `<li class="is-in" lang="ja" aria-label="${unit.name} stamp">${unit.stamp}</li>` : '<li aria-hidden="true"></li>').join('');
     const got = LEARN_UNITS.filter(unit => status(unit) === 'done').length;
     const panda = `<img class="trip-panda" src="mascot/panda-wave.svg" alt="" style="${learnAt(view, 492, 952)}">`;
-    const [tag, more, num] = LEARN_PREVIEW ? ['button', ' is-preview" type="button" data-go="kyushu', 2] : ['span', ' is-static', `<i class='bx bx-lock-keyhole'></i>`];
-    const chapter2 = `<${tag} class="chapter-tag is-r${more}" style="${learnAt(view, 1250, 60)}"><span class="chapter-num">${num}</span><span><small>Chapter 2</small><strong>The Struggle</strong></span></${tag}>`;
     return `
         <header class="trip-card">${learnModes()}
             <button type="button" class="trip-back" data-go="japan"><i class='bx bx-arrow-left' aria-hidden="true"></i>Across Japan</button>
-            <span class="trip-kicker">Chapter 1</span>
-            <h1 tabindex="-1">The Islands</h1>
+            <div data-home><span class="trip-kicker">Chapter 1</span>
+            <h1 tabindex="-1">The Islands</h1></div>
             <div class="trip-at" id="trip-at" aria-live="polite"></div>
-            <ul class="trip-stamps" aria-label="Island stamps">${stamps}</ul>
-            <span class="trip-note">Island stamps: ${got} of ${LEARN_UNITS.length}</span>
+            <div data-home><ul class="trip-stamps" aria-label="Island stamps">${stamps}</ul>
+            <span class="trip-note">Island stamps: ${got} of ${LEARN_UNITS.length}</span></div>
         </header>
-        ${learnStage('islands', LEARN_MAPS.islands, '', spots + panda + chapter2)}`;
+        ${learnStage('islands', LEARN_MAPS.islands, '', learnTowns('islands') + spots + panda + learnSigns('islands'))}`;
 }
 
 /** A later chapter that has no units yet. */
 function learnChapterHtml(chapter) {
     const map = LEARN_MAPS[chapter.id];
-    const towns = map.towns.map(([en, jp, x, y]) => `<span class="trip-place" style="${learnAt(map.view, x, y)}">${en}<small lang="ja">${jp}</small></span>`).join('');
-    // Kyushu is also the way to the other chapters, so they are marked on it
-    const signs = chapter.id !== 'kyushu' ? '' : [['islands', 560, 1010, 620, 975, 'l'], ['fukuoka', 556, 120, 500, 60, 'r'], ['osaka', 1849, -172, 1900, -235, 'l']].map(([id, x, y, tx, ty, side]) => {
-        const i = LEARN_CHAPTERS.findIndex(c => c.id === id), open = learnChapterOpen(LEARN_CHAPTERS[i]);
-        return `<span class="chapter-dot" style="${learnAt(map.view, x, y)}" aria-hidden="true"></span>
-            <button type="button" class="chapter-tag is-${side}${open ? ' is-preview' : ''}" style="${learnAt(map.view, tx, ty)}" ${open ? `data-go="${id}"` : 'disabled'}>
-                <span class="chapter-num" aria-hidden="true">${open ? i + 1 : `<i class='bx bx-lock-keyhole'></i>`}</span>
-                <span><small>Chapter ${i + 1}</small><strong>${LEARN_CHAPTERS[i].title}</strong></span>
-            </button>`;
-    }).join('');
     return `
         <header class="trip-card">${learnModes()}
             <button type="button" class="trip-back" data-go="japan"><i class='bx bx-arrow-left' aria-hidden="true"></i>Across Japan</button>
             <div id="trip-at"></div>
         </header>
-        ${learnStage('chapter', map, '', towns + signs)}`;
+        ${learnStage('chapter', map, '', learnTowns(chapter.id) + learnSigns(chapter.id))}`;
 }
 
-/** What the card says about a later chapter. near: looked at from Kyushu, not opened yet. */
+/** What the card says about a later chapter. near: looked at from another chapter, not opened yet. */
 function learnChapterAbout(chapter, near) {
     const i = LEARN_CHAPTERS.indexOf(chapter), next = LEARN_CHAPTERS[i + 1];
     const [go, label] = near ? [chapter, 'Look closer'] : [next, next && `Next: ${next.title}`];
     return `<span class="trip-kicker">Chapter ${i + 1}</span>
             <h1 tabindex="-1">${chapter.title}</h1>
             <p>${chapter.note}</p>
-            <span class="trip-note">Coming soon: units and levels are not made yet.</span>
+            ${chapter.open ? '' : '<span class="trip-note">Coming soon: units and levels are not made yet.</span>'}
             ${go && learnChapterOpen(go) ? `<div><button type="button" class="trip-btn" data-go="${go.id}">${label}</button></div>` : ''}`;
 }
 
@@ -659,7 +716,7 @@ const learnClosest = () => !!(learnUnitOpen() || learnChapterView());    // noth
 const learnMap = () => { const unit = learnUnitOpen(); return unit ? unit.map : LEARN_MAPS[learnView]; };
 const clampTo = (n, lo, hi) => lo > hi ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, n));
 
-const learnWide = () => learnView === 'islands' || learnView === 'kyushu';      // these two join up
+const learnWide = () => learnView === 'islands' || learnView === 'kyushu';      // the wider chapters
 const learnNearest = (spots, x, y) => spots.reduce((best, [a, b], i) => Math.hypot(a - x, b - y) < Math.hypot(spots[best][0] - x, spots[best][1] - y) ? i : best, 0);
 
 /** The closest point of the line through the levels. */
@@ -674,14 +731,23 @@ function learnOnPath(stops, x, y) {
     return best;
 }
 
-/** What is in the middle of the screen: a level, an island or a chapter. */
+/** The chapter closest to a point of the open map, measured on Japan. */
+function learnChapterAt(x, y) {
+    const [px, py] = learnCarry(learnMap(), LEARN_MAPS.japan, x, y);
+    const far = ({ id }) => {
+        const map = LEARN_MAPS[id], [fx, fy, fw, fh] = map.fit, [cx, cy] = learnCarry(map, LEARN_MAPS.japan, fx + fw / 2, fy + fh / 2);
+        return Math.hypot(cx - px, cy - py);
+    };
+    return LEARN_CHAPTERS.reduce((best, c) => far(c) < far(best) ? c : best).id;
+}
+
+/** What is in the middle of the screen: a level or an island (its number), or a chapter (its id). */
 function learnHere() {
     const unit = learnUnitOpen(), { x, y } = learnCam;
     if (unit && learnCam.s < learnSpace().min * 1.08) return Math.min(learnDone(unit), unit.levels.length - 1);     // all in view: the current level
     if (unit) return learnNearest(unit.map.stops, x, y);
-    if (learnView === 'islands') return learnNearest(LEARN_UNITS.map(u => u.spot), x, y);
-    if (learnView !== 'kyushu') return learnView;
-    return x > 1250 ? 'osaka' : y < 330 ? 'fukuoka' : 'kyushu';
+    const chapter = learnChapterAt(x, y);
+    return learnView === 'islands' && chapter === 'islands' ? learnNearest(LEARN_UNITS.map(u => u.spot), x, y) : chapter;
 }
 
 /** Keeps the card on what is in the middle, and offers the way back once Pada is out of sight. */
@@ -692,9 +758,10 @@ function updateLearnCard() {
     if (at.dataset.here !== String(here)) {
         at.dataset.here = here;
         const focused = at.contains(document.activeElement);
-        at.innerHTML = unit ? learnLevelAbout(unit, here) : learnView === 'islands' ? learnUnitAbout(LEARN_UNITS[here], here)
+        at.innerHTML = unit ? learnLevelAbout(unit, here) : typeof here === 'number' ? learnUnitAbout(LEARN_UNITS[here], here)
             : learnChapterAbout(LEARN_CHAPTERS.find(c => c.id === here), here !== learnView);
-        if (focused) learnRoot().querySelector('h1').focus({ preventScroll: true });
+        learnRoot().querySelectorAll('[data-home]').forEach(el => { el.hidden = typeof here !== 'number'; });     // The Islands' own title and stamps
+        if (focused) (at.querySelector('h1') || learnRoot().querySelector('h1')).focus({ preventScroll: true });
     }
     const back = learnRoot().querySelector('.trip-return'), root = learnRoot(), space = learnSpace();
     const [x, y] = learnFocus(), px = space.left + space.w / 2 + (x - learnCam.x) * learnCam.s, py = space.top + space.h / 2 + (y - learnCam.y) * learnCam.s;
@@ -712,14 +779,12 @@ function learnSpace() {
     const w = Math.max(80, W - left - (narrow ? 10 : 24)), h = Math.max(80, H - top - 18);
     const whole = ([, , fw, fh]) => Math.min(w / fw, h / fh);
     const fit = whole(learnMap().fit);
-    // Kyushu can be as far away as The Islands, so crossing over keeps the same zoom
-    const min = learnView === 'kyushu' ? Math.min(fit, whole(LEARN_MAPS.islands.fit) * LEARN_MAPS.kyushu.door[2] / LEARN_MAPS.islands.door[2]) : fit;
-    return { left, top, w, h, W, H, fit, min, max: Math.max(learnClosest() ? 1.7 : 1.1, min * 1.8) };
+    return { left, top, w, h, W, H, fit, min: fit, max: Math.max(learnClosest() ? 1.7 : 1.1, fit * 1.8) };
 }
 
 /** Keeps the zoom in range and the map on the screen. */
 function learnLimit(cam, space = learnSpace()) {
-    const { fit, roam, box, stops } = learnMap(), unit = learnUnitOpen();
+    const { fit, box, stops } = learnMap(), unit = learnUnitOpen();
     const s = clampTo(cam.s, space.min, space.max);
     const [fx, fy, fw, fh] = fit;
     if (learnView === 'japan') {
@@ -732,22 +797,56 @@ function learnLimit(cam, space = learnSpace()) {
         const [px, py] = learnOnPath(stops, cam.x, cam.y), far = Math.hypot(cam.x - px, cam.y - py), k = far > 45 ? 45 / far : 1;
         return { s, x: px + (cam.x - px) * k, y: py + (cam.y - py) * k };
     }
-    // Chapters: anywhere, as long as the picture still fills the screen
-    const [rx, ry, rw, rh] = roam || fit, mx = space.left + space.w / 2, my = space.top + space.h / 2;
-    // From the islands, the way north leads to Kyushu's land instead of along the empty sea. Both edges meet at the crossing.
-    const west = learnView === 'kyushu' ? 300 - 830 * clampTo((cam.y - 700) / 512, 0, 1) : learnView === 'islands' ? rx + 300 * clampTo((400 - cam.y) / 400, 0, 1) : rx;
-    const north = learnView === 'kyushu' ? ry * clampTo((cam.x - 700) / 600, 0, 1) : ry;
-    const x = clampTo(clampTo(cam.x, west, rx + rw), box[0] + mx / s, box[0] + box[2] - (space.W - mx) / s);
-    const y = clampTo(clampTo(cam.y, north, ry + rh), box[1] + my / s, box[1] + box[3] - (space.H - my) / s);
+    // Chapters: anywhere in Japan, as long as the picture still fills the screen
+    const [jx, jy, jw, jh] = LEARN_MAPS.japan.fit, mx = space.left + space.w / 2, my = space.top + space.h / 2;
+    const [west, north] = learnCarry(LEARN_MAPS.japan, learnMap(), jx, jy), [east, south] = learnCarry(LEARN_MAPS.japan, learnMap(), jx + jw, jy + jh);
+    const x = clampTo(clampTo(cam.x, west, east), box[0] + mx / s, box[0] + box[2] - (space.W - mx) / s);
+    const y = clampTo(clampTo(cam.y, north, south), box[1] + my / s, box[1] + box[3] - (space.H - my) / s);
     return { s, x, y };
+}
+
+/** The part of the map that a stage has drawn. */
+const learnPart = stage => stage.querySelector('.trip-art').dataset.part.split(',').map(Number);
+
+/** Puts the background in its place on the stage. */
+function placeLearnArt(art, s) {
+    const [x, y] = art.dataset.part.split(',').map(Number), { view } = learnMap();
+    art.style.transform = `translate(${(x - view[0]) * s}px, ${(y - view[1]) * s}px) scale(${s})`;
+}
+
+/** Draws the next part of the map when the screen gets close to the edge of this one. */
+function followLearnArt(stage, space) {
+    const map = learnMap(), { x, y, s } = learnCam, { box } = map;
+    if (map.art !== 'chapter') return;
+    const [px, py, pw, ph] = learnPart(stage), mx = space.left + space.w / 2, my = space.top + space.h / 2;
+    const inside = edge => x - mx / s >= Math.max(px + edge, box[0]) - 1 && y - my / s >= Math.max(py + edge, box[1]) - 1
+        && x + (space.W - mx) / s <= Math.min(px + pw - edge, box[0] + box[2]) + 1 && y + (space.H - my) / s <= Math.min(py + ph - edge, box[1] + box[3]) + 1;
+    const old = stage.querySelector('.trip-art'), now = !inside(0);
+    if (!now && (inside(450) || stage.dataset.loading)) return;
+    const part = learnWindow(map, x, y);
+    if (part.join() === old.dataset.part) return;
+    const make = document.createElement('div');
+    make.innerHTML = learnArt(map, part);
+    const art = make.firstElementChild, turn = stage.dataset.loading = String(performance.now());
+    const swap = () => {
+        if (!stage.isConnected || stage.dataset.loading !== turn) return;
+        delete stage.dataset.loading;
+        placeLearnArt(art, learnCam.drawn);
+        old.before(art);
+        if (now) old.remove();
+        else setTimeout(() => old.remove(), 250);      // the old part stays until the new one is on the screen
+    };
+    if (now) swap();
+    else Promise.all([...art.querySelectorAll('img')].map(img => img.decode().catch(() => {}))).then(swap);
 }
 
 /** live: mid-move, so only stretch what is already drawn. Drawing it all again on every frame is slow. */
 function drawLearnCam(live = false) {
     const stage = document.getElementById('trip-stage');
-    const { box, view } = learnMap(), { x, y, s } = learnCam, space = learnSpace();
+    const { view } = learnMap(), { x, y, s } = learnCam, space = learnSpace();
     updateLearnCard();
     if (live && learnCam.drawn) {
+        followLearnArt(stage, space);
         stage.style.willChange = 'transform';
         stage.style.transform = `translate(${space.left + space.w / 2 - (x - view[0]) * s}px, ${space.top + space.h / 2 - (y - view[1]) * s}px) scale(${s / learnCam.drawn})`;
         return;
@@ -762,7 +861,8 @@ function drawLearnCam(live = false) {
     stage.style.transform = `translate(${left}px, ${top}px)`;
     stage.classList.toggle('is-far', s < (learnRoot().clientWidth < 1000 ? 0.65 : 0.5));
     stage.classList.toggle('is-tiny', s < 0.36 && !!learnUnitOpen());
-    stage.querySelector('.trip-art').style.transform = `translate(${(box[0] - view[0]) * s}px, ${(box[1] - view[1]) * s}px) scale(${s})`;
+    stage.querySelectorAll('.trip-art').forEach(art => placeLearnArt(art, s));
+    followLearnArt(stage, space);
     const root = learnRoot();
     root.querySelector('[data-zoom="in"]').disabled = learnView !== 'japan' && s >= space.max - 0.001 && !learnCloser();
     root.querySelector('[data-zoom="out"]').disabled = learnView === 'japan' && s <= space.min + 0.001;
@@ -807,22 +907,11 @@ function moveLearnCam(to, glide = false, magnet = false) {
     learnCam.frame = requestAnimationFrame(step);
 }
 
-/** Drags the map by screen pixels. Past the limit it pulls back harder and harder, like a magnet. Returns false when the drag has to end. */
+/** Drags the map by screen pixels. Past the limit it pulls back harder and harder, like a magnet. A drag never changes the zoom or opens another map. */
 function dragLearn(dx, dy) {
     const raw = learnCam.raw || { x: learnCam.x, y: learnCam.y };
     raw.x -= dx / learnCam.s;
     raw.y -= dy / learnCam.s;
-    const chapter = learnChapterView();
-    if (learnWide()) crossLearn(raw);
-    else if (chapter) {
-        // Dragged out of a close look: back to the wide map, at the same place
-        const [fx, fy, fw, fh] = LEARN_MAPS[chapter.id].fit;
-        if (raw.x < fx || raw.y < fy || raw.x > fx + fw || raw.y > fy + fh) {
-            const [x, y] = learnCarry(LEARN_MAPS[chapter.id], LEARN_MAPS.kyushu, raw.x, raw.y);
-            goLearn('kyushu', false, null, { x, y });
-            return false;
-        }
-    }
     const goal = learnLimit({ ...raw, s: learnCam.s });
     const over = Math.hypot(raw.x - goal.x, raw.y - goal.y) * learnCam.s, give = 90 / (over + 180);
     cancelAnimationFrame(learnCam.frame);
@@ -831,7 +920,6 @@ function dragLearn(dx, dy) {
     learnCam.x = goal.x + (raw.x - goal.x) * give;
     learnCam.y = goal.y + (raw.y - goal.y) * give;
     drawLearnCam(true);
-    return true;
 }
 
 /** Let go: when it was dragged too far, it snaps back. On an island it snaps to the closest level. */
@@ -847,28 +935,6 @@ function dropLearn() {
 
 /** A point of one picture, on another one. */
 const learnCarry = (from, to, x, y) => [(from.door[0] + x * from.door[2] - to.door[0]) / to.door[2], (from.door[1] + y * from.door[2] - to.door[1]) / to.door[2]];
-
-/** Dragged over the line between The Islands and Kyushu: swaps the picture under the same spot. */
-function crossLearn(at) {
-    const from = learnMap(), y = from.door[1] + at.y * from.door[2];
-    const view = learnView === 'islands' ? y < 745 && 'kyushu' : y > 751 && at.x < 1094 && 'islands';
-    if (!view) return;
-    const to = LEARN_MAPS[view], ghost = document.getElementById('trip-stage');
-    [at.x, at.y] = learnCarry(from, to, at.x, at.y);
-    const [x, y2] = learnCarry(from, to, learnCam.x, learnCam.y);
-    cancelAnimationFrame(learnCam.frame);
-    Object.assign(learnCam, { x, y: y2, s: learnCam.s * to.door[2] / from.door[2], look: view });
-    learnView = view;
-    try { localStorage.setItem(LEARN_VIEW_KEY, view); } catch (e) { /* storage unavailable */ }
-    const focused = learnRoot().contains(document.activeElement);
-    initLearnPage();
-    if (focused) learnRoot().querySelector('h1').focus({ preventScroll: true });
-    if (learnStill()) return;
-    ghost.removeAttribute('id');
-    ghost.inert = true;
-    learnRoot().append(ghost);
-    ghost.animate({ opacity: [1, 0] }, { duration: 200, fill: 'forwards' }).finished.then(() => ghost.remove(), () => ghost.remove());
-}
 
 /** Back to the level Pada is on. */
 function returnLearn() {
@@ -935,8 +1001,8 @@ function initLearnPage() {
     else openLearnCam();
 }
 
-/** Opens another look. zoomed: came here by zooming in, so start with the whole map in view. at: the point to open on. */
-function goLearn(view, zoomed = false, then = null, at = null) {
+/** Opens another look. zoomed: came here by zooming in, so start with the whole map in view. */
+function goLearn(view, zoomed = false, then = null) {
     if (view === learnView) return;
     const depth = v => v === 'japan' ? 0 : LEARN_MAPS[v] ? 1 : 2;
     // Japan to an island passes through The Islands
@@ -944,9 +1010,10 @@ function goLearn(view, zoomed = false, then = null, at = null) {
         goLearn('islands', true, () => goLearn(view));
         return;
     }
-    // One chapter to another goes out to Japan and in again. Kyushu's map already shows Fukuoka and Osaka.
+    // One chapter to another goes out to Japan and in again, unless it is the one being looked at. Kyushu's map already shows Fukuoka and Osaka.
+    const direct = zoomed || learnView !== 'japan' && !learnUnitOpen() && learnHere() === view;
     const inside = (wide, near) => wide === 'kyushu' && (near === 'fukuoka' || near === 'osaka');
-    if (!inside(learnView, view) && !inside(view, learnView) && depth(learnView) === 1 && depth(view) === 1 && !learnStill()) {
+    if (!direct && !inside(learnView, view) && !inside(view, learnView) && depth(learnView) === 1 && depth(view) === 1 && !learnStill()) {
         goLearn('japan', false, () => goLearn(view));
         return;
     }
@@ -955,7 +1022,7 @@ function goLearn(view, zoomed = false, then = null, at = null) {
     learnRoot().classList.remove('is-dragging');
     if (learnCam.s) drawLearnCam();
     const from = { stage: document.getElementById('trip-stage'), map: learnMap(), space: learnSpace(), x: learnCam.x, y: learnCam.y, s: learnCam.s };
-    const closer = depth(view) > depth(learnView) || inside(learnView, view);
+    const closer = depth(view) === depth(learnView) ? LEARN_MAPS[view].door[2] <= LEARN_MAPS[learnView].door[2] : depth(view) > depth(learnView);
     learnView = view;
     learnCam.look = '';
     learnCam.raw = null;
@@ -965,7 +1032,6 @@ function goLearn(view, zoomed = false, then = null, at = null) {
         const [x, y] = learnFocus();
         moveLearnCam({ x, y, s: from.s * learnMap().door[2] * 1.2 });
     }
-    if (at) moveLearnCam({ ...at, s: learnCam.s });
     document.querySelector('#learn-trip h1').focus({ preventScroll: true });
     if (from.s && learnCam.s && !learnStill()) shiftLearn(from, closer, then);
     else if (then) then();
@@ -988,7 +1054,7 @@ function shiftLearn(from, closer, then) {
     const to = { stage: document.getElementById('trip-stage'), map: learnMap(), space: learnSpace(), x: learnCam.x, y: learnCam.y, s: learnCam.s };
     const [wide, near] = closer ? [from, to] : [to, from];
     let [doorX, doorY, doorK] = near.map.door;
-    if (near.map.towns && wide.map.towns) {      // both are measured on Japan, so work it out on the wider one
+    if (near.map.art === 'chapter' && wide.map.art === 'chapter') {      // both are measured on Japan, so work it out on the wider one
         [doorX, doorY] = learnCarry(near.map, wide.map, 0, 0);
         doorK /= wide.map.door[2];
     }
@@ -998,7 +1064,7 @@ function shiftLearn(from, closer, then) {
     const wx = mx + (at.x - wide.x) * wide.s, wy = my + (at.y - wide.y) * wide.s;
     const small = doorK * wide.s / near.s;       // size of the near picture while it still fits the wide map
     const ramp = (p, a, b) => clampTo((p - a) / (b - a), 0, 1);
-    const [bx, by, bw, bh] = near.map.box;
+    const [bx, by, bw, bh] = learnPart(near.stage);
     let cover = 0;                               // the near picture fades in once it fills the screen, so its edges never show
     const frames = { wide: [], near: [], fade: [], wideSigns: [], nearSigns: [] };
     for (let i = 0; i <= 40; i++) {
@@ -1055,18 +1121,17 @@ function learnPoint(px, py) {
 
 /** What zooming in opens: the closest place to the pointer (or to the middle of the screen), or nothing. */
 function learnCloser(px, py) {
-    if (!learnWide()) return null;
-    const { x, y } = learnPoint(px, py);
+    if (learnView === 'japan' || learnUnitOpen()) return null;
+    // Close up, the middle of the screen counts, so zooming in near an edge stays in the chapter
+    const { x, y } = learnWide() ? learnPoint(px, py) : learnCam, here = learnChapterAt(x, y);
+    if (here !== learnView) return learnChapterOpen(LEARN_CHAPTERS.find(c => c.id === here)) ? here : null;
     if (learnView === 'islands') {
-        if (y < -20) return 'kyushu';
         // Islands with levels reach further than the ones that are not made yet
         const far = unit => Math.hypot(unit.spot[0] - x, unit.spot[1] - y) * (unit.levels ? 0.6 : 1);
         const unit = LEARN_UNITS.reduce((best, u) => far(u) < far(best) ? u : best);
         return unit.levels ? unit.id : null;
     }
-    if (y > 940 && x < 1250) return 'islands';
-    const here = x > 1250 ? 'osaka' : y < 330 ? 'fukuoka' : null;
-    return here && learnChapterOpen(LEARN_CHAPTERS.find(c => c.id === here)) ? here : null;
+    return null;
 }
 
 /** Goes to the closer or wider look. Returns false when there is none. */
@@ -1078,12 +1143,7 @@ function leaveLearnLook(closer, px, py) {
     }
     if (learnView !== 'japan') {
         const view = learnCloser(px, py);
-        if (view === 'islands' || view === 'kyushu') {       // these join up: slide over to the pointer
-            const at = learnPoint(px, py);
-            at.y = view === 'islands' ? Math.max(at.y, 1000) : Math.min(at.y, -20);
-            crossLearn(at);
-            moveLearnCam({ ...at, s: Math.max(learnCam.s, learnOpenZoom()) }, true);
-        } else if (view) goLearn(view, true);
+        if (view) goLearn(view, true);
         return !!view;
     }
     // The open chapter closest to the pointer
@@ -1167,12 +1227,7 @@ function setupLearnCam(root) {
             }
             zoomLearn(factor, start.x, start.y);
         }
-        if (learnView === 'japan') moveLearnCam({ s: learnCam.s, x: learnCam.x - (at.x - start.x) / learnCam.s, y: learnCam.y - (at.y - start.y) / learnCam.s });
-        else if (!dragLearn(at.x - start.x, at.y - start.y)) {
-            fingers.clear();
-            root.classList.remove('is-dragging');
-            return;
-        }
+        dragLearn(at.x - start.x, at.y - start.y);
         start = at;
     });
     const lift = ev => {
@@ -1207,7 +1262,6 @@ function setupLearnCam(root) {
             moveLearnCam({ s: Math.max(from.s, learnOpenZoom()), x, y }, true);
         } else if (by) {
             const to = { x: from.x + by[0], y: from.y + by[1] };
-            if (learnWide()) crossLearn(to);
             moveLearnCam({ s: learnCam.s, ...to }, true);
         }
         else if (ev.key === '+' || ev.key === '=') zoomLearnOn(1.3);
@@ -1384,8 +1438,8 @@ function setupLearnPage() {
     if (!root || !dialog) return;
     loadLearnState();
     const maps = [...Object.values(LEARN_MAPS), ...LEARN_UNITS.filter(u => u.map).map(u => u.map)];
-    const assets = Object.values(window.LEARN_PLACES || {}).flatMap(p => [...p.landmarks, ...p.scenery]).map(p => `assets/${p.asset}`);
-    learnPictures = [...new Set([...maps.flatMap(m => [m.art, m.over]), ...assets])].filter(Boolean).map(name => Object.assign(new Image(), { src: `learn/${name}.svg` }));
+    const assets = (window.LEARN_PLACES || []).map(p => `learn/assets/${p.asset}.svg`);
+    learnPictures = [...new Set([...maps.flatMap(m => [learnCut({ ...m, box: learnWindow(m, m.fit[0] + m.fit[2] / 2, m.fit[1] + m.fit[3] / 2) }), m.over && `learn/${m.over}.svg`]), ...assets])].filter(Boolean).map(src => Object.assign(new Image(), { src }));
     setupLearnCam(root);
     document.getElementById('page-learn').addEventListener('click', ev => {
         const mode = ev.target.closest('[data-learn-mode]'), level = ev.target.closest('#learn-list [data-level]');

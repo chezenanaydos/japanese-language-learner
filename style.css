@@ -2004,7 +2004,6 @@ html[data-theme="dark"] .logo-panda { filter: drop-shadow(0 0 1px #f3ecdf) drop-
     -webkit-user-select: none;
     cursor: grab;
 }
-.learn-trip[data-look="unit"] { --sea: #8cc3d6; }
 .learn-trip::before { content: ""; position: absolute; inset: 0; z-index: -2; background: var(--sea); }
 .learn-trip :is(button, [data-go], [data-level]) { cursor: pointer; }
 .learn-trip button:disabled { cursor: default; }
